@@ -271,24 +271,24 @@ export function KazanMap({
         },
       });
 
-      // Seamless diagonal hatch canvas pattern for the actively selected plot
-      const hatchSize = 16;
+      // Subtle wide diagonal hatch pattern (4-5 light lines per plot so satellite stays clearly visible)
+      const hatchSize = 48;
       const hatchCanvas = document.createElement('canvas');
       hatchCanvas.width = hatchSize;
       hatchCanvas.height = hatchSize;
       const hctx = hatchCanvas.getContext('2d');
       if (hctx) {
-        hctx.fillStyle = 'rgba(245, 158, 11, 0.44)';
+        hctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
         hctx.fillRect(0, 0, hatchSize, hatchSize);
-        hctx.strokeStyle = 'rgba(255, 251, 225, 0.92)';
-        hctx.lineWidth = 2.2;
+        hctx.strokeStyle = 'rgba(255, 251, 225, 0.62)';
+        hctx.lineWidth = 1.6;
         hctx.beginPath();
-        hctx.moveTo(-4, hatchSize + 4);
-        hctx.lineTo(hatchSize + 4, -4);
-        hctx.moveTo(-4, 4);
-        hctx.lineTo(4, -4);
-        hctx.moveTo(hatchSize - 4, hatchSize + 4);
-        hctx.lineTo(hatchSize + 4, hatchSize - 4);
+        hctx.moveTo(-6, hatchSize + 6);
+        hctx.lineTo(hatchSize + 6, -6);
+        hctx.moveTo(-6, 6);
+        hctx.lineTo(6, -6);
+        hctx.moveTo(hatchSize - 6, hatchSize + 6);
+        hctx.lineTo(hatchSize + 6, hatchSize - 6);
         hctx.stroke();
         const imgData = hctx.getImageData(0, 0, hatchSize, hatchSize);
         if (!map.hasImage('selected-hatch')) {
