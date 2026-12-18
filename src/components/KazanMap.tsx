@@ -271,41 +271,71 @@ export function KazanMap({
         },
       });
 
+      // Seamless diagonal hatch canvas pattern for the actively selected plot
+      const hatchSize = 16;
+      const hatchCanvas = document.createElement('canvas');
+      hatchCanvas.width = hatchSize;
+      hatchCanvas.height = hatchSize;
+      const hctx = hatchCanvas.getContext('2d');
+      if (hctx) {
+        hctx.fillStyle = 'rgba(245, 158, 11, 0.44)';
+        hctx.fillRect(0, 0, hatchSize, hatchSize);
+        hctx.strokeStyle = 'rgba(255, 251, 225, 0.92)';
+        hctx.lineWidth = 2.2;
+        hctx.beginPath();
+        hctx.moveTo(-4, hatchSize + 4);
+        hctx.lineTo(hatchSize + 4, -4);
+        hctx.moveTo(-4, 4);
+        hctx.lineTo(4, -4);
+        hctx.moveTo(hatchSize - 4, hatchSize + 4);
+        hctx.lineTo(hatchSize + 4, hatchSize - 4);
+        hctx.stroke();
+        const imgData = hctx.getImageData(0, 0, hatchSize, hatchSize);
+        if (!map.hasImage('selected-hatch')) {
+          map.addImage('selected-hatch', {
+            width: hatchSize,
+            height: hatchSize,
+            data: new Uint8Array(imgData.data.buffer),
+          });
+        }
+      }
+
       map.addSource('plot-polygons', {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
       });
 
+      // Unselected plots (when another specific plot is active): calm neutral gray
       map.addLayer({
-        id: 'plot-adjacent-fill',
+        id: 'plot-unselected-fill',
         type: 'fill',
         source: 'plot-polygons',
-        filter: ['==', ['get', 'kind'], 'adjacent'],
+        filter: ['==', ['get', 'kind'], 'unselected'],
         paint: {
-          'fill-color': '#FFFFFF',
-          'fill-opacity': 0.22,
+          'fill-color': '#94A3B8',
+          'fill-opacity': 0.34,
         },
       });
       map.addLayer({
-        id: 'plot-adjacent-line',
+        id: 'plot-unselected-line',
         type: 'line',
         source: 'plot-polygons',
-        filter: ['==', ['get', 'kind'], 'adjacent'],
+        filter: ['==', ['get', 'kind'], 'unselected'],
         paint: {
-          'line-color': '#FFFFFF',
-          'line-width': 2.2,
-          'line-dasharray': [3, 2],
+          'line-color': '#CBD5E1',
+          'line-width': 2.0,
         },
       });
 
+      // Location-level view (no specific plot chosen yet): warm amber
       map.addLayer({
         id: 'plot-main-fill',
         type: 'fill',
         source: 'plot-polygons',
         filter: ['==', ['get', 'kind'], 'main'],
         paint: {
-          'fill-color': '#C07A38',
-          'fill-opacity': 0.42,
+          'fill-color': '#F59E0B',
+          'fill-opacity': 0.36,
         },
       });
       map.addLayer({
@@ -314,8 +344,30 @@ export function KazanMap({
         source: 'plot-polygons',
         filter: ['==', ['get', 'kind'], 'main'],
         paint: {
-          'line-color': '#FFD18C',
-          'line-width': 3.5,
+          'line-color': '#FDE047',
+          'line-width': 2.6,
+        },
+      });
+
+      // Actively selected plot: bright fill + crisp diagonal hatching + bold border
+      map.addLayer({
+        id: 'plot-selected-fill',
+        type: 'fill',
+        source: 'plot-polygons',
+        filter: ['==', ['get', 'kind'], 'selected'],
+        paint: {
+          'fill-pattern': 'selected-hatch',
+          'fill-opacity': 0.96,
+        },
+      });
+      map.addLayer({
+        id: 'plot-selected-line',
+        type: 'line',
+        source: 'plot-polygons',
+        filter: ['==', ['get', 'kind'], 'selected'],
+        paint: {
+          'line-color': '#FDE047',
+          'line-width': 4.0,
         },
       });
 
@@ -462,20 +514,25 @@ export function KazanMap({
       geometry: { type: 'Polygon'; coordinates: [number, number][][] };
     }> = [];
 
-    // Always render all our plot boundaries so zooming in anywhere reveals exact contours
+    // Highlight actively selected plot with bright hatching; non-selected plots stay calm gray
+    const activePlotId =
+      selectedPlot?.id ??
+      (selectedLocation && selectedLocation.plots.length === 1
+        ? selectedLocation.plots[0].id
+        : null);
+
     ALL_PLOTS.forEach((plot) => {
       if (plot.polygon) {
+        let kind: 'selected' | 'unselected' | 'main' = 'main';
+        if (activePlotId) {
+          kind = plot.id === activePlotId ? 'selected' : 'unselected';
+        } else if (selectedLocation) {
+          kind = plot.locationId === selectedLocation.id ? 'main' : 'unselected';
+        }
         features.push({
           type: 'Feature',
-          properties: { kind: 'main', id: plot.id },
+          properties: { kind, id: plot.id },
           geometry: { type: 'Polygon', coordinates: [plot.polygon] },
-        });
-      }
-      if (plot.adjacentPolygon) {
-        features.push({
-          type: 'Feature',
-          properties: { kind: 'adjacent', id: `${plot.id}-adj` },
-          geometry: { type: 'Polygon', coordinates: [plot.adjacentPolygon] },
         });
       }
     });
