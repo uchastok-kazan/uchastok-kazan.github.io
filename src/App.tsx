@@ -28,6 +28,7 @@ import { AdminPanel } from './components/AdminPanel';
 import { CompareModal } from './components/CompareModal';
 import { ContactButtons } from './components/ContactButtons';
 import { KazanMap } from './components/KazanMap';
+import { LegalModal } from './components/LegalModal';
 import { PlotDetail } from './components/PlotDetail';
 import { QuizModal } from './components/QuizModal';
 
@@ -93,10 +94,11 @@ export function App() {
   const sheetTouchStartY = useRef<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  // Favorites, Comparison & 15-sec Quiz
+  // Favorites, Comparison, 15-sec Quiz & Legal modal
   const [favorites, setFavorites] = useState<string[]>(() => loadFavorites());
   const [compareOpen, setCompareOpen] = useState(false);
   const [quizOpen, setQuizOpen] = useState(false);
+  const [legalOpen, setLegalOpen] = useState(false);
 
   const toggleFavorite = useCallback((plotId: string) => {
     setFavorites((prev) => {
@@ -662,6 +664,20 @@ export function App() {
                 </div>
               </div>
             )}
+
+            <footer className="legal-note">
+              Информация носит справочный характер и не является публичной офертой (ст. 437 ГК РФ).
+              Актуальную цену и наличие уточняйте по телефону. Пользуясь сайтом, вы соглашаетесь с
+              использованием cookie (Яндекс Метрика) и{' '}
+              <button
+                type="button"
+                className="legal-note-btn"
+                onClick={() => setLegalOpen(true)}
+              >
+                политикой конфиденциальности
+              </button>
+              .
+            </footer>
           </div>
 
           {/* Sticky Contact Footer */}
@@ -735,6 +751,10 @@ export function App() {
             handleSelectPlot(plot);
           }}
         />
+      )}
+
+      {legalOpen && (
+        <LegalModal siteConfig={siteConfig} onClose={() => setLegalOpen(false)} />
       )}
 
       {toast && (
