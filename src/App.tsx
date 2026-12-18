@@ -666,15 +666,13 @@ export function App() {
             )}
 
             <footer className="legal-note">
-              Информация носит справочный характер и не является публичной офертой (ст. 437 ГК РФ).
-              Актуальную цену и наличие уточняйте по телефону. Пользуясь сайтом, вы соглашаетесь с
-              использованием cookie (Яндекс Метрика) и{' '}
+              Информация не является публичной офертой (ст. 437 ГК РФ).{' '}
               <button
                 type="button"
                 className="legal-note-btn"
                 onClick={() => setLegalOpen(true)}
               >
-                политикой конфиденциальности
+                Правовая информация
               </button>
               .
             </footer>
@@ -754,7 +752,7 @@ export function App() {
       )}
 
       {legalOpen && (
-        <LegalModal siteConfig={siteConfig} onClose={() => setLegalOpen(false)} />
+        <LegalModal onClose={() => setLegalOpen(false)} />
       )}
 
       {toast && (
