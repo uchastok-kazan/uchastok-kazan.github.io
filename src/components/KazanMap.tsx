@@ -6,6 +6,7 @@ maplibregl.setWorkerUrl(`${import.meta.env.BASE_URL}maplibre-worker.mjs`);
 import {
   Compass,
   Grid2x2,
+  Home,
   Layers,
   LocateFixed,
   Map as MapIcon,
@@ -14,6 +15,7 @@ import {
   Orbit,
   Plus,
   RotateCcw,
+  RotateCw,
   Route,
   Sun,
   X,
@@ -35,6 +37,13 @@ import {
   getSunPositionKazan,
   type UserDriveRoute,
 } from '../utils/sunPath';
+import {
+  HOUSE_PRESETS,
+  buildHouseFootprintGeoJSON,
+  getPlotPrincipalAngle,
+  getPolygonEdgeDimensions,
+  type HousePreset,
+} from '../utils/plotGeometry';
 
 const POI_SVG: Record<PoiKind, string> = {
   shop: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
@@ -142,6 +151,7 @@ export function KazanMap({
   const orbitRafRef = useRef<number | null>(null);
   const routeAnimRafRef = useRef<number | null>(null);
   const sunMarkersRef = useRef<maplibregl.Marker[]>([]);
+  const edgeMarkersRef = useRef<Array<{ marker: maplibregl.Marker; el: HTMLDivElement }>>([]);
 
   const [layerMode, setLayerMode] = useState<'scheme' | 'satellite'>('scheme');
   const [showCadastre, setShowCadastre] = useState(true);
@@ -154,6 +164,10 @@ export function KazanMap({
   const [sunHour, setSunHour] = useState(13);
   const [routeLoading, setRouteLoading] = useState(false);
   const [userRoute, setUserRoute] = useState<UserDriveRoute | null>(null);
+  const [houseActive, setHouseActive] = useState(false);
+  const [housePanelOpen, setHousePanelOpen] = useState(false);
+  const [housePresetId, setHousePresetId] = useState<HousePreset['id']>('10x12');
+  const [houseAngle, setHouseAngle] = useState(0);
 
   const reducedMotion =
     typeof window !== 'undefined' &&
@@ -510,11 +524,50 @@ export function KazanMap({
         },
       });
 
+      // 3D House footprint preview ("Примерить дом на участке")
+      map.addSource('house-preview', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'house-extrusion',
+        type: 'fill-extrusion',
+        source: 'house-preview',
+        paint: {
+          'fill-extrusion-color': [
+            'match',
+            ['get', 'part'],
+            'terrace',
+            '#D97706',
+            '#F8FAFC',
+          ],
+          'fill-extrusion-height': ['get', 'height'],
+          'fill-extrusion-base': 0,
+          'fill-extrusion-opacity': 0.88,
+        },
+      });
+      map.addLayer({
+        id: 'house-outline',
+        type: 'line',
+        source: 'house-preview',
+        paint: {
+          'line-color': '#16425B',
+          'line-width': 2.0,
+          'line-opacity': 0.9,
+        },
+      });
+
       // Mount nearby infrastructure POIs (shown automatically at zoom >= 11.8)
-      const syncPoiVisibility = () => {
-        const show = map.getZoom() >= 11.8;
+      // and plot side-length labels (shown automatically at zoom >= 15.6)
+      const syncZoomVisibility = () => {
+        const z = map.getZoom();
+        const showPoi = z >= 11.8;
         poiMarkersRef.current.forEach(({ el }) => {
-          el.style.display = show ? 'inline-flex' : 'none';
+          el.style.display = showPoi ? 'inline-flex' : 'none';
+        });
+        const showEdges = z >= 15.6;
+        edgeMarkersRef.current.forEach(({ el }) => {
+          el.style.display = showEdges ? 'inline-flex' : 'none';
         });
       };
 
@@ -532,8 +585,8 @@ export function KazanMap({
         poiMarkersRef.current.push({ marker, el });
       });
 
-      map.on('zoom', syncPoiVisibility);
-      syncPoiVisibility();
+      map.on('zoom', syncZoomVisibility);
+      syncZoomVisibility();
 
       setMapReady(true);
     });
@@ -549,6 +602,8 @@ export function KazanMap({
       }
       sunMarkersRef.current.forEach((m) => m.remove());
       sunMarkersRef.current = [];
+      edgeMarkersRef.current.forEach(({ marker }) => marker.remove());
+      edgeMarkersRef.current = [];
       userMarkerRef.current?.remove();
       userMarkerRef.current = null;
       locationMarkersRef.current.forEach(({ marker }) => marker.remove());
@@ -714,6 +769,25 @@ export function KazanMap({
     const src = map.getSource('plot-polygons') as maplibregl.GeoJSONSource | undefined;
     if (src) {
       src.setData({ type: 'FeatureCollection', features });
+    }
+
+    // Render exact side lengths in meters along the active plot boundary
+    edgeMarkersRef.current.forEach(({ marker }) => marker.remove());
+    edgeMarkersRef.current = [];
+    const activePlot = activePlotId ? allPlots.find((p) => p.id === activePlotId) : null;
+    if (activePlot?.polygon) {
+      const dims = getPolygonEdgeDimensions(activePlot.polygon);
+      const showNow = map.getZoom() >= 15.6;
+      dims.forEach((dim) => {
+        const el = document.createElement('div');
+        el.className = 'vu-edge-dim tabular';
+        el.textContent = dim.label;
+        el.style.display = showNow ? 'inline-flex' : 'none';
+        const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
+          .setLngLat(dim.midpoint)
+          .addTo(map);
+        edgeMarkersRef.current.push({ marker, el });
+      });
     }
 
     // Highlight access routes for selected location (or subtle all-routes overview)
@@ -912,21 +986,45 @@ export function KazanMap({
     );
   };
 
-  // Reset interactive modes (360° orbit, Sun path, From-me route) when leaving/switching plot
+  // Reset interactive modes (360° orbit, Sun path, From-me route, 3D house) when leaving/switching plot
   useEffect(() => {
     setOrbiting(false);
     setSunActive(false);
     setUserRoute(null);
+    setHouseActive(false);
+    setHousePanelOpen(false);
     if (routeAnimRafRef.current !== null) {
       cancelAnimationFrame(routeAnimRafRef.current);
       routeAnimRafRef.current = null;
     }
     const map = mapRef.current;
     if (map && mapReady) {
-      const rSrc = map.getSource('user-drive-route') as maplibregl.GeoJSONSource | undefined;
-      rSrc?.setData({ type: 'FeatureCollection', features: [] });
+      (map.getSource('user-drive-route') as maplibregl.GeoJSONSource | undefined)?.setData({
+        type: 'FeatureCollection',
+        features: [],
+      });
+      (map.getSource('house-preview') as maplibregl.GeoJSONSource | undefined)?.setData({
+        type: 'FeatureCollection',
+        features: [],
+      });
     }
   }, [selectedLocation?.id, selectedPlot?.id, mapReady]);
+
+  // Sync 3D House footprint layer
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    const hSrc = map.getSource('house-preview') as maplibregl.GeoJSONSource | undefined;
+    if (!hSrc) return;
+    if (!houseActive || !selectedLocation) {
+      hSrc.setData({ type: 'FeatureCollection', features: [] });
+      return;
+    }
+    const targetPlot = selectedPlot ?? selectedLocation.plots[0];
+    const center = targetPlot?.coords ?? selectedLocation.coords;
+    const preset = HOUSE_PRESETS.find((p) => p.id === housePresetId) ?? HOUSE_PRESETS[1];
+    hSrc.setData(buildHouseFootprintGeoJSON(center, preset.widthM, preset.lengthM, houseAngle));
+  }, [houseActive, housePresetId, houseAngle, selectedLocation, selectedPlot, mapReady]);
 
   // 360° drone orbit animation
   useEffect(() => {
@@ -1218,6 +1316,39 @@ export function KazanMap({
     });
   };
 
+  const handleToggleHouse = () => {
+    if (!selectedLocation) return;
+    setSunActive(false);
+    setUserRoute(null);
+    if (!houseActive) {
+      const targetPlot = selectedPlot ?? selectedLocation.plots[0];
+      const baseAngle = getPlotPrincipalAngle(targetPlot?.polygon);
+      setHouseAngle(baseAngle);
+      setHouseActive(true);
+      setHousePanelOpen(true);
+      trackEvent('click_house_preview', { plot: targetPlot?.id ?? selectedLocation.id });
+      setLayerMode('satellite');
+      const map = mapRef.current;
+      const isNarrow = window.innerWidth < 960;
+      map?.easeTo({
+        center: targetPlot?.coords ?? selectedLocation.coords,
+        zoom: 17.5,
+        pitch: 48,
+        padding: isNarrow
+          ? { top: 60, bottom: Math.round(window.innerHeight * 0.56), left: 20, right: 20 }
+          : { top: 60, bottom: 110, left: 40, right: 40 },
+        duration: reducedMotion ? 0 : 750,
+      });
+    } else {
+      setHousePanelOpen((v) => !v);
+    }
+  };
+
+  const handleCloseHouse = (removeModel: boolean) => {
+    setHousePanelOpen(false);
+    if (removeModel) setHouseActive(false);
+  };
+
   const sunMeta = sunActive
     ? getSunPositionKazan(sunHour, (selectedPlot?.coords ?? selectedLocation?.coords)?.[1] ?? 55.85)
     : null;
@@ -1391,6 +1522,55 @@ export function KazanMap({
                 onChange={(e) => setSunHour(Number(e.target.value))}
               />
             </div>
+          ) : housePanelOpen && houseActive ? (
+            <div className="wow-card wow-house-card">
+              <div className="wow-sun-head">
+                <span className="wow-house-title">
+                  <Home size={15} strokeWidth={2.2} />
+                  Примерить дом (с террасой)
+                </span>
+                <div className="wow-route-actions">
+                  <button
+                    type="button"
+                    className="wow-mini-btn"
+                    title="Свернуть панель, оставить дом на карте"
+                    onClick={() => handleCloseHouse(false)}
+                  >
+                    Готово
+                  </button>
+                  <button
+                    type="button"
+                    className="wow-close-btn"
+                    aria-label="Убрать макет дома"
+                    title="Убрать дом с карты"
+                    onClick={() => handleCloseHouse(true)}
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              </div>
+              <div className="wow-house-controls">
+                {HOUSE_PRESETS.map((pr) => (
+                  <button
+                    key={pr.id}
+                    type="button"
+                    className={`wow-size-chip ${housePresetId === pr.id ? 'active' : ''}`}
+                    onClick={() => setHousePresetId(pr.id)}
+                  >
+                    {pr.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className="wow-size-chip"
+                  title="Повернуть дом на 90°"
+                  onClick={() => setHouseAngle((a) => (a + 90) % 360)}
+                >
+                  <RotateCw size={13} strokeWidth={2.2} />
+                  90°
+                </button>
+              </div>
+            </div>
           ) : (
             <div className="wow-pill-row" role="group" aria-label="Интерактивные эффекты участка">
               <button
@@ -1411,7 +1591,7 @@ export function KazanMap({
                 title="Облететь участок по кругу на спутнике (эффект дрона)"
               >
                 <Orbit size={14} strokeWidth={2.2} />
-                <span>{orbiting ? 'Стоп 360°' : '360°'}</span>
+                <span>{orbiting ? 'Стоп' : '360°'}</span>
               </button>
 
               <button
@@ -1422,6 +1602,16 @@ export function KazanMap({
               >
                 <Sun size={14} strokeWidth={2.2} />
                 <span>Солнце</span>
+              </button>
+
+              <button
+                type="button"
+                className={`wow-pill ${houseActive ? 'active' : ''}`}
+                onClick={handleToggleHouse}
+                title="Примерить 3D-макет дома в масштабе на участке"
+              >
+                <Home size={14} strokeWidth={2.2} />
+                <span>Дом</span>
               </button>
             </div>
           )}

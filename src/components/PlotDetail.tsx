@@ -1,5 +1,7 @@
-import { ArrowLeft, Check, Copy, Share2 } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, Calendar, Check, Copy, Heart, Share2 } from 'lucide-react';
 import {
+  SITE_CONFIG,
   formatPrice,
   formatPricePerSotka,
   type LocationItem,
@@ -13,15 +15,41 @@ interface PlotDetailProps {
   location: LocationItem;
   plot: PlotItem;
   siteConfig?: SiteConfig;
+  isFavorite: boolean;
+  onToggleFavorite: (plotId: string) => void;
   onBack: () => void;
   onCopyText: (value: string, message: string) => void;
 }
 
-export function PlotDetail({ location, plot, onBack, onCopyText }: PlotDetailProps) {
+const VIEW_DAYS = ['Сегодня', 'Завтра', 'В выходные', 'На неделе'] as const;
+const VIEW_TIMES = ['Утро (9–12)', 'День (12–17)', 'Вечер (17–20)'] as const;
+
+export function PlotDetail({
+  location,
+  plot,
+  siteConfig = SITE_CONFIG,
+  isFavorite,
+  onToggleFavorite,
+  onBack,
+  onCopyText,
+}: PlotDetailProps) {
+  const [schedulerOpen, setSchedulerOpen] = useState(false);
+  const [selectedDay, setSelectedDay] = useState<string>('Завтра');
+  const [selectedTime, setSelectedTime] = useState<string>('День (12–17)');
+
   const handleShare = () => {
     const shareUrl = `${window.location.origin}${window.location.pathname}#/plot/${plot.id}`;
     trackEvent('click_share', { plot: plot.id });
     onCopyText(shareUrl, 'Ссылка на участок скопирована');
+  };
+
+  const viewingText = `Здравствуйте! Хочу записаться на просмотр участка ${location.name}, ${plot.title} (${String(plot.areaSotok).replace('.', ',')} сот., ${formatPrice(plot.price)}, кадастр ${plot.cadastre}). Удобно: ${selectedDay}, ${selectedTime}.`;
+  const viewingWaUrl = `https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(viewingText)}`;
+
+  const handleSendViewingMessenger = (channel: string, url: string) => {
+    trackEvent('click_schedule_viewing', { channel, plot: plot.id, day: selectedDay, time: selectedTime });
+    onCopyText(viewingText, `Заявка на просмотр скопирована — вставьте в ${channel}`);
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -32,10 +60,23 @@ export function PlotDetail({ location, plot, onBack, onCopyText }: PlotDetailPro
           {location.plots.length > 1 ? `Все участки: ${location.shortName}` : 'Все локации'}
         </button>
 
-        <button type="button" className="icon-action-btn" onClick={handleShare}>
-          <Share2 size={14} strokeWidth={2} />
-          Поделиться
-        </button>
+        <div className="back-bar-actions">
+          <button
+            type="button"
+            className={`icon-action-btn fav-btn ${isFavorite ? 'is-fav' : ''}`}
+            onClick={() => onToggleFavorite(plot.id)}
+            aria-label={isFavorite ? 'Убрать из избранного' : 'В избранное'}
+            title={isFavorite ? 'Убрать из избранного' : 'Добавить в избранное для сравнения'}
+          >
+            <Heart size={14} strokeWidth={2.2} fill={isFavorite ? 'currentColor' : 'none'} />
+            <span>{isFavorite ? 'В избранном' : 'Сравнить'}</span>
+          </button>
+
+          <button type="button" className="icon-action-btn" onClick={handleShare}>
+            <Share2 size={14} strokeWidth={2} />
+            Поделиться
+          </button>
+        </div>
       </div>
 
       <PhotoGallery
@@ -54,6 +95,89 @@ export function PlotDetail({ location, plot, onBack, onCopyText }: PlotDetailPro
         <span className="detail-per-sot tabular">
           {formatPricePerSotka(plot.price, plot.areaSotok)}
         </span>
+      </div>
+
+      {/* 2-click Viewing Scheduler */}
+      <div className="viewing-box">
+        <button
+          type="button"
+          className={`viewing-trigger ${schedulerOpen ? 'is-open' : ''}`}
+          onClick={() => setSchedulerOpen((v) => !v)}
+        >
+          <Calendar size={16} strokeWidth={2.2} />
+          <span>Записаться на просмотр в 2 клика</span>
+        </button>
+
+        {schedulerOpen && (
+          <div className="viewing-body">
+            <div className="viewing-group">
+              <span className="viewing-label">Когда удобно:</span>
+              <div className="viewing-chips">
+                {VIEW_DAYS.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    className={`viewing-chip ${selectedDay === d ? 'active' : ''}`}
+                    onClick={() => setSelectedDay(d)}
+                  >
+                    {d}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="viewing-group">
+              <span className="viewing-label">Время дня:</span>
+              <div className="viewing-chips">
+                {VIEW_TIMES.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    className={`viewing-chip ${selectedTime === t ? 'active' : ''}`}
+                    onClick={() => setSelectedTime(t)}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="viewing-send-row">
+              <a
+                href={viewingWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="qc-btn qc-wa"
+                onClick={() =>
+                  trackEvent('click_schedule_viewing', {
+                    channel: 'whatsapp',
+                    plot: plot.id,
+                    day: selectedDay,
+                    time: selectedTime,
+                  })
+                }
+              >
+                WhatsApp
+              </a>
+              <button
+                type="button"
+                className="qc-btn qc-max"
+                onClick={() =>
+                  handleSendViewingMessenger('MAX', siteConfig.maxProfileUrl || siteConfig.maxUrl)
+                }
+              >
+                MAX
+              </button>
+              <button
+                type="button"
+                className="qc-btn qc-tg"
+                onClick={() => handleSendViewingMessenger('Telegram', siteConfig.telegramUrl)}
+              >
+                Telegram
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="spec-grid">

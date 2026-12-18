@@ -4,11 +4,13 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Heart,
   List,
   Map as MapIcon,
   MapPin,
   Phone,
   Share2,
+  Sparkles,
 } from 'lucide-react';
 import {
   INITIAL_CATALOG,
@@ -23,9 +25,24 @@ import {
 } from './data/catalog';
 import { initAnalytics, trackEvent, trackPageView } from './utils/analytics';
 import { AdminPanel } from './components/AdminPanel';
+import { CompareModal } from './components/CompareModal';
 import { ContactButtons } from './components/ContactButtons';
 import { KazanMap } from './components/KazanMap';
 import { PlotDetail } from './components/PlotDetail';
+import { QuizModal } from './components/QuizModal';
+
+const FAVORITES_KEY = 'vu_favorite_plots_v1';
+
+function loadFavorites(): string[] {
+  try {
+    const raw = localStorage.getItem(FAVORITES_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 type BudgetFilter = 'all' | 'under-1.5m' | '1.5m-2.5m';
 
@@ -75,6 +92,35 @@ export function App() {
   const [sheetDragY, setSheetDragY] = useState(0);
   const sheetTouchStartY = useRef<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  // Favorites, Comparison & 15-sec Quiz
+  const [favorites, setFavorites] = useState<string[]>(() => loadFavorites());
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [quizOpen, setQuizOpen] = useState(false);
+
+  const toggleFavorite = useCallback((plotId: string) => {
+    setFavorites((prev) => {
+      const exists = prev.includes(plotId);
+      const next = exists ? prev.filter((id) => id !== plotId) : [...prev, plotId];
+      try {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      trackEvent(exists ? 'favorite_remove' : 'favorite_add', { plot: plotId });
+      return next;
+    });
+  }, []);
+
+  const favoriteItems = useMemo(() => {
+    const result: Array<{ loc: LocationItem; plot: PlotItem }> = [];
+    for (const loc of visibleLocations) {
+      for (const plot of loc.plots) {
+        if (favorites.includes(plot.id)) result.push({ loc, plot });
+      }
+    }
+    return result;
+  }, [visibleLocations, favorites]);
 
   // Pull fresh catalog-data.json in background so updates appear immediately without hard refresh
   useEffect(() => {
@@ -396,6 +442,12 @@ export function App() {
                 location={selectedLocation}
                 plot={selectedPlot}
                 siteConfig={siteConfig}
+                isFavorite={favorites.includes(selectedPlot.id)}
+                onToggleFavorite={(id) => {
+                  const adding = !favorites.includes(id);
+                  toggleFavorite(id);
+                  showToast(adding ? 'Добавлено в сравнение' : 'Убрано из сравнения');
+                }}
                 onBack={handleBackFromPlot}
                 onCopyText={handleCopyText}
               />
@@ -443,43 +495,71 @@ export function App() {
                   ))}
                 </ul>
 
-                <h2 className="plots-section-title">
-                  Участки ({selectedLocation.plots.length})
-                </h2>
+                <div className="plots-head-row">
+                  <h2 className="plots-section-title">
+                    Участки ({selectedLocation.plots.length})
+                  </h2>
+                  {favoriteItems.length > 0 && (
+                    <button
+                      type="button"
+                      className="compare-pill-btn"
+                      onClick={() => setCompareOpen(true)}
+                    >
+                      <Heart size={13} fill="currentColor" />
+                      Сравнить ({favoriteItems.length})
+                    </button>
+                  )}
+                </div>
 
                 <div className="plot-list">
-                  {selectedLocation.plots.map((plot) => (
-                    <button
-                      key={plot.id}
-                      type="button"
-                      className="plot-card"
-                      onClick={() => handleSelectPlot(plot)}
-                    >
-                      <div className="plot-card-media">
-                        <img src={plot.photos[0]?.src} alt={plot.title} loading="lazy" />
-                        <span className="status-badge">
-                          <span className={`status-dot ${plot.status}`} />
-                          {plot.statusNote}
-                        </span>
+                  {selectedLocation.plots.map((plot) => {
+                    const isFav = favorites.includes(plot.id);
+                    return (
+                      <div key={plot.id} className="plot-card-wrap">
+                        <button
+                          type="button"
+                          className="plot-card"
+                          onClick={() => handleSelectPlot(plot)}
+                        >
+                          <div className="plot-card-media">
+                            <img src={plot.photos[0]?.src} alt={plot.title} loading="lazy" />
+                            <span className="status-badge">
+                              <span className={`status-dot ${plot.status}`} />
+                              {plot.statusNote}
+                            </span>
+                          </div>
+                          <div className="plot-card-body">
+                            <div className="plot-card-title">{plot.title}</div>
+                            <div className="plot-card-price-row">
+                              <span className="plot-card-price tabular">
+                                {formatPrice(plot.price)}
+                              </span>
+                              <span className="plot-card-per tabular">
+                                {formatPricePerSotka(plot.price, plot.areaSotok)}
+                              </span>
+                            </div>
+                            <div className="plot-card-specs tabular">
+                              <span>{String(plot.areaSotok).replace('.', ',')} соток</span>
+                              <span>ИЖС</span>
+                              <span>{plot.cadastre}</span>
+                            </div>
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          className={`plot-card-fav ${isFav ? 'is-fav' : ''}`}
+                          aria-label={isFav ? 'Убрать из избранного' : 'В избранное'}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleFavorite(plot.id);
+                            showToast(isFav ? 'Убрано из сравнения' : 'Добавлено в сравнение');
+                          }}
+                        >
+                          <Heart size={16} strokeWidth={2.2} fill={isFav ? 'currentColor' : 'none'} />
+                        </button>
                       </div>
-                      <div className="plot-card-body">
-                        <div className="plot-card-title">{plot.title}</div>
-                        <div className="plot-card-price-row">
-                          <span className="plot-card-price tabular">
-                            {formatPrice(plot.price)}
-                          </span>
-                          <span className="plot-card-per tabular">
-                            {formatPricePerSotka(plot.price, plot.areaSotok)}
-                          </span>
-                        </div>
-                        <div className="plot-card-specs tabular">
-                          <span>{String(plot.areaSotok).replace('.', ',')} соток</span>
-                          <span>ИЖС</span>
-                          <span>{plot.cadastre}</span>
-                        </div>
-                      </div>
-                    </button>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             ) : (
@@ -490,6 +570,30 @@ export function App() {
                   Выберите посёлок на карте или в списке ниже - откроется спутниковый вид,
                   реальные границы, кадастровые номера и фото без посредников.
                 </p>
+
+                <div className="quiz-cta-row">
+                  <button
+                    type="button"
+                    className="quiz-launch-btn"
+                    onClick={() => {
+                      trackEvent('quiz_open');
+                      setQuizOpen(true);
+                    }}
+                  >
+                    <Sparkles size={15} strokeWidth={2.2} />
+                    <span>Подобрать участок за 15 сек</span>
+                  </button>
+                  {favoriteItems.length > 0 && (
+                    <button
+                      type="button"
+                      className="compare-pill-btn"
+                      onClick={() => setCompareOpen(true)}
+                    >
+                      <Heart size={14} fill="currentColor" />
+                      <span>Сравнить ({favoriteItems.length})</span>
+                    </button>
+                  )}
+                </div>
 
                 <div className="filter-row" role="group" aria-label="Фильтр по бюджету">
                   <button
@@ -606,6 +710,32 @@ export function App() {
           </div>
         </aside>
       </main>
+
+      {compareOpen && (
+        <CompareModal
+          items={favoriteItems}
+          siteConfig={siteConfig}
+          onClose={() => setCompareOpen(false)}
+          onRemove={(id) => toggleFavorite(id)}
+          onSelectPlot={(plot) => {
+            setMobileView('map');
+            handleSelectPlot(plot);
+          }}
+          onCopyText={handleCopyText}
+        />
+      )}
+
+      {quizOpen && (
+        <QuizModal
+          locations={visibleLocations}
+          siteConfig={siteConfig}
+          onClose={() => setQuizOpen(false)}
+          onSelectPlot={(plot) => {
+            setMobileView('map');
+            handleSelectPlot(plot);
+          }}
+        />
+      )}
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">
