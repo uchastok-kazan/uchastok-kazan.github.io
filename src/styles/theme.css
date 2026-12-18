@@ -126,15 +126,16 @@ a:focus-visible {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: linear-gradient(135deg, #0F5C3A 0%, #1B8F5A 100%);
+  color: #FFFFFF;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  transition: background-color 180ms ease;
+  box-shadow: 0 3px 10px rgba(20, 108, 67, 0.24);
+  transition: filter 180ms ease;
 }
 .brand-btn:hover .brand-mark {
-  background: var(--accent-hover);
+  filter: brightness(0.92);
 }
 
 .brand-text {
@@ -145,11 +146,15 @@ a:focus-visible {
 
 .brand-title {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.12;
-  color: var(--accent);
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  color: #146C43;
+  background: linear-gradient(135deg, #0F5C3A 0%, #168553 58%, #1EA366 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
   white-space: nowrap;
   display: inline-flex;
   align-items: baseline;
@@ -159,7 +164,6 @@ a:focus-visible {
 .brand-line {
   font-family: inherit;
   font-weight: inherit;
-  color: inherit;
   white-space: nowrap;
 }
 
@@ -1614,8 +1618,8 @@ a:focus-visible {
   }
 
   .brand-title {
-    font-size: 11.5px;
-    line-height: 1.08;
+    font-size: 14.5px;
+    line-height: 1.04;
     white-space: normal;
     display: flex;
     flex-direction: column;
@@ -1634,7 +1638,7 @@ a:focus-visible {
   }
 
   .header-actions {
-    gap: 6px;
+    gap: 5px;
   }
 
   .header-messengers {
@@ -1642,9 +1646,9 @@ a:focus-visible {
   }
 
   .hdr-msg-btn {
-    width: 32px;
-    height: 32px;
-    min-height: 32px;
+    width: 30px;
+    height: 30px;
+    min-height: 30px;
     padding: 0;
   }
 
@@ -1653,10 +1657,13 @@ a:focus-visible {
   }
 
   .mode-switch-btn {
-    padding: 4px 7px;
-    font-size: 11px;
+    padding: 4px 8px;
+    font-size: 11.5px;
     min-height: 28px;
-    gap: 3px;
+    gap: 0;
+  }
+  .mode-switch-btn svg {
+    display: none;
   }
 
   .hud-hint {
@@ -1678,8 +1685,8 @@ a:focus-visible {
   }
 
   .header-phone {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     padding: 0;
     justify-content: center;
   }
