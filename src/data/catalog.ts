@@ -864,8 +864,6 @@ export const LOCATIONS: LocationItem[] = [
         photos: [
           { src: './photos/bernovye-kovali/01-asphalt.jpg', caption: 'Асфальтированная дорога и зелёные холмы' },
           { src: './photos/bernovye-kovali/02-houses.jpg', caption: 'Улица и построенные дома в посёлке' },
-          { src: './photos/bernovye-kovali/03-village.jpg', caption: 'Застройка посёлка Берновые Ковали' },
-          { src: './photos/bernovye-kovali/04-aerial.jpg', caption: 'Вид сверху на участок 1589' },
           { src: './photos/bernovye-kovali/05-lake.jpg', caption: 'Озеро и лес рядом с посёлком' },
           { src: './photos/docs/doc_1589_gpzu.jpg', caption: 'ГПЗУ — схема пятна застройки (личные данные скрыты)' },
           { src: './photos/docs/doc_1589_uved.jpg', caption: 'Уведомление о соответствии строительства (личные данные скрыты)' },
