@@ -139,7 +139,7 @@ export function KazanMap({
       // Neighboring cadastral parcels from NSPD (appear smoothly when zooming in)
       map.addSource('cadastral-context', {
         type: 'geojson',
-        data: `${import.meta.env.BASE_URL}cadastral-context.geojson`,
+        data: `${import.meta.env.BASE_URL}cadastral-context.geojson?v=2`,
       });
 
       map.addLayer({
@@ -232,7 +232,7 @@ export function KazanMap({
 
       map.addSource('cadastral-buildings', {
         type: 'geojson',
-        data: `${import.meta.env.BASE_URL}cadastral-buildings.geojson`,
+        data: `${import.meta.env.BASE_URL}cadastral-buildings.geojson?v=2`,
       });
 
       map.addLayer({
