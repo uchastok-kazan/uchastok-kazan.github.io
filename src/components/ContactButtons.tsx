@@ -4,12 +4,14 @@ import {
   getWhatsAppUrl,
   type LocationItem,
   type PlotItem,
+  type SiteConfig,
 } from '../data/catalog';
 import { trackEvent } from '../utils/analytics';
 
 interface ContactButtonsProps {
   plot?: PlotItem | null;
   location?: LocationItem | null;
+  siteConfig?: SiteConfig;
   onCopyText: (value: string, message: string) => void;
   variant?: 'compact' | 'card' | 'header';
   source: string;
@@ -46,29 +48,31 @@ function TelegramIcon({ size = 15 }: { size?: number }) {
 export function openMaxMessenger(
   onCopyText: (value: string, message: string) => void,
   source: string,
-  plotId?: string
+  plotId?: string,
+  config: SiteConfig = SITE_CONFIG
 ) {
   trackEvent('click_max', { source, plot: plotId ?? 'catalog' });
-  const directMaxUrl = SITE_CONFIG.maxProfileUrl;
+  const directMaxUrl = config.maxProfileUrl;
   if (directMaxUrl) {
     window.open(directMaxUrl, '_blank', 'noopener,noreferrer');
     return;
   }
   onCopyText(
-    '+79375280788',
-    'Номер +7 937 528-07-88 скопирован — вставьте в поиске MAX'
+    `+${config.whatsappPhone}`,
+    `Номер ${config.phoneDisplay} скопирован — вставьте в поиске MAX`
   );
-  window.open(SITE_CONFIG.maxUrl, '_blank', 'noopener,noreferrer');
+  window.open(config.maxUrl, '_blank', 'noopener,noreferrer');
 }
 
 export function ContactButtons({
   plot,
   location,
+  siteConfig = SITE_CONFIG,
   onCopyText,
   variant = 'compact',
   source,
 }: ContactButtonsProps) {
-  const waUrl = getWhatsAppUrl(plot ?? undefined, location ?? undefined);
+  const waUrl = getWhatsAppUrl(plot ?? undefined, location ?? undefined, siteConfig);
   const plotId = plot?.id ?? location?.id ?? 'catalog';
 
   if (variant === 'header') {
@@ -87,16 +91,16 @@ export function ContactButtons({
           <span className="hdr-msg-label">WhatsApp</span>
         </a>
         <a
-          href={SITE_CONFIG.maxProfileUrl || SITE_CONFIG.maxUrl}
+          href={siteConfig.maxProfileUrl || siteConfig.maxUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="hdr-msg-btn hdr-msg-max"
           aria-label="Написать в MAX"
           title="Написать в MAX"
           onClick={(e) => {
-            if (!SITE_CONFIG.maxProfileUrl) {
+            if (!siteConfig.maxProfileUrl) {
               e.preventDefault();
-              openMaxMessenger(onCopyText, source, plotId);
+              openMaxMessenger(onCopyText, source, plotId, siteConfig);
             } else {
               trackEvent('click_max', { source, plot: plotId });
             }
@@ -106,7 +110,7 @@ export function ContactButtons({
           <span className="hdr-msg-label">MAX</span>
         </a>
         <a
-          href={SITE_CONFIG.telegramUrl}
+          href={siteConfig.telegramUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="hdr-msg-btn hdr-msg-tg"
@@ -118,14 +122,14 @@ export function ContactButtons({
           <span className="hdr-msg-label">Telegram</span>
         </a>
         <a
-          href={SITE_CONFIG.phoneHref}
+          href={siteConfig.phoneHref}
           className="header-phone tabular"
-          aria-label={`Позвонить ${SITE_CONFIG.phoneDisplay}`}
-          title={`Позвонить ${SITE_CONFIG.phoneDisplay}`}
+          aria-label={`Позвонить ${siteConfig.phoneDisplay}`}
+          title={`Позвонить ${siteConfig.phoneDisplay}`}
           onClick={() => trackEvent('click_phone', { source, plot: plotId })}
         >
           <Phone size={15} strokeWidth={2.1} />
-          <span>{SITE_CONFIG.phoneDisplay}</span>
+          <span>{siteConfig.phoneDisplay}</span>
         </a>
       </div>
     );
@@ -145,14 +149,14 @@ export function ContactButtons({
       </a>
 
       <a
-        href={SITE_CONFIG.maxProfileUrl || SITE_CONFIG.maxUrl}
+        href={siteConfig.maxProfileUrl || siteConfig.maxUrl}
         target="_blank"
         rel="noopener noreferrer"
         className="qc-btn qc-max"
         onClick={(e) => {
-          if (!SITE_CONFIG.maxProfileUrl) {
+          if (!siteConfig.maxProfileUrl) {
             e.preventDefault();
-            openMaxMessenger(onCopyText, source, plotId);
+            openMaxMessenger(onCopyText, source, plotId, siteConfig);
           } else {
             trackEvent('click_max', { source, plot: plotId });
           }
@@ -163,7 +167,7 @@ export function ContactButtons({
       </a>
 
       <a
-        href={SITE_CONFIG.telegramUrl}
+        href={siteConfig.telegramUrl}
         target="_blank"
         rel="noopener noreferrer"
         className="qc-btn qc-tg"
@@ -175,7 +179,7 @@ export function ContactButtons({
 
       {variant === 'card' && (
         <a
-          href={SITE_CONFIG.phoneHref}
+          href={siteConfig.phoneHref}
           className="qc-btn qc-phone"
           onClick={() => trackEvent('click_phone', { source, plot: plotId })}
         >

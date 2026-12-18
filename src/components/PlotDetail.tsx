@@ -4,6 +4,7 @@ import {
   formatPricePerSotka,
   type LocationItem,
   type PlotItem,
+  type SiteConfig,
 } from '../data/catalog';
 import { trackEvent } from '../utils/analytics';
 import { ContactButtons } from './ContactButtons';
@@ -12,11 +13,12 @@ import { PhotoGallery } from './PhotoGallery';
 interface PlotDetailProps {
   location: LocationItem;
   plot: PlotItem;
+  siteConfig?: SiteConfig;
   onBack: () => void;
   onCopyText: (value: string, message: string) => void;
 }
 
-export function PlotDetail({ location, plot, onBack, onCopyText }: PlotDetailProps) {
+export function PlotDetail({ location, plot, siteConfig, onBack, onCopyText }: PlotDetailProps) {
   const handleShare = () => {
     const shareUrl = `${window.location.origin}${window.location.pathname}#/plot/${plot.id}`;
     trackEvent('click_share', { plot: plot.id });
@@ -41,6 +43,7 @@ export function PlotDetail({ location, plot, onBack, onCopyText }: PlotDetailPro
         <ContactButtons
           plot={plot}
           location={location}
+          siteConfig={siteConfig}
           onCopyText={onCopyText}
           variant="compact"
           source="plot_top"
@@ -162,6 +165,7 @@ export function PlotDetail({ location, plot, onBack, onCopyText }: PlotDetailPro
         <ContactButtons
           plot={plot}
           location={location}
+          siteConfig={siteConfig}
           onCopyText={onCopyText}
           variant="card"
           source="plot_bottom"

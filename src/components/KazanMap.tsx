@@ -5,12 +5,12 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 maplibregl.setWorkerUrl(`${import.meta.env.BASE_URL}maplibre-worker.mjs`);
 import { Compass, Grid2x2, Layers, LocateFixed, Map as MapIcon, Minus, Plus, RotateCcw, Route } from 'lucide-react';
 import {
-  ALL_PLOTS,
   LOCATIONS,
   SITE_CONFIG,
   formatShortPrice,
   type LocationItem,
   type PlotItem,
+  type SiteConfig,
 } from '../data/catalog';
 import { INFRASTRUCTURE_POIS, type PoiKind } from '../data/pois';
 import { trackEvent } from '../utils/analytics';
@@ -24,6 +24,8 @@ const POI_SVG: Record<PoiKind, string> = {
 };
 
 interface KazanMapProps {
+  locations?: LocationItem[];
+  siteConfig?: SiteConfig;
   selectedLocation: LocationItem | null;
   selectedPlot: PlotItem | null;
   hoveredLocationId: string | null;
@@ -88,13 +90,15 @@ function buildMapStyle(): maplibregl.StyleSpecification {
   };
 }
 
-function getAllLocationsBounds(): maplibregl.LngLatBounds {
+function getAllLocationsBounds(locs: LocationItem[]): maplibregl.LngLatBounds {
   const bounds = new maplibregl.LngLatBounds();
-  LOCATIONS.forEach((loc) => bounds.extend(loc.coords));
+  locs.forEach((loc) => bounds.extend(loc.coords));
   return bounds;
 }
 
 export function KazanMap({
+  locations = LOCATIONS,
+  siteConfig = SITE_CONFIG,
   selectedLocation,
   selectedPlot,
   hoveredLocationId,
@@ -132,7 +136,7 @@ export function KazanMap({
     const map = new maplibregl.Map({
       container: containerRef.current,
       style: buildMapStyle(),
-      center: SITE_CONFIG.overviewCenter,
+      center: siteConfig.overviewCenter,
       zoom: 9.2,
       pitch: 14,
       bearing: 0,
@@ -489,7 +493,7 @@ export function KazanMap({
     locationMarkersRef.current.forEach(({ marker }) => marker.remove());
     locationMarkersRef.current.clear();
 
-    LOCATIONS.forEach((loc) => {
+    locations.forEach((loc) => {
       const minPrice = Math.min(...loc.plots.map((p) => p.price));
       const priceText =
         loc.plots.length > 1
@@ -525,7 +529,7 @@ export function KazanMap({
 
       locationMarkersRef.current.set(loc.id, { marker, el: btn });
     });
-  }, [mapReady, onSelectLocation]);
+  }, [mapReady, locations, onSelectLocation]);
 
   // Update Location Marker highlight states
   useEffect(() => {
@@ -561,7 +565,8 @@ export function KazanMap({
         ? selectedLocation.plots[0].id
         : null);
 
-    ALL_PLOTS.forEach((plot) => {
+    const allPlots = locations.flatMap((l) => l.plots);
+    allPlots.forEach((plot) => {
       if (plot.polygon) {
         let kind: 'selected' | 'unselected' | 'main' = 'main';
         if (activePlotId) {
@@ -621,7 +626,7 @@ export function KazanMap({
         map.setFilter('routes-alt', ['==', ['get', 'locationId'], '__none__']);
       }
     }
-  }, [selectedLocation, selectedPlot, mapReady, onSelectPlot]);
+  }, [selectedLocation, selectedPlot, locations, mapReady, onSelectPlot]);
 
   // Smooth authored camera flyTo when location / plot changes
   useEffect(() => {
@@ -661,7 +666,7 @@ export function KazanMap({
     }
 
     setLayerMode('scheme');
-    map.fitBounds(getAllLocationsBounds(), {
+    map.fitBounds(getAllLocationsBounds(locations), {
       padding: isNarrow
         ? { top: 72, bottom: 132, left: 48, right: 56 }
         : { top: 96, bottom: 132, left: 100, right: 120 },
@@ -913,7 +918,7 @@ export function KazanMap({
 
       {/* Bottom Floating Location Switcher */}
       <div className="map-bottom-bar" role="navigation" aria-label="Быстрый выбор локации">
-        {LOCATIONS.map((loc) => {
+        {locations.map((loc) => {
           const minPrice = Math.min(...loc.plots.map((p) => p.price));
           const active = selectedLocation?.id === loc.id;
           return (

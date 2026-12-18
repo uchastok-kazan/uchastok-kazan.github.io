@@ -11,40 +11,59 @@ import {
   Share2,
 } from 'lucide-react';
 import {
-  ALL_PLOTS,
-  LOCATIONS,
-  SITE_CONFIG,
+  INITIAL_CATALOG,
+  filterVisibleLocations,
   formatPrice,
   formatPricePerSotka,
   formatShortPrice,
   getYandexMapsUrl,
+  type CatalogData,
   type LocationItem,
   type PlotItem,
 } from './data/catalog';
 import { initAnalytics, trackEvent, trackPageView } from './utils/analytics';
+import { AdminPanel } from './components/AdminPanel';
 import { ContactButtons } from './components/ContactButtons';
 import { KazanMap } from './components/KazanMap';
 import { PlotDetail } from './components/PlotDetail';
 
 type BudgetFilter = 'all' | 'under-1.5m' | '1.5m-2.5m';
 
-function parseHashState(): { locationId: string | null; plotId: string | null } {
+function parseHashState(
+  locations: LocationItem[]
+): { isAdmin: boolean; locationId: string | null; plotId: string | null } {
   const hash = window.location.hash.replace(/^#\/?/, '');
-  if (!hash) return { locationId: null, plotId: null };
+  if (!hash) return { isAdmin: false, locationId: null, plotId: null };
   const parts = hash.split('/');
+  if (parts[0] === 'admin') {
+    return { isAdmin: true, locationId: null, plotId: null };
+  }
+  const allPlots = locations.flatMap((l) => l.plots);
   if (parts[0] === 'plot' && parts[1]) {
-    const plot = ALL_PLOTS.find((p) => p.id === parts[1]);
-    if (plot) return { locationId: plot.locationId, plotId: plot.id };
+    const plot = allPlots.find((p) => p.id === parts[1]);
+    if (plot) return { isAdmin: false, locationId: plot.locationId, plotId: plot.id };
   }
   if (parts[0] === 'location' && parts[1]) {
-    const loc = LOCATIONS.find((l) => l.id === parts[1]);
-    if (loc) return { locationId: loc.id, plotId: null };
+    const loc = locations.find((l) => l.id === parts[1]);
+    if (loc) return { isAdmin: false, locationId: loc.id, plotId: null };
   }
-  return { locationId: null, plotId: null };
+  return { isAdmin: false, locationId: null, plotId: null };
 }
 
 export function App() {
-  const initial = useMemo(() => parseHashState(), []);
+  const [catalog, setCatalog] = useState<CatalogData>(INITIAL_CATALOG);
+  const visibleLocations = useMemo(
+    () => filterVisibleLocations(catalog.locations),
+    [catalog.locations]
+  );
+  const visiblePlots = useMemo(
+    () => visibleLocations.flatMap((l) => l.plots),
+    [visibleLocations]
+  );
+  const siteConfig = catalog.siteConfig;
+
+  const initial = useMemo(() => parseHashState(visibleLocations), []);
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(initial.isAdmin);
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(initial.locationId);
   const [selectedPlotId, setSelectedPlotId] = useState<string | null>(initial.plotId);
   const [hoveredLocationId, setHoveredLocationId] = useState<string | null>(null);
@@ -55,23 +74,41 @@ export function App() {
   const [mobileSheetExpanded, setMobileSheetExpanded] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
+  // Pull fresh catalog-data.json in background so updates appear immediately without hard refresh
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}catalog-data.json?t=${Date.now()}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: CatalogData | null) => {
+        if (data?.locations?.length && data?.siteConfig) {
+          setCatalog(data);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const selectedLocation = useMemo(
-    () => LOCATIONS.find((l) => l.id === selectedLocationId) ?? null,
-    [selectedLocationId]
+    () => visibleLocations.find((l) => l.id === selectedLocationId) ?? null,
+    [visibleLocations, selectedLocationId]
   );
 
   const selectedPlot = useMemo(
-    () => ALL_PLOTS.find((p) => p.id === selectedPlotId) ?? null,
-    [selectedPlotId]
+    () => visiblePlots.find((p) => p.id === selectedPlotId) ?? null,
+    [visiblePlots, selectedPlotId]
   );
 
   // Initialize Yandex Metrika if configured
   useEffect(() => {
-    initAnalytics(SITE_CONFIG.ymCounterId);
-  }, []);
+    initAnalytics(siteConfig.ymCounterId);
+  }, [siteConfig.ymCounterId]);
 
   // Sync URL hash for deep links (WhatsApp / browser Back button) + virtual pageviews
   useEffect(() => {
+    if (isAdminRoute) {
+      if (window.location.hash !== '#/admin') {
+        window.history.replaceState(null, '', '#/admin');
+      }
+      return;
+    }
     const targetHash = selectedPlotId
       ? `#/plot/${selectedPlotId}`
       : selectedLocationId
@@ -86,17 +123,18 @@ export function App() {
     } else if (selectedLocationId) {
       trackEvent('view_location', { location: selectedLocationId });
     }
-  }, [selectedLocationId, selectedPlotId]);
+  }, [isAdminRoute, selectedLocationId, selectedPlotId]);
 
   useEffect(() => {
     const onHashChange = () => {
-      const parsed = parseHashState();
+      const parsed = parseHashState(visibleLocations);
+      setIsAdminRoute(parsed.isAdmin);
       setSelectedLocationId(parsed.locationId);
       setSelectedPlotId(parsed.plotId);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+  }, [visibleLocations]);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -151,13 +189,27 @@ export function App() {
   }, [selectedLocation, handleResetOverview]);
 
   const filteredLocations = useMemo(() => {
-    if (budgetFilter === 'all') return LOCATIONS;
-    return LOCATIONS.filter((loc) =>
+    if (budgetFilter === 'all') return visibleLocations;
+    return visibleLocations.filter((loc) =>
       loc.plots.some((p) =>
         budgetFilter === 'under-1.5m' ? p.price <= 1_500_000 : p.price > 1_500_000
       )
     );
-  }, [budgetFilter]);
+  }, [visibleLocations, budgetFilter]);
+
+  if (isAdminRoute) {
+    return (
+      <AdminPanel
+        initialCatalog={catalog}
+        onExit={() => {
+          setIsAdminRoute(false);
+          setSelectedLocationId(null);
+          setSelectedPlotId(null);
+        }}
+        onCatalogUpdated={(next) => setCatalog(next)}
+      />
+    );
+  }
 
   const sheetOpen = Boolean(selectedLocation);
   const workspaceClasses = [
@@ -169,7 +221,7 @@ export function App() {
     .filter(Boolean)
     .join(' ');
 
-  const activeCoords = selectedPlot?.coords ?? selectedLocation?.coords ?? SITE_CONFIG.overviewCenter;
+  const activeCoords = selectedPlot?.coords ?? selectedLocation?.coords ?? siteConfig.overviewCenter;
 
   return (
     <div className="app-shell">
@@ -198,10 +250,10 @@ export function App() {
           </span>
           <span className="brand-text">
             <span className="brand-title">
-              <span className="brand-line">{SITE_CONFIG.brandLine1}</span>{' '}
-              <span className="brand-line">{SITE_CONFIG.brandLine2}</span>
+              <span className="brand-line">{siteConfig.brandLine1}</span>{' '}
+              <span className="brand-line">{siteConfig.brandLine2}</span>
             </span>
-            <span className="brand-sub">{SITE_CONFIG.subtitle}</span>
+            <span className="brand-sub">{siteConfig.subtitle}</span>
           </span>
         </button>
 
@@ -230,12 +282,13 @@ export function App() {
           </div>
 
           <span className="header-stat tabular">
-            {LOCATIONS.length} локаций, {ALL_PLOTS.length} участков
+            {visibleLocations.length} локаций, {visiblePlots.length} участков
           </span>
 
           <ContactButtons
             plot={selectedPlot}
             location={selectedLocation}
+            siteConfig={siteConfig}
             onCopyText={handleCopyText}
             variant="header"
             source="header"
@@ -246,6 +299,8 @@ export function App() {
       {/* Main Split Workspace */}
       <main className={workspaceClasses}>
         <KazanMap
+          locations={visibleLocations}
+          siteConfig={siteConfig}
           selectedLocation={selectedLocation}
           selectedPlot={selectedPlot}
           hoveredLocationId={hoveredLocationId}
@@ -292,6 +347,7 @@ export function App() {
               <PlotDetail
                 location={selectedLocation}
                 plot={selectedPlot}
+                siteConfig={siteConfig}
                 onBack={handleBackFromPlot}
                 onCopyText={handleCopyText}
               />
@@ -327,6 +383,7 @@ export function App() {
                 <div className="plot-top-contact">
                   <ContactButtons
                     location={selectedLocation}
+                    siteConfig={siteConfig}
                     onCopyText={handleCopyText}
                     variant="compact"
                     source="location_top"
@@ -402,7 +459,7 @@ export function App() {
                     className={`filter-pill ${budgetFilter === 'all' ? 'active' : ''}`}
                     onClick={() => setBudgetFilter('all')}
                   >
-                    Все ({ALL_PLOTS.length})
+                    Все ({visiblePlots.length})
                   </button>
                   <button
                     type="button"
@@ -470,6 +527,7 @@ export function App() {
             <ContactButtons
               plot={selectedPlot}
               location={selectedLocation}
+              siteConfig={siteConfig}
               onCopyText={handleCopyText}
               variant="compact"
               source="footer"
@@ -494,7 +552,7 @@ export function App() {
               ) : null}
 
               <a
-                href={SITE_CONFIG.phoneHref}
+                href={siteConfig.phoneHref}
                 className="btn-secondary btn-compact tabular"
                 onClick={() =>
                   trackEvent('click_phone', {
@@ -504,7 +562,7 @@ export function App() {
                 }
               >
                 <Phone size={15} strokeWidth={2} />
-                {SITE_CONFIG.phoneDisplay}
+                {siteConfig.phoneDisplay}
               </a>
             </div>
           </div>
