@@ -59,8 +59,8 @@ export const SITE_CONFIG = {
   whatsappPhone: '79375280788',
   telegramUrl: 'https://t.me/+79375280788',
   maxUrl: 'https://max.ru/',
-  /** Personal MAX invite link (https://max.ru/u/...) once provided by owner */
-  maxProfileUrl: '',
+  /** Personal MAX invite link (opens direct chat with owner) */
+  maxProfileUrl: 'https://max.ru/u/f9LHodD0cOKe6Y_2b05TUgzPF16gbz-w1-wkzbIdIiK5b4mFZA5v9fd043I',
   /** Yandex Metrika counter ID */
   ymCounterId: 115191720 as number | undefined,
   /** Overview map center around Kazan and suburbs [lon, lat] */

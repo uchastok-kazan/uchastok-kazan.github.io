@@ -58,16 +58,25 @@ export function ContactButtons({
           <MessageCircle size={15} strokeWidth={2.1} />
           <span className="hdr-msg-label">WhatsApp</span>
         </a>
-        <button
-          type="button"
+        <a
+          href={SITE_CONFIG.maxProfileUrl || SITE_CONFIG.maxUrl}
+          target="_blank"
+          rel="noopener noreferrer"
           className="hdr-msg-btn hdr-msg-max"
           aria-label="Написать в MAX"
           title="Написать в MAX"
-          onClick={() => openMaxMessenger(onCopyText, source, plotId)}
+          onClick={(e) => {
+            if (!SITE_CONFIG.maxProfileUrl) {
+              e.preventDefault();
+              openMaxMessenger(onCopyText, source, plotId);
+            } else {
+              trackEvent('click_max', { source, plot: plotId });
+            }
+          }}
         >
           <span className="max-badge-glyph" aria-hidden="true">M</span>
           <span className="hdr-msg-label">MAX</span>
-        </button>
+        </a>
         <a
           href={SITE_CONFIG.telegramUrl}
           target="_blank"
@@ -107,14 +116,23 @@ export function ContactButtons({
         <span>WhatsApp</span>
       </a>
 
-      <button
-        type="button"
+      <a
+        href={SITE_CONFIG.maxProfileUrl || SITE_CONFIG.maxUrl}
+        target="_blank"
+        rel="noopener noreferrer"
         className="qc-btn qc-max"
-        onClick={() => openMaxMessenger(onCopyText, source, plotId)}
+        onClick={(e) => {
+          if (!SITE_CONFIG.maxProfileUrl) {
+            e.preventDefault();
+            openMaxMessenger(onCopyText, source, plotId);
+          } else {
+            trackEvent('click_max', { source, plot: plotId });
+          }
+        }}
       >
         <span className="max-badge-glyph" aria-hidden="true">M</span>
         <span>MAX</span>
-      </button>
+      </a>
 
       <a
         href={SITE_CONFIG.telegramUrl}
