@@ -380,16 +380,6 @@ export function App() {
                   </button>
                 </div>
 
-                <div className="plot-top-contact">
-                  <ContactButtons
-                    location={selectedLocation}
-                    siteConfig={siteConfig}
-                    onCopyText={handleCopyText}
-                    variant="compact"
-                    source="location_top"
-                  />
-                </div>
-
                 <h1 className="panel-heading">{selectedLocation.name}</h1>
                 <p className="panel-lead">
                   {selectedLocation.district} — {selectedLocation.driveTime}.{' '}

@@ -7,7 +7,6 @@ import {
   type SiteConfig,
 } from '../data/catalog';
 import { trackEvent } from '../utils/analytics';
-import { ContactButtons } from './ContactButtons';
 import { PhotoGallery } from './PhotoGallery';
 
 interface PlotDetailProps {
@@ -18,7 +17,7 @@ interface PlotDetailProps {
   onCopyText: (value: string, message: string) => void;
 }
 
-export function PlotDetail({ location, plot, siteConfig, onBack, onCopyText }: PlotDetailProps) {
+export function PlotDetail({ location, plot, onBack, onCopyText }: PlotDetailProps) {
   const handleShare = () => {
     const shareUrl = `${window.location.origin}${window.location.pathname}#/plot/${plot.id}`;
     trackEvent('click_share', { plot: plot.id });
@@ -37,17 +36,6 @@ export function PlotDetail({ location, plot, siteConfig, onBack, onCopyText }: P
           <Share2 size={14} strokeWidth={2} />
           Поделиться
         </button>
-      </div>
-
-      <div className="plot-top-contact">
-        <ContactButtons
-          plot={plot}
-          location={location}
-          siteConfig={siteConfig}
-          onCopyText={onCopyText}
-          variant="compact"
-          source="plot_top"
-        />
       </div>
 
       <PhotoGallery
@@ -158,18 +146,6 @@ export function PlotDetail({ location, plot, siteConfig, onBack, onCopyText }: P
             </li>
           ))}
         </ul>
-      </div>
-
-      <div className="detail-section detail-contact-box">
-        <h4>Задать вопрос или записаться на просмотр</h4>
-        <ContactButtons
-          plot={plot}
-          location={location}
-          siteConfig={siteConfig}
-          onCopyText={onCopyText}
-          variant="card"
-          source="plot_bottom"
-        />
       </div>
     </div>
   );
