@@ -3,7 +3,21 @@ import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 maplibregl.setWorkerUrl(`${import.meta.env.BASE_URL}maplibre-worker.mjs`);
-import { Compass, Grid2x2, Layers, LocateFixed, Map as MapIcon, Minus, Plus, RotateCcw, Route } from 'lucide-react';
+import {
+  Compass,
+  Grid2x2,
+  Layers,
+  LocateFixed,
+  Map as MapIcon,
+  Minus,
+  Navigation,
+  Orbit,
+  Plus,
+  RotateCcw,
+  Route,
+  Sun,
+  X,
+} from 'lucide-react';
 import {
   LOCATIONS,
   SITE_CONFIG,
@@ -14,6 +28,13 @@ import {
 } from '../data/catalog';
 import { INFRASTRUCTURE_POIS, type PoiKind } from '../data/pois';
 import { trackEvent } from '../utils/analytics';
+import {
+  buildSunOverlayGeoJSON,
+  fetchDriveRoute,
+  formatHour,
+  getSunPositionKazan,
+  type UserDriveRoute,
+} from '../utils/sunPath';
 
 const POI_SVG: Record<PoiKind, string> = {
   shop: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
@@ -116,7 +137,11 @@ export function KazanMap({
   const poiMarkersRef = useRef<Array<{ marker: maplibregl.Marker; el: HTMLDivElement }>>([]);
   const routeBoundsRef = useRef<Map<string, maplibregl.LngLatBounds>>(new Map());
   const userMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const userCoordsRef = useRef<[number, number] | null>(null);
   const geoWatchIdRef = useRef<number | null>(null);
+  const orbitRafRef = useRef<number | null>(null);
+  const routeAnimRafRef = useRef<number | null>(null);
+  const sunMarkersRef = useRef<maplibregl.Marker[]>([]);
 
   const [layerMode, setLayerMode] = useState<'scheme' | 'satellite'>('scheme');
   const [showCadastre, setShowCadastre] = useState(true);
@@ -124,6 +149,11 @@ export function KazanMap({
   const [mapReady, setMapReady] = useState(false);
   const [locating, setLocating] = useState(false);
   const [hasUserLocation, setHasUserLocation] = useState(false);
+  const [orbiting, setOrbiting] = useState(false);
+  const [sunActive, setSunActive] = useState(false);
+  const [sunHour, setSunHour] = useState(13);
+  const [routeLoading, setRouteLoading] = useState(false);
+  const [userRoute, setUserRoute] = useState<UserDriveRoute | null>(null);
 
   const reducedMotion =
     typeof window !== 'undefined' &&
@@ -408,6 +438,78 @@ export function KazanMap({
         },
       });
 
+      // Live "From Me to Plot" driving route layers
+      map.addSource('user-drive-route', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'user-route-casing',
+        type: 'line',
+        source: 'user-drive-route',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#FFFFFF',
+          'line-width': 8.2,
+          'line-opacity': 0.92,
+        },
+      });
+      map.addLayer({
+        id: 'user-route-line',
+        type: 'line',
+        source: 'user-drive-route',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#6366F1',
+          'line-width': 4.6,
+          'line-opacity': 0.98,
+        },
+      });
+
+      // Interactive Solar Path overlay layers
+      map.addSource('sun-arc', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'sun-arc-line',
+        type: 'line',
+        source: 'sun-arc',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#FBBF24',
+          'line-width': 3.2,
+          'line-dasharray': [2.2, 2.0],
+          'line-opacity': 0.95,
+        },
+      });
+      map.addSource('sun-ray', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'sun-ray-glow',
+        type: 'line',
+        source: 'sun-ray',
+        layout: { 'line-cap': 'round' },
+        paint: {
+          'line-color': '#FDE047',
+          'line-width': 10,
+          'line-opacity': 0.28,
+        },
+      });
+      map.addLayer({
+        id: 'sun-ray-line',
+        type: 'line',
+        source: 'sun-ray',
+        layout: { 'line-cap': 'round' },
+        paint: {
+          'line-color': '#FEF08A',
+          'line-width': 3,
+          'line-opacity': 0.96,
+        },
+      });
+
       // Mount nearby infrastructure POIs (shown automatically at zoom >= 11.8)
       const syncPoiVisibility = () => {
         const show = map.getZoom() >= 11.8;
@@ -439,10 +541,14 @@ export function KazanMap({
     mapRef.current = map;
 
     return () => {
+      if (orbitRafRef.current !== null) cancelAnimationFrame(orbitRafRef.current);
+      if (routeAnimRafRef.current !== null) cancelAnimationFrame(routeAnimRafRef.current);
       if (geoWatchIdRef.current !== null && navigator.geolocation) {
         navigator.geolocation.clearWatch(geoWatchIdRef.current);
         geoWatchIdRef.current = null;
       }
+      sunMarkersRef.current.forEach((m) => m.remove());
+      sunMarkersRef.current = [];
       userMarkerRef.current?.remove();
       userMarkerRef.current = null;
       locationMarkersRef.current.forEach(({ marker }) => marker.remove());
@@ -752,6 +858,7 @@ export function KazanMap({
     }
 
     const placeUserDot = (lon: number, lat: number, fly: boolean) => {
+      userCoordsRef.current = [lon, lat];
       if (!userMarkerRef.current) {
         const el = document.createElement('div');
         el.className = 'vu-user-loc';
@@ -801,9 +908,319 @@ export function KazanMap({
           onNotify?.('Не удалось определить местоположение');
         }
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 10000 }
+      { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
     );
   };
+
+  // Reset interactive modes (360° orbit, Sun path, From-me route) when leaving/switching plot
+  useEffect(() => {
+    setOrbiting(false);
+    setSunActive(false);
+    setUserRoute(null);
+    if (routeAnimRafRef.current !== null) {
+      cancelAnimationFrame(routeAnimRafRef.current);
+      routeAnimRafRef.current = null;
+    }
+    const map = mapRef.current;
+    if (map && mapReady) {
+      const rSrc = map.getSource('user-drive-route') as maplibregl.GeoJSONSource | undefined;
+      rSrc?.setData({ type: 'FeatureCollection', features: [] });
+    }
+  }, [selectedLocation?.id, selectedPlot?.id, mapReady]);
+
+  // 360° drone orbit animation
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady || !orbiting || !selectedLocation) {
+      if (orbitRafRef.current !== null) {
+        cancelAnimationFrame(orbitRafRef.current);
+        orbitRafRef.current = null;
+      }
+      return;
+    }
+
+    const targetCenter = selectedPlot?.coords ?? selectedLocation.coords;
+    setLayerMode('satellite');
+    const isNarrow = window.innerWidth < 960;
+    map.easeTo({
+      center: targetCenter,
+      zoom: selectedPlot?.polygon ? 17.2 : 16.4,
+      pitch: 58,
+      padding: isNarrow
+        ? { top: 58, bottom: Math.round(window.innerHeight * 0.46), left: 16, right: 16 }
+        : { top: 40, bottom: 70, left: 40, right: 40 },
+      duration: 600,
+    });
+
+    let lastTime = performance.now();
+    const stopOnUserInput = () => setOrbiting(false);
+    map.once('dragstart', stopOnUserInput);
+    map.once('wheel', stopOnUserInput);
+    map.once('touchstart', stopOnUserInput);
+
+    const step = (now: number) => {
+      const dt = Math.min(0.08, (now - lastTime) / 1000);
+      lastTime = now;
+      map.setBearing((map.getBearing() + dt * 18) % 360);
+      orbitRafRef.current = requestAnimationFrame(step);
+    };
+    const startTimer = window.setTimeout(() => {
+      lastTime = performance.now();
+      orbitRafRef.current = requestAnimationFrame(step);
+    }, 620);
+
+    return () => {
+      window.clearTimeout(startTimer);
+      if (orbitRafRef.current !== null) {
+        cancelAnimationFrame(orbitRafRef.current);
+        orbitRafRef.current = null;
+      }
+      map.off('dragstart', stopOnUserInput);
+      map.off('wheel', stopOnUserInput);
+      map.off('touchstart', stopOnUserInput);
+    };
+  }, [orbiting, selectedLocation, selectedPlot, mapReady]);
+
+  // Solar path overlay ("Ход солнца")
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+
+    const clearSun = () => {
+      sunMarkersRef.current.forEach((m) => m.remove());
+      sunMarkersRef.current = [];
+      (map.getSource('sun-arc') as maplibregl.GeoJSONSource | undefined)?.setData({
+        type: 'FeatureCollection',
+        features: [],
+      });
+      (map.getSource('sun-ray') as maplibregl.GeoJSONSource | undefined)?.setData({
+        type: 'FeatureCollection',
+        features: [],
+      });
+    };
+
+    if (!sunActive || !selectedLocation) {
+      clearSun();
+      return;
+    }
+
+    const center = selectedPlot?.coords ?? selectedLocation.coords;
+    const radiusM = selectedPlot?.polygon ? 58 : 88;
+    const overlay = buildSunOverlayGeoJSON(center, sunHour, radiusM);
+
+    (map.getSource('sun-arc') as maplibregl.GeoJSONSource | undefined)?.setData(overlay.arc);
+    (map.getSource('sun-ray') as maplibregl.GeoJSONSource | undefined)?.setData(overlay.ray);
+
+    sunMarkersRef.current.forEach((m) => m.remove());
+    sunMarkersRef.current = [];
+
+    const makeLabelMarker = (coords: [number, number], text: string, cls: string) => {
+      const el = document.createElement('div');
+      el.className = cls;
+      el.textContent = text;
+      const m = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(coords).addTo(map);
+      sunMarkersRef.current.push(m);
+    };
+
+    makeLabelMarker(overlay.sunrisePoint, 'Восход · СВ', 'vu-sun-tag');
+    makeLabelMarker(overlay.noonPoint, 'Полдень · Юг', 'vu-sun-tag');
+    makeLabelMarker(overlay.sunsetPoint, 'Закат · СЗ', 'vu-sun-tag');
+
+    const sunEl = document.createElement('div');
+    sunEl.className = 'vu-sun-orb';
+    sunEl.setAttribute('aria-label', 'Положение солнца');
+    sunEl.innerHTML = '☀';
+    const sunMarker = new maplibregl.Marker({ element: sunEl, anchor: 'center' })
+      .setLngLat(overlay.sunPoint)
+      .addTo(map);
+    sunMarkersRef.current.push(sunMarker);
+  }, [sunActive, sunHour, selectedLocation, selectedPlot, mapReady]);
+
+  const handleToggleSun = () => {
+    if (!selectedLocation) return;
+    const next = !sunActive;
+    setOrbiting(false);
+    setUserRoute(null);
+    setSunActive(next);
+    if (next) {
+      trackEvent('click_sun_compass', { location: selectedLocation.id });
+      setLayerMode('satellite');
+      const map = mapRef.current;
+      const center = selectedPlot?.coords ?? selectedLocation.coords;
+      const isNarrow = window.innerWidth < 960;
+      map?.easeTo({
+        center,
+        zoom: isNarrow ? (selectedPlot?.polygon ? 16.0 : 15.5) : (selectedPlot?.polygon ? 16.6 : 15.9),
+        pitch: 0,
+        bearing: 0,
+        padding: isNarrow
+          ? { top: 60, bottom: Math.round(window.innerHeight * 0.58), left: 22, right: 22 }
+          : { top: 64, bottom: 118, left: 40, right: 40 },
+        duration: reducedMotion ? 0 : 750,
+      });
+    }
+  };
+
+  const handleToggleOrbit = () => {
+    if (!selectedLocation) return;
+    setSunActive(false);
+    setUserRoute(null);
+    const next = !orbiting;
+    if (next) trackEvent('click_orbit_360', { location: selectedLocation.id });
+    setOrbiting(next);
+  };
+
+  const handleRouteFromMe = () => {
+    const map = mapRef.current;
+    if (!map || !selectedLocation) return;
+    trackEvent('click_route_from_me', { location: selectedLocation.id });
+    setOrbiting(false);
+    setSunActive(false);
+
+    const runWithCoords = async (from: [number, number], fromLabel = 'От вас') => {
+      const dest = selectedPlot?.coords ?? selectedLocation.coords;
+      setRouteLoading(true);
+      const result = await fetchDriveRoute(from, dest);
+      result.fromLabel = fromLabel;
+      setRouteLoading(false);
+      setUserRoute(result);
+      setLayerMode('scheme');
+
+      const bounds = new maplibregl.LngLatBounds();
+      result.coords.forEach((pt) => bounds.extend(pt));
+      const sw = bounds.getSouthWest();
+      const ne = bounds.getNorthEast();
+      const isNarrow = window.innerWidth < 960;
+      const container = map.getContainer();
+      const cw = container.clientWidth || window.innerWidth;
+      const ch = container.clientHeight || window.innerHeight;
+      const padTop = isNarrow ? 62 : 76;
+      const padBottom = isNarrow ? Math.round(ch * 0.54) : 112;
+      const padSide = isNarrow ? 28 : 72;
+      const availW = Math.max(120, cw - padSide * 2);
+      const availH = Math.max(140, ch - padTop - padBottom);
+      const lngFrac = Math.max(0.0002, (ne.lng - sw.lng) / 360);
+      const latRad = (lat: number) => {
+        const s = Math.sin((lat * Math.PI) / 180);
+        return Math.log((1 + s) / (1 - s)) / 2;
+      };
+      const latFrac = Math.max(0.0002, (latRad(ne.lat) - latRad(sw.lat)) / Math.PI);
+      const z = Math.max(
+        8.5,
+        Math.min(
+          14.5,
+          Math.min(Math.log2(availW / 512 / lngFrac), Math.log2(availH / 512 / latFrac)) - 0.18
+        )
+      );
+
+      map.easeTo({
+        center: [(sw.lng + ne.lng) / 2, (sw.lat + ne.lat) / 2],
+        zoom: z,
+        pitch: 0,
+        bearing: 0,
+        padding: { top: padTop, bottom: padBottom, left: padSide, right: padSide },
+        duration: reducedMotion ? 0 : 850,
+      });
+
+      const src = map.getSource('user-drive-route') as maplibregl.GeoJSONSource | undefined;
+      if (!src) return;
+      if (reducedMotion || result.coords.length <= 2) {
+        src.setData({
+          type: 'FeatureCollection',
+          features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: result.coords } }],
+        });
+        return;
+      }
+      const total = result.coords.length;
+      const startTs = performance.now();
+      const animMs = 950;
+      const drawStep = (now: number) => {
+        const t = Math.min(1, (now - startTs) / animMs);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const count = Math.max(2, Math.ceil(total * eased));
+        src.setData({
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: {},
+              geometry: { type: 'LineString', coordinates: result.coords.slice(0, count) },
+            },
+          ],
+        });
+        if (t < 1) {
+          routeAnimRafRef.current = requestAnimationFrame(drawStep);
+        }
+      };
+      routeAnimRafRef.current = requestAnimationFrame(drawStep);
+    };
+
+    if (userCoordsRef.current) {
+      void runWithCoords(userCoordsRef.current, 'От вас');
+      return;
+    }
+
+    const fallbackKazanCenter = () => {
+      onNotify?.('Геолокация недоступна — маршрут от центра Казани');
+      void runWithCoords([49.1088, 55.7963], 'От центра');
+    };
+
+    if (!navigator.geolocation) {
+      fallbackKazanCenter();
+      return;
+    }
+
+    setRouteLoading(true);
+    let settled = false;
+    const hardTimeout = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      fallbackKazanCenter();
+    }, 4500);
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(hardTimeout);
+        const coords: [number, number] = [pos.coords.longitude, pos.coords.latitude];
+        userCoordsRef.current = coords;
+        if (!userMarkerRef.current) {
+          const el = document.createElement('div');
+          el.className = 'vu-user-loc';
+          el.setAttribute('aria-label', 'Ваше местоположение');
+          el.innerHTML = '<span class="vu-user-pulse"></span><span class="vu-user-dot"></span>';
+          userMarkerRef.current = new maplibregl.Marker({ element: el, anchor: 'center' })
+            .setLngLat(coords)
+            .addTo(map);
+        } else {
+          userMarkerRef.current.setLngLat(coords);
+        }
+        setHasUserLocation(true);
+        void runWithCoords(coords, 'От вас');
+      },
+      () => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(hardTimeout);
+        fallbackKazanCenter();
+      },
+      { enableHighAccuracy: false, timeout: 4000, maximumAge: 60000 }
+    );
+  };
+
+  const clearUserRoute = () => {
+    setUserRoute(null);
+    const map = mapRef.current;
+    (map?.getSource('user-drive-route') as maplibregl.GeoJSONSource | undefined)?.setData({
+      type: 'FeatureCollection',
+      features: [],
+    });
+  };
+
+  const sunMeta = sunActive
+    ? getSunPositionKazan(sunHour, (selectedPlot?.coords ?? selectedLocation?.coords)?.[1] ?? 55.85)
+    : null;
 
   return (
     <div className="map-stage">
@@ -915,6 +1332,101 @@ export function KazanMap({
           <Minus size={18} strokeWidth={2} />
         </button>
       </div>
+
+      {/* Interactive 2026 Plot Tools Bar (From Me / 360° Orbit / Sun Path) */}
+      {selectedLocation && (
+        <div className="map-wow-dock">
+          {userRoute ? (
+            <div className="wow-card wow-route-card">
+              <div className="wow-route-stats">
+                <span className="wow-route-badge">{userRoute.fromLabel || 'От вас'}</span>
+                <strong className="tabular">
+                  {String(userRoute.distanceKm).replace('.', ',')} км · ~{userRoute.durationMin} мин
+                </strong>
+              </div>
+              <div className="wow-route-actions">
+                <a
+                  href={`https://yandex.ru/maps/?rtext=${userRoute.from[1]},${userRoute.from[0]}~${userRoute.to[1]},${userRoute.to[0]}&rtt=auto`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="wow-nav-link"
+                >
+                  <Navigation size={13} strokeWidth={2.2} />
+                  Навигатор
+                </a>
+                <button
+                  type="button"
+                  className="wow-close-btn"
+                  aria-label="Скрыть маршрут"
+                  onClick={clearUserRoute}
+                >
+                  <X size={15} />
+                </button>
+              </div>
+            </div>
+          ) : sunActive && sunMeta ? (
+            <div className="wow-card wow-sun-card">
+              <div className="wow-sun-head">
+                <span className="wow-sun-time tabular">
+                  <Sun size={15} strokeWidth={2.2} />
+                  {formatHour(sunHour)} — {sunMeta.label}
+                </span>
+                <button
+                  type="button"
+                  className="wow-close-btn"
+                  aria-label="Закрыть ход солнца"
+                  onClick={() => setSunActive(false)}
+                >
+                  <X size={15} />
+                </button>
+              </div>
+              <input
+                type="range"
+                min={5}
+                max={21}
+                step={0.5}
+                value={sunHour}
+                aria-label="Время дня для солнца"
+                className="wow-sun-slider"
+                onChange={(e) => setSunHour(Number(e.target.value))}
+              />
+            </div>
+          ) : (
+            <div className="wow-pill-row" role="group" aria-label="Интерактивные эффекты участка">
+              <button
+                type="button"
+                className={`wow-pill ${routeLoading ? 'is-loading' : ''}`}
+                onClick={handleRouteFromMe}
+                disabled={routeLoading}
+                title="Рассчитать маршрут и время на авто от вашего местоположения"
+              >
+                <Navigation size={14} strokeWidth={2.2} />
+                <span>{routeLoading ? 'Считаю...' : 'От меня'}</span>
+              </button>
+
+              <button
+                type="button"
+                className={`wow-pill ${orbiting ? 'active' : ''}`}
+                onClick={handleToggleOrbit}
+                title="Облететь участок по кругу на спутнике (эффект дрона)"
+              >
+                <Orbit size={14} strokeWidth={2.2} />
+                <span>{orbiting ? 'Стоп 360°' : '360°'}</span>
+              </button>
+
+              <button
+                type="button"
+                className={`wow-pill ${sunActive ? 'active' : ''}`}
+                onClick={handleToggleSun}
+                title="Показать ход солнца на участке в течение дня"
+              >
+                <Sun size={14} strokeWidth={2.2} />
+                <span>Солнце</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Bottom Floating Location Switcher */}
       <div className="map-bottom-bar" role="navigation" aria-label="Быстрый выбор локации">

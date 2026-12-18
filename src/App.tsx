@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
@@ -72,6 +72,8 @@ export function App() {
   // Mobile state
   const [mobileView, setMobileView] = useState<'map' | 'list'>('map');
   const [mobileSheetExpanded, setMobileSheetExpanded] = useState(false);
+  const [sheetDragY, setSheetDragY] = useState(0);
+  const sheetTouchStartY = useRef<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   // Pull fresh catalog-data.json in background so updates appear immediately without hard refresh
@@ -211,6 +213,36 @@ export function App() {
     );
   }
 
+  const handleSheetTouchStart = (e: React.TouchEvent) => {
+    sheetTouchStartY.current = e.touches[0]?.clientY ?? null;
+    setSheetDragY(0);
+  };
+
+  const handleSheetTouchMove = (e: React.TouchEvent) => {
+    if (sheetTouchStartY.current === null) return;
+    const curY = e.touches[0]?.clientY ?? sheetTouchStartY.current;
+    const dy = curY - sheetTouchStartY.current;
+    // Allow natural drag range with subtle resistance
+    if (mobileSheetExpanded) {
+      setSheetDragY(Math.max(0, Math.min(240, dy)));
+    } else {
+      setSheetDragY(Math.max(-220, Math.min(200, dy)));
+    }
+  };
+
+  const handleSheetTouchEnd = () => {
+    if (sheetTouchStartY.current === null) return;
+    const dy = sheetDragY;
+    sheetTouchStartY.current = null;
+    setSheetDragY(0);
+    if (!mobileSheetExpanded) {
+      if (dy < -36) setMobileSheetExpanded(true);
+      else if (dy > 95) handleResetOverview();
+    } else {
+      if (dy > 48) setMobileSheetExpanded(false);
+    }
+  };
+
   const sheetOpen = Boolean(selectedLocation);
   const workspaceClasses = [
     'workspace',
@@ -310,34 +342,50 @@ export function App() {
           onNotify={showToast}
         />
 
-        <aside className="side-panel" aria-label="Каталог локаций и участков">
-          {/* Mobile sheet expand/collapse header */}
+        <aside
+          className="side-panel"
+          aria-label="Каталог локаций и участков"
+          style={
+            sheetDragY !== 0
+              ? { transform: `translateY(${sheetDragY}px)`, transition: 'none' }
+              : undefined
+          }
+        >
+          {/* Mobile sheet expand/collapse header with tactile swipe handle */}
           {mobileView === 'map' && sheetOpen && (
-            <div className="mobile-sheet-toggle">
-              <button
-                type="button"
-                className="sheet-grab-btn"
-                onClick={() => setMobileSheetExpanded((v) => !v)}
-              >
-                {mobileSheetExpanded ? (
-                  <>
-                    <ChevronDown size={16} strokeWidth={2} />
-                    Показать карту
-                  </>
-                ) : (
-                  <>
-                    <ChevronUp size={16} strokeWidth={2} />
-                    Развернуть карточку
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                className="sheet-grab-btn"
-                onClick={handleResetOverview}
-              >
-                Закрыть
-              </button>
+            <div
+              className="mobile-sheet-toggle"
+              onTouchStart={handleSheetTouchStart}
+              onTouchMove={handleSheetTouchMove}
+              onTouchEnd={handleSheetTouchEnd}
+            >
+              <span className="sheet-pill-handle" aria-hidden="true" />
+              <div className="mobile-sheet-actions">
+                <button
+                  type="button"
+                  className="sheet-grab-btn"
+                  onClick={() => setMobileSheetExpanded((v) => !v)}
+                >
+                  {mobileSheetExpanded ? (
+                    <>
+                      <ChevronDown size={16} strokeWidth={2} />
+                      Показать карту
+                    </>
+                  ) : (
+                    <>
+                      <ChevronUp size={16} strokeWidth={2} />
+                      Развернуть карточку
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className="sheet-grab-btn"
+                  onClick={handleResetOverview}
+                >
+                  Закрыть
+                </button>
+              </div>
             </div>
           )}
 
