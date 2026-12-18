@@ -3,7 +3,7 @@ import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 maplibregl.setWorkerUrl(`${import.meta.env.BASE_URL}maplibre-worker.mjs`);
-import { Compass, Grid2x2, Layers, Map as MapIcon, Minus, Plus, RotateCcw } from 'lucide-react';
+import { Compass, Grid2x2, Layers, LocateFixed, Map as MapIcon, Minus, Plus, RotateCcw, Route } from 'lucide-react';
 import {
   ALL_PLOTS,
   LOCATIONS,
@@ -13,6 +13,7 @@ import {
   type PlotItem,
 } from '../data/catalog';
 import { INFRASTRUCTURE_POIS, type PoiKind } from '../data/pois';
+import { trackEvent } from '../utils/analytics';
 
 const POI_SVG: Record<PoiKind, string> = {
   shop: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
@@ -29,6 +30,7 @@ interface KazanMapProps {
   onSelectLocation: (loc: LocationItem) => void;
   onSelectPlot: (plot: PlotItem) => void;
   onResetOverview: () => void;
+  onNotify?: (message: string) => void;
 }
 
 function buildMapStyle(): maplibregl.StyleSpecification {
@@ -99,6 +101,7 @@ export function KazanMap({
   onSelectLocation,
   onSelectPlot,
   onResetOverview,
+  onNotify,
 }: KazanMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -107,11 +110,16 @@ export function KazanMap({
   >(new Map());
   const plotMarkersRef = useRef<maplibregl.Marker[]>([]);
   const poiMarkersRef = useRef<Array<{ marker: maplibregl.Marker; el: HTMLDivElement }>>([]);
+  const routeBoundsRef = useRef<Map<string, maplibregl.LngLatBounds>>(new Map());
+  const userMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const geoWatchIdRef = useRef<number | null>(null);
 
   const [layerMode, setLayerMode] = useState<'scheme' | 'satellite'>('scheme');
   const [showCadastre, setShowCadastre] = useState(true);
   const [is3D, setIs3D] = useState(true);
   const [mapReady, setMapReady] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [hasUserLocation, setHasUserLocation] = useState(false);
 
   const reducedMotion =
     typeof window !== 'undefined' &&
@@ -189,6 +197,31 @@ export function KazanMap({
         type: 'geojson',
         data: `${import.meta.env.BASE_URL}routes.geojson?v=9`,
       });
+
+      // Cache route bounds per location for one-tap "Проезд" fitBounds
+      fetch(`${import.meta.env.BASE_URL}routes.geojson?v=9`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((fc) => {
+          if (!fc?.features) return;
+          const mapBounds = new Map<string, maplibregl.LngLatBounds>();
+          for (const feat of fc.features) {
+            const locId = feat?.properties?.locationId;
+            const coords = feat?.geometry?.coordinates;
+            if (!locId || !Array.isArray(coords)) continue;
+            let b = mapBounds.get(locId);
+            if (!b) {
+              b = new maplibregl.LngLatBounds();
+              mapBounds.set(locId, b);
+            }
+            for (const pt of coords) {
+              if (Array.isArray(pt) && pt.length >= 2) {
+                b.extend([pt[0], pt[1]]);
+              }
+            }
+          }
+          routeBoundsRef.current = mapBounds;
+        })
+        .catch(() => {});
 
       map.addLayer({
         id: 'routes-casing',
@@ -402,6 +435,12 @@ export function KazanMap({
     mapRef.current = map;
 
     return () => {
+      if (geoWatchIdRef.current !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(geoWatchIdRef.current);
+        geoWatchIdRef.current = null;
+      }
+      userMarkerRef.current?.remove();
+      userMarkerRef.current = null;
       locationMarkersRef.current.forEach(({ marker }) => marker.remove());
       locationMarkersRef.current.clear();
       plotMarkersRef.current.forEach((m) => m.remove());
@@ -458,9 +497,10 @@ export function KazanMap({
           : formatShortPrice(minPrice);
 
       const isLesnoe = loc.id === 'lesnoe-ozero';
+      const isEast = loc.id === 'vysokaya-gora' || loc.id === 'obuhovo';
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `vu-marker ${isLesnoe ? 'vu-marker--below' : ''}`;
+      btn.className = `vu-marker ${isLesnoe ? 'vu-marker--below' : ''} ${isEast ? 'vu-marker--east' : ''}`.trim();
       btn.setAttribute('aria-label', `${loc.name}, ${priceText}`);
       btn.innerHTML = `
         <span class="vu-marker-dot"></span>
@@ -498,7 +538,7 @@ export function KazanMap({
         selectedLocation?.id === id && selectedLocation.plots.length > 1;
       el.style.display = hideForPlots ? 'none' : 'inline-flex';
     });
-  }, [selectedLocation, hoveredLocationId]);
+  }, [selectedLocation, hoveredLocationId, mapReady]);
 
   // Render Plot-level markers & real GeoJSON polygons when inside a location
   useEffect(() => {
@@ -590,15 +630,16 @@ export function KazanMap({
 
     const cameraAction = reducedMotion ? 'jumpTo' : 'flyTo';
     const isNarrow = window.innerWidth < 960;
+    const mobileBottomPad = Math.round(window.innerHeight * 0.46);
 
     if (selectedPlot) {
       setLayerMode('satellite');
       map[cameraAction]({
         center: selectedPlot.coords,
-        zoom: selectedPlot.polygon ? 17.5 : 16.2,
+        zoom: selectedPlot.polygon ? 17.3 : 16.2,
         pitch: is3D ? 42 : 0,
         bearing: selectedLocation?.bearing ?? 0,
-        padding: isNarrow ? { top: 64, bottom: 420, left: 20, right: 20 } : { top: 40, bottom: 70, left: 40, right: 40 },
+        padding: isNarrow ? { top: 58, bottom: mobileBottomPad, left: 16, right: 16 } : { top: 40, bottom: 70, left: 40, right: 40 },
         duration: 1100,
         essential: true,
       });
@@ -609,10 +650,10 @@ export function KazanMap({
       setLayerMode('satellite');
       map[cameraAction]({
         center: selectedLocation.coords,
-        zoom: selectedLocation.zoom,
+        zoom: isNarrow ? Math.min(selectedLocation.zoom, 15.6) : selectedLocation.zoom,
         pitch: is3D ? selectedLocation.pitch : 0,
         bearing: selectedLocation.bearing,
-        padding: isNarrow ? { top: 64, bottom: 420, left: 20, right: 20 } : { top: 40, bottom: 70, left: 40, right: 40 },
+        padding: isNarrow ? { top: 58, bottom: mobileBottomPad, left: 16, right: 16 } : { top: 40, bottom: 70, left: 40, right: 40 },
         duration: 1200,
         essential: true,
       });
@@ -622,12 +663,12 @@ export function KazanMap({
     setLayerMode('scheme');
     map.fitBounds(getAllLocationsBounds(), {
       padding: isNarrow
-        ? { top: 76, bottom: 96, left: 68, right: 92 }
-        : { top: 96, bottom: 108, left: 100, right: 120 },
+        ? { top: 72, bottom: 132, left: 48, right: 56 }
+        : { top: 96, bottom: 132, left: 100, right: 120 },
       pitch: is3D ? 14 : 0,
       bearing: 0,
       duration: reducedMotion ? 0 : 950,
-      maxZoom: isNarrow ? 9.4 : 10.2,
+      maxZoom: isNarrow ? 9.3 : 10.1,
     });
   }, [selectedLocation, selectedPlot, mapReady, is3D, reducedMotion]);
 
@@ -642,6 +683,123 @@ export function KazanMap({
     });
   };
 
+  const handleShowRoute = () => {
+    const map = mapRef.current;
+    if (!map || !selectedLocation) return;
+    trackEvent('click_route', { location: selectedLocation.id });
+    setLayerMode('scheme');
+    const isNarrow = window.innerWidth < 960;
+    const container = map.getContainer();
+    const cw = container.clientWidth || window.innerWidth;
+    const ch = container.clientHeight || window.innerHeight;
+    const padTop = isNarrow ? 62 : 76;
+    const padBottom = isNarrow ? Math.round(ch * 0.52) : 96;
+    const padSide = isNarrow ? 28 : 72;
+    const bounds = routeBoundsRef.current.get(selectedLocation.id);
+
+    if (bounds) {
+      const sw = bounds.getSouthWest();
+      const ne = bounds.getNorthEast();
+      const centerLng = (sw.lng + ne.lng) / 2;
+      const centerLat = (sw.lat + ne.lat) / 2;
+
+      const availW = Math.max(120, cw - padSide * 2);
+      const availH = Math.max(140, ch - padTop - padBottom);
+      const lngFraction = Math.max(0.0001, (ne.lng - sw.lng) / 360);
+      const latRad = (lat: number) => {
+        const s = Math.sin((lat * Math.PI) / 180);
+        return Math.log((1 + s) / (1 - s)) / 2;
+      };
+      const latFraction = Math.max(0.0001, (latRad(ne.lat) - latRad(sw.lat)) / Math.PI);
+      const zoomW = Math.log2(availW / 512 / lngFraction);
+      const zoomH = Math.log2(availH / 512 / latFraction);
+      const targetZoom = Math.max(9.2, Math.min(13.8, Math.min(zoomW, zoomH) - 0.15));
+
+      map.easeTo({
+        center: [centerLng, centerLat],
+        zoom: targetZoom,
+        pitch: 0,
+        bearing: 0,
+        padding: { top: padTop, bottom: padBottom, left: padSide, right: padSide },
+        duration: reducedMotion ? 0 : 850,
+        essential: true,
+      });
+    } else {
+      map.easeTo({
+        center: selectedLocation.coords,
+        zoom: 11.8,
+        pitch: 0,
+        bearing: 0,
+        padding: { top: padTop, bottom: padBottom, left: padSide, right: padSide },
+        duration: reducedMotion ? 0 : 750,
+        essential: true,
+      });
+    }
+  };
+
+  const handleLocateMe = () => {
+    const map = mapRef.current;
+    if (!map) return;
+    trackEvent('click_geolocation');
+    if (!navigator.geolocation) {
+      onNotify?.('Геолокация не поддерживается вашим браузером');
+      return;
+    }
+
+    const placeUserDot = (lon: number, lat: number, fly: boolean) => {
+      if (!userMarkerRef.current) {
+        const el = document.createElement('div');
+        el.className = 'vu-user-loc';
+        el.setAttribute('aria-label', 'Ваше местоположение');
+        el.innerHTML = '<span class="vu-user-pulse"></span><span class="vu-user-dot"></span>';
+        userMarkerRef.current = new maplibregl.Marker({ element: el, anchor: 'center' })
+          .setLngLat([lon, lat])
+          .addTo(map);
+      } else {
+        userMarkerRef.current.setLngLat([lon, lat]);
+      }
+      setHasUserLocation(true);
+
+      if (fly) {
+        const isNarrow = window.innerWidth < 960;
+        map.flyTo({
+          center: [lon, lat],
+          zoom: Math.max(map.getZoom(), 13.2),
+          pitch: 0,
+          padding: isNarrow && selectedLocation
+            ? { top: 58, bottom: Math.round(window.innerHeight * 0.46), left: 16, right: 16 }
+            : { top: 40, bottom: 70, left: 40, right: 40 },
+          duration: reducedMotion ? 0 : 900,
+          essential: true,
+        });
+      }
+    };
+
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        placeUserDot(pos.coords.longitude, pos.coords.latitude, true);
+        if (geoWatchIdRef.current === null) {
+          geoWatchIdRef.current = navigator.geolocation.watchPosition(
+            (p) => placeUserDot(p.coords.longitude, p.coords.latitude, false),
+            () => {},
+            { enableHighAccuracy: false, maximumAge: 15000, timeout: 20000 }
+          );
+        }
+      },
+      (err) => {
+        setLocating(false);
+        if (err.code === err.PERMISSION_DENIED) {
+          onNotify?.('Разрешите доступ к геолокации в браузере');
+        } else {
+          onNotify?.('Не удалось определить местоположение');
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 10000 }
+    );
+  };
+
   return (
     <div className="map-stage">
       <div
@@ -654,10 +812,21 @@ export function KazanMap({
       <div className="map-hud-top">
         <div className="map-hud-group">
           {selectedLocation ? (
-            <button type="button" className="hud-pill" onClick={onResetOverview}>
-              <RotateCcw size={15} strokeWidth={2} />
-              <span>Обзор Казани</span>
-            </button>
+            <>
+              <button type="button" className="hud-pill hud-back" onClick={onResetOverview} title="Обзор Казани">
+                <RotateCcw size={14} strokeWidth={2} />
+                <span>Обзор</span>
+              </button>
+              <button
+                type="button"
+                className="hud-pill hud-route"
+                onClick={handleShowRoute}
+                title="Показать маршрут проезда от развязок"
+              >
+                <Route size={14} strokeWidth={2.2} />
+                <span>Проезд</span>
+              </button>
+            </>
           ) : (
             <div className="hud-pill hud-hint" style={{ cursor: 'default' }}>
               <MapIcon size={15} strokeWidth={2} />
@@ -671,7 +840,12 @@ export function KazanMap({
             <button
               type="button"
               className={`hud-seg-btn ${layerMode === 'scheme' ? 'active' : ''}`}
-              onClick={() => setLayerMode('scheme')}
+              onClick={() => {
+                setLayerMode('scheme');
+                if (selectedLocation && mapRef.current && mapRef.current.getZoom() > 14.5) {
+                  handleShowRoute();
+                }
+              }}
             >
               <MapIcon size={14} strokeWidth={2} />
               Схема
@@ -708,8 +882,17 @@ export function KazanMap({
         </div>
       </div>
 
-      {/* Custom Zoom Buttons */}
-      <div className="map-zoom-stack" aria-label="Масштаб карты">
+      {/* Custom Zoom + Geolocation Buttons */}
+      <div className="map-zoom-stack" aria-label="Управление картой">
+        <button
+          type="button"
+          className={`zoom-btn zoom-geo ${hasUserLocation ? 'active' : ''} ${locating ? 'is-loading' : ''}`}
+          aria-label="Показать моё местоположение"
+          title="Где я на карте"
+          onClick={handleLocateMe}
+        >
+          <LocateFixed size={17} strokeWidth={2.1} />
+        </button>
         <button
           type="button"
           className="zoom-btn"

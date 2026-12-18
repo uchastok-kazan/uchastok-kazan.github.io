@@ -7,9 +7,7 @@ import {
   List,
   Map as MapIcon,
   MapPin,
-  MessageCircle,
   Phone,
-  Send,
   Share2,
 } from 'lucide-react';
 import {
@@ -19,11 +17,12 @@ import {
   formatPrice,
   formatPricePerSotka,
   formatShortPrice,
-  getWhatsAppUrl,
   getYandexMapsUrl,
   type LocationItem,
   type PlotItem,
 } from './data/catalog';
+import { initAnalytics, trackEvent, trackPageView } from './utils/analytics';
+import { ContactButtons } from './components/ContactButtons';
 import { KazanMap } from './components/KazanMap';
 import { PlotDetail } from './components/PlotDetail';
 
@@ -66,7 +65,12 @@ export function App() {
     [selectedPlotId]
   );
 
-  // Sync URL hash for deep links (WhatsApp / browser Back button)
+  // Initialize Yandex Metrika if configured
+  useEffect(() => {
+    initAnalytics(SITE_CONFIG.ymCounterId);
+  }, []);
+
+  // Sync URL hash for deep links (WhatsApp / browser Back button) + virtual pageviews
   useEffect(() => {
     const targetHash = selectedPlotId
       ? `#/plot/${selectedPlotId}`
@@ -75,6 +79,12 @@ export function App() {
         : '';
     if (window.location.hash !== targetHash) {
       window.history.replaceState(null, '', targetHash || window.location.pathname);
+    }
+    trackPageView(targetHash);
+    if (selectedPlotId) {
+      trackEvent('view_plot', { plot: selectedPlotId, location: selectedLocationId ?? '' });
+    } else if (selectedLocationId) {
+      trackEvent('view_location', { location: selectedLocationId });
     }
   }, [selectedLocationId, selectedPlotId]);
 
@@ -187,7 +197,10 @@ export function App() {
             </svg>
           </span>
           <span className="brand-text">
-            <span className="brand-title">{SITE_CONFIG.brand}</span>
+            <span className="brand-title">
+              <span className="brand-line">{SITE_CONFIG.brandLine1}</span>{' '}
+              <span className="brand-line">{SITE_CONFIG.brandLine2}</span>
+            </span>
             <span className="brand-sub">{SITE_CONFIG.subtitle}</span>
           </span>
         </button>
@@ -217,23 +230,16 @@ export function App() {
           </div>
 
           <span className="header-stat tabular">
-            {LOCATIONS.length} локации, {ALL_PLOTS.length} участков
+            {LOCATIONS.length} локаций, {ALL_PLOTS.length} участков
           </span>
 
-          <a
-            href={getWhatsAppUrl(selectedPlot ?? undefined, selectedLocation ?? undefined)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="header-wa"
-          >
-            <MessageCircle size={15} strokeWidth={2} />
-            WhatsApp
-          </a>
-
-          <a href={SITE_CONFIG.phoneHref} className="header-phone tabular">
-            <Phone size={15} strokeWidth={2} />
-            <span>{SITE_CONFIG.phoneDisplay}</span>
-          </a>
+          <ContactButtons
+            plot={selectedPlot}
+            location={selectedLocation}
+            onCopyText={handleCopyText}
+            variant="header"
+            source="header"
+          />
         </div>
       </header>
 
@@ -246,6 +252,7 @@ export function App() {
           onSelectLocation={handleSelectLocation}
           onSelectPlot={handleSelectPlot}
           onResetOverview={handleResetOverview}
+          onNotify={showToast}
         />
 
         <aside className="side-panel" aria-label="Каталог локаций и участков">
@@ -304,16 +311,26 @@ export function App() {
                   <button
                     type="button"
                     className="icon-action-btn"
-                    onClick={() =>
+                    onClick={() => {
+                      trackEvent('click_share', { location: selectedLocation.id });
                       handleCopyText(
                         `${window.location.origin}${window.location.pathname}#/location/${selectedLocation.id}`,
                         'Ссылка на локацию скопирована'
-                      )
-                    }
+                      );
+                    }}
                   >
                     <Share2 size={14} strokeWidth={2} />
                     Поделиться
                   </button>
+                </div>
+
+                <div className="plot-top-contact">
+                  <ContactButtons
+                    location={selectedLocation}
+                    onCopyText={handleCopyText}
+                    variant="compact"
+                    source="location_top"
+                  />
                 </div>
 
                 <h1 className="panel-heading">{selectedLocation.name}</h1>
@@ -332,7 +349,7 @@ export function App() {
                 </ul>
 
                 <h2 className="plots-section-title">
-                  Свободные участки ({selectedLocation.plots.length})
+                  Участки ({selectedLocation.plots.length})
                 </h2>
 
                 <div className="plot-list">
@@ -450,48 +467,44 @@ export function App() {
 
           {/* Sticky Contact Footer */}
           <div className="panel-footer">
-            <div className="cta-primary-row">
-              <a
-                href={getWhatsAppUrl(selectedPlot ?? undefined, selectedLocation ?? undefined)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary"
-              >
-                <MessageCircle size={16} strokeWidth={2} />
-                Написать в WhatsApp
-              </a>
+            <ContactButtons
+              plot={selectedPlot}
+              location={selectedLocation}
+              onCopyText={handleCopyText}
+              variant="compact"
+              source="footer"
+            />
 
+            <div className="footer-action-row">
               {selectedPlot || selectedLocation ? (
                 <a
                   href={getYandexMapsUrl(activeCoords)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-secondary"
+                  className="btn-secondary btn-compact"
+                  onClick={() =>
+                    trackEvent('click_yandex_maps', {
+                      plot: selectedPlot?.id ?? selectedLocation?.id ?? 'catalog',
+                    })
+                  }
                 >
-                  <MapPin size={16} strokeWidth={2} />
+                  <MapPin size={15} strokeWidth={2} />
                   Яндекс Карты
                 </a>
-              ) : (
-                <a href={SITE_CONFIG.phoneHref} className="btn-secondary tabular">
-                  <Phone size={16} strokeWidth={2} />
-                  Позвонить
-                </a>
-              )}
-            </div>
+              ) : null}
 
-            <div className="cta-links-row">
               <a
-                href={SITE_CONFIG.telegramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="cta-text-link"
+                href={SITE_CONFIG.phoneHref}
+                className="btn-secondary btn-compact tabular"
+                onClick={() =>
+                  trackEvent('click_phone', {
+                    source: 'footer',
+                    plot: selectedPlot?.id ?? selectedLocation?.id ?? 'catalog',
+                  })
+                }
               >
-                <Send size={13} strokeWidth={2} />
-                Telegram
-              </a>
-              <a href={SITE_CONFIG.phoneHref} className="cta-text-link tabular">
-                <Phone size={13} strokeWidth={2} />
-                {SITE_CONFIG.phoneDisplay} (MAX / звонок)
+                <Phone size={15} strokeWidth={2} />
+                {SITE_CONFIG.phoneDisplay}
               </a>
             </div>
           </div>

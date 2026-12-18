@@ -219,6 +219,75 @@ a:focus-visible {
   background: var(--accent-hover);
 }
 
+.header-messengers {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hdr-msg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  min-height: 36px;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 140ms ease;
+}
+.hdr-msg-btn:hover {
+  transform: translateY(-1px);
+}
+
+.hdr-msg-wa {
+  color: #128C4E;
+  border-color: rgba(18, 140, 78, 0.28);
+  background: rgba(37, 211, 102, 0.08);
+}
+.hdr-msg-wa:hover {
+  background: rgba(37, 211, 102, 0.16);
+}
+
+.hdr-msg-max {
+  color: #4F46E5;
+  border-color: rgba(79, 70, 229, 0.28);
+  background: rgba(79, 70, 229, 0.08);
+}
+.hdr-msg-max:hover {
+  background: rgba(79, 70, 229, 0.16);
+}
+
+.hdr-msg-tg {
+  color: #0284C7;
+  border-color: rgba(2, 132, 199, 0.28);
+  background: rgba(14, 165, 233, 0.08);
+}
+.hdr-msg-tg:hover {
+  background: rgba(14, 165, 233, 0.16);
+}
+
+.max-badge-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #6366F1 0%, #3B82F6 100%);
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
 .header-wa {
   display: inline-flex;
   align-items: center;
@@ -311,6 +380,51 @@ a:focus-visible {
   background: var(--accent);
   color: var(--accent-ink);
 }
+.hud-route {
+  background: rgba(14, 165, 233, 0.94);
+  color: #FFFFFF;
+}
+.hud-route:hover {
+  background: #0284C7;
+}
+
+.zoom-geo.active {
+  color: #0284C7;
+  background: #E0F2FE;
+}
+.zoom-geo.is-loading {
+  opacity: 0.65;
+}
+
+/* User geolocation blue pulsing dot */
+.vu-user-loc {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.vu-user-pulse {
+  position: absolute;
+  inset: -7px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.24);
+  animation: vuGeoPulse 2.2s ease-out infinite;
+}
+.vu-user-dot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #2563EB;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.55);
+}
+@keyframes vuGeoPulse {
+  0% { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
 
 .hud-seg {
   display: inline-flex;
@@ -375,13 +489,13 @@ a:focus-visible {
 /* Bottom floating location pills bar over map */
 .map-bottom-bar {
   position: absolute;
-  left: 16px;
-  right: 52px;
+  left: 14px;
+  right: 60px;
   bottom: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
   pointer-events: none;
   z-index: 10;
@@ -396,14 +510,14 @@ a:focus-visible {
   color: var(--ink);
   box-shadow: var(--shadow-float);
   border-radius: var(--radius-pill);
-  padding: 9px 14px;
-  font-size: 13px;
+  padding: 7px 11px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 40px;
+  gap: 5px;
+  min-height: 36px;
   transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
 }
 .loc-chip:hover {
@@ -764,6 +878,8 @@ a:focus-visible {
   font-size: 15px;
   font-weight: 700;
   color: var(--ink);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .loc-row-drive {
@@ -1259,6 +1375,98 @@ a:focus-visible {
   text-align: right;
 }
 
+/* Quick Contact Strip (top of plot/location, bottom of plot, sticky footer) */
+.plot-top-contact {
+  margin-bottom: 12px;
+}
+
+.detail-contact-box {
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.quick-contact {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.quick-contact--card {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.qc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 40px;
+  border: 1px solid transparent;
+  transition: background-color 150ms ease, transform 140ms ease, border-color 150ms ease;
+  white-space: nowrap;
+}
+.qc-btn:hover {
+  transform: translateY(-1px);
+}
+
+.qc-wa {
+  background: #16A34A;
+  color: #FFFFFF;
+}
+.qc-wa:hover {
+  background: #15803D;
+}
+
+.qc-max {
+  background: #4F46E5;
+  color: #FFFFFF;
+}
+.qc-max:hover {
+  background: #4338CA;
+}
+.qc-max .max-badge-glyph {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.qc-tg {
+  background: #0284C7;
+  color: #FFFFFF;
+}
+.qc-tg:hover {
+  background: #0369A1;
+}
+
+.qc-phone {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+.qc-phone:hover {
+  background: var(--surface-subtle);
+}
+
+.footer-action-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.footer-action-row > * {
+  flex: 1;
+}
+.btn-compact {
+  min-height: 38px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
 /* Sticky Contact Footer inside panel */
 .panel-footer {
   flex-shrink: 0;
@@ -1361,25 +1569,52 @@ a:focus-visible {
 /* ===== RESPONSIVE MOBILE (< 960px) ===== */
 @media (max-width: 959px) {
   .site-header {
-    padding: 0 12px;
-    gap: 8px;
+    padding: 0 8px;
+    gap: 6px;
   }
 
   .brand-sub,
   .header-stat,
-  .header-wa {
+  .header-wa,
+  .hdr-msg-label {
     display: none;
   }
 
+  .brand-btn {
+    gap: 6px;
+  }
+
   .brand-title {
-    font-size: 14px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 12px;
+    line-height: 1.12;
+    white-space: normal;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand-line {
+    white-space: nowrap;
   }
 
   .brand-mark {
-    width: 30px;
-    height: 30px;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+
+  .header-messengers {
+    gap: 4px;
+  }
+
+  .hdr-msg-btn {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
   }
 
   .mode-switch {
@@ -1387,9 +1622,10 @@ a:focus-visible {
   }
 
   .mode-switch-btn {
-    padding: 5px 10px;
-    font-size: 12.5px;
-    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 11.5px;
+    min-height: 28px;
+    gap: 4px;
   }
 
   .hud-hint {
@@ -1397,20 +1633,27 @@ a:focus-visible {
   }
 
   .hud-pill {
-    padding: 7px 11px;
-    font-size: 12.5px;
-    min-height: 36px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    min-height: 32px;
+    gap: 4px;
   }
 
   .hud-seg-btn {
-    padding: 6px 10px;
-    font-size: 12px;
-    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 11px;
+    min-height: 26px;
+    gap: 4px;
   }
 
   .header-phone {
-    padding: 8px 11px;
-    font-size: 12.5px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+  .header-phone span {
+    display: none;
   }
 
   .workspace {
@@ -1425,37 +1668,56 @@ a:focus-visible {
   }
 
   .map-hud-top {
-    top: 10px;
-    left: 10px;
-    right: 10px;
-    gap: 6px;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    gap: 4px;
+    flex-wrap: wrap;
   }
 
   .map-hud-group {
     flex-wrap: nowrap;
-    gap: 6px;
+    gap: 4px;
   }
 
   .map-zoom-stack {
-    right: 10px;
-    bottom: 92px;
+    right: 8px;
+    bottom: 118px;
+  }
+
+  .workspace.mobile-view-map.sheet-open .map-zoom-stack {
+    bottom: auto;
+    top: 54px;
   }
 
   .map-bottom-bar {
-    left: 10px;
-    right: 10px;
-    bottom: 24px;
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 2px;
-    -webkit-overflow-scrolling: touch;
+    left: 8px;
+    right: 8px;
+    bottom: 28px;
+    justify-content: center;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 6px;
+    padding-bottom: 0;
   }
 
   .loc-chip {
     flex-shrink: 0;
-    padding: 8px 12px;
+    padding: 7px 11px;
+    font-size: 12px;
+    gap: 4px;
+    min-height: 34px;
+  }
+
+  .loc-chip-price {
+    display: none;
+  }
+
+  .qc-btn {
+    padding: 8px 6px;
     font-size: 12.5px;
+    min-height: 38px;
+    gap: 5px;
   }
 
   /* Mobile Panel acts as full list OR slide-up sheet over map */
@@ -1472,7 +1734,7 @@ a:focus-visible {
   }
 
   .workspace.mobile-view-map.sheet-open .side-panel {
-    top: 28%;
+    top: 48%;
     border-top-left-radius: 20px;
     border-top-right-radius: 20px;
     box-shadow: 0 -10px 32px rgba(14, 34, 48, 0.2);
@@ -1511,20 +1773,22 @@ a:focus-visible {
   }
 
   .panel-scroll {
-    padding: 16px 16px 24px;
+    padding: 14px 14px 20px;
   }
 
   .panel-footer {
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    gap: 6px;
   }
 }
 
 @media (max-width: 640px) {
-  .hud-cadastre span {
+  .hud-cadastre span,
+  .hud-3d {
     display: none;
   }
   .hud-cadastre {
-    padding: 7px 9px;
+    padding: 6px 8px;
   }
   .vu-marker-label .m-price {
     display: none;
@@ -1537,17 +1801,17 @@ a:focus-visible {
     width: 20px;
     height: 20px;
   }
+  .vu-marker--east .vu-marker-label {
+    left: auto;
+    right: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
 }
 
 @media (max-width: 480px) {
-  .header-phone span {
+  .brand-mark {
     display: none;
-  }
-  .header-phone {
-    width: 38px;
-    height: 38px;
-    padding: 0;
-    justify-content: center;
   }
   .loc-row {
     grid-template-columns: 88px 1fr;
@@ -1556,9 +1820,6 @@ a:focus-visible {
   .loc-thumb {
     width: 88px;
     height: 74px;
-  }
-  .cta-primary-row {
-    grid-template-columns: 1fr;
   }
 }
 

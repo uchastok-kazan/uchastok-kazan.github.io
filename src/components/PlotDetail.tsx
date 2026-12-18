@@ -5,6 +5,8 @@ import {
   type LocationItem,
   type PlotItem,
 } from '../data/catalog';
+import { trackEvent } from '../utils/analytics';
+import { ContactButtons } from './ContactButtons';
 import { PhotoGallery } from './PhotoGallery';
 
 interface PlotDetailProps {
@@ -17,6 +19,7 @@ interface PlotDetailProps {
 export function PlotDetail({ location, plot, onBack, onCopyText }: PlotDetailProps) {
   const handleShare = () => {
     const shareUrl = `${window.location.origin}${window.location.pathname}#/plot/${plot.id}`;
+    trackEvent('click_share', { plot: plot.id });
     onCopyText(shareUrl, 'Ссылка на участок скопирована');
   };
 
@@ -32,6 +35,16 @@ export function PlotDetail({ location, plot, onBack, onCopyText }: PlotDetailPro
           <Share2 size={14} strokeWidth={2} />
           Поделиться
         </button>
+      </div>
+
+      <div className="plot-top-contact">
+        <ContactButtons
+          plot={plot}
+          location={location}
+          onCopyText={onCopyText}
+          variant="compact"
+          source="plot_top"
+        />
       </div>
 
       <PhotoGallery
@@ -79,7 +92,10 @@ export function PlotDetail({ location, plot, onBack, onCopyText }: PlotDetailPro
         <button
           type="button"
           className="copy-inline"
-          onClick={() => onCopyText(plot.cadastre, 'Кадастровый номер скопирован')}
+          onClick={() => {
+            trackEvent('copy_cadastre', { plot: plot.id, cadastre: plot.cadastre });
+            onCopyText(plot.cadastre, 'Кадастровый номер скопирован');
+          }}
         >
           <Copy size={14} strokeWidth={2} />
           Скопировать
@@ -139,6 +155,17 @@ export function PlotDetail({ location, plot, onBack, onCopyText }: PlotDetailPro
             </li>
           ))}
         </ul>
+      </div>
+
+      <div className="detail-section detail-contact-box">
+        <h4>Задать вопрос или записаться на просмотр</h4>
+        <ContactButtons
+          plot={plot}
+          location={location}
+          onCopyText={onCopyText}
+          variant="card"
+          source="plot_bottom"
+        />
       </div>
     </div>
   );
