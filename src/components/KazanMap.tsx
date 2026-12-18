@@ -1354,7 +1354,9 @@ export function KazanMap({
     : null;
 
   return (
-    <div className="map-stage">
+    <div
+      className={`map-stage ${houseActive ? 'is-house-preview' : ''} ${sunActive ? 'is-sun-preview' : ''}`.trim()}
+    >
       <div
         ref={containerRef}
         className="map-container"

@@ -2051,6 +2051,16 @@ a:focus-visible {
   pointer-events: none;
 }
 
+/* Hide overlapping price/location pills while previewing 3D house or sun compass */
+.map-stage.is-house-preview .vu-plot-pin,
+.map-stage.is-house-preview .vu-marker.is-active,
+.map-stage.is-sun-preview .vu-plot-pin.is-selected,
+.map-stage.is-sun-preview .vu-marker.is-active {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 /* Plot edge dimensions in meters along boundary */
 .vu-edge-dim {
   background: rgba(18, 36, 48, 0.82);
