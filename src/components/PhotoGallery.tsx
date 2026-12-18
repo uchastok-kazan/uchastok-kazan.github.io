@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 interface PhotoGalleryProps {
@@ -10,6 +11,7 @@ interface PhotoGalleryProps {
 export function PhotoGallery({ photos, statusLabel, statusKey }: PhotoGalleryProps) {
   const [index, setIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const touchStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
     setIndex(0);
@@ -17,13 +19,18 @@ export function PhotoGallery({ photos, statusLabel, statusKey }: PhotoGalleryPro
 
   useEffect(() => {
     if (!lightboxOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLightboxOpen(false);
       if (e.key === 'ArrowRight') setIndex((i) => (i + 1) % photos.length);
       if (e.key === 'ArrowLeft') setIndex((i) => (i - 1 + photos.length) % photos.length);
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [lightboxOpen, photos.length]);
 
   const current = photos[index] ?? photos[0];
@@ -31,6 +38,21 @@ export function PhotoGallery({ photos, statusLabel, statusKey }: PhotoGalleryPro
 
   const prev = () => setIndex((i) => (i - 1 + photos.length) % photos.length);
   const next = () => setIndex((i) => (i + 1) % photos.length);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartXRef.current === null || photos.length <= 1) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+    const dx = endX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(dx) > 45) {
+      if (dx < 0) next();
+      else prev();
+    }
+  };
 
   return (
     <div className="gallery">
@@ -86,55 +108,64 @@ export function PhotoGallery({ photos, statusLabel, statusKey }: PhotoGalleryPro
         </div>
       )}
 
-      {lightboxOpen && (
-        <div
-          className="lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Просмотр фотографии"
-          onClick={() => setLightboxOpen(false)}
-        >
-          <button
-            type="button"
-            className="lightbox-close"
+      {lightboxOpen &&
+        createPortal(
+          <div
+            className="lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Просмотр фотографии"
             onClick={() => setLightboxOpen(false)}
-            aria-label="Закрыть просмотр"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
           >
-            <X size={22} strokeWidth={2} />
-          </button>
-          <img
-            src={current.src}
-            alt={current.caption}
-            onClick={(e) => e.stopPropagation()}
-          />
-          {photos.length > 1 && (
-            <>
-              <button
-                type="button"
-                className="gallery-nav prev"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  prev();
-                }}
-                aria-label="Предыдущее фото"
-              >
-                <ChevronLeft size={20} strokeWidth={2} />
-              </button>
-              <button
-                type="button"
-                className="gallery-nav next"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  next();
-                }}
-                aria-label="Следующее фото"
-              >
-                <ChevronRight size={20} strokeWidth={2} />
-              </button>
-            </>
-          )}
-        </div>
-      )}
+            {photos.length > 1 && (
+              <span className="lightbox-counter tabular">
+                {index + 1} / {photos.length}
+              </span>
+            )}
+            <button
+              type="button"
+              className="lightbox-close"
+              onClick={() => setLightboxOpen(false)}
+              aria-label="Закрыть просмотр"
+            >
+              <X size={22} strokeWidth={2} />
+            </button>
+            <img
+              src={current.src}
+              alt={current.caption}
+              onClick={(e) => e.stopPropagation()}
+            />
+            {photos.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="gallery-nav prev"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    prev();
+                  }}
+                  aria-label="Предыдущее фото"
+                >
+                  <ChevronLeft size={20} strokeWidth={2} />
+                </button>
+                <button
+                  type="button"
+                  className="gallery-nav next"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    next();
+                  }}
+                  aria-label="Следующее фото"
+                >
+                  <ChevronRight size={20} strokeWidth={2} />
+                </button>
+              </>
+            )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

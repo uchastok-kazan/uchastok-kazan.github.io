@@ -144,11 +144,32 @@ a:focus-visible {
 }
 
 .brand-title {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.brand-line:first-child {
+  font-family: var(--font);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.brand-line:last-child {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0;
+  color: var(--accent);
 }
 
 .brand-sub {
@@ -247,30 +268,30 @@ a:focus-visible {
 }
 
 .hdr-msg-wa {
-  color: #128C4E;
-  border-color: rgba(18, 140, 78, 0.28);
-  background: rgba(37, 211, 102, 0.08);
+  color: #FFFFFF;
+  border-color: transparent;
+  background: #25D366;
 }
 .hdr-msg-wa:hover {
-  background: rgba(37, 211, 102, 0.16);
+  background: #1FB858;
 }
 
 .hdr-msg-max {
-  color: #4F46E5;
-  border-color: rgba(79, 70, 229, 0.28);
-  background: rgba(79, 70, 229, 0.08);
+  color: #FFFFFF;
+  border-color: transparent;
+  background: linear-gradient(135deg, #7C3AED 0%, #3B82F6 100%);
 }
 .hdr-msg-max:hover {
-  background: rgba(79, 70, 229, 0.16);
+  filter: brightness(0.94);
 }
 
 .hdr-msg-tg {
-  color: #0284C7;
-  border-color: rgba(2, 132, 199, 0.28);
-  background: rgba(14, 165, 233, 0.08);
+  color: #FFFFFF;
+  border-color: transparent;
+  background: #229ED9;
 }
 .hdr-msg-tg:hover {
-  background: rgba(14, 165, 233, 0.16);
+  background: #1B8BC2;
 }
 
 .max-badge-glyph {
@@ -1169,23 +1190,39 @@ a:focus-visible {
   display: block;
 }
 
-/* Lightbox */
+/* Lightbox (rendered in document.body portal — always true full-screen) */
 .lightbox {
   position: fixed;
   inset: 0;
-  z-index: 100;
-  background: rgba(12, 24, 34, 0.92);
+  width: 100vw;
+  height: 100dvh;
+  z-index: 9999;
+  background: rgba(10, 20, 30, 0.95);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 58px 14px 28px;
 }
 .lightbox img {
-  max-width: min(1100px, 94vw);
-  max-height: 80vh;
+  max-width: min(1160px, 94vw);
+  max-height: calc(100dvh - 110px);
+  width: auto;
+  height: auto;
   object-fit: contain;
   border-radius: var(--radius-md);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+.lightbox-counter {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
 }
 .lightbox-caption {
   margin-top: 12px;
@@ -1195,13 +1232,13 @@ a:focus-visible {
 }
 .lightbox-close {
   position: absolute;
-  top: 18px;
-  right: 18px;
+  top: 14px;
+  right: 14px;
   width: 44px;
   height: 44px;
   border-radius: 999px;
   border: 0;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
   color: #FFFFFF;
   display: grid;
   place-items: center;
@@ -1585,11 +1622,22 @@ a:focus-visible {
   }
 
   .brand-title {
-    font-size: 12px;
-    line-height: 1.12;
+    line-height: 1.02;
     white-space: normal;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .brand-line:first-child {
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .brand-line:last-child {
+    font-size: 16px;
+    margin-top: -1px;
   }
 
   .brand-line {
