@@ -6,7 +6,8 @@ declare global {
 }
 
 export function initAnalytics(counterId?: number): void {
-  if (!counterId || typeof window === 'undefined' || window.__YM_COUNTER_ID__) return;
+  if (!counterId || typeof window === 'undefined') return;
+  if (window.__YM_COUNTER_ID__ === counterId && typeof window.ym === 'function') return;
   window.__YM_COUNTER_ID__ = counterId;
 
   (function (m: Window & Record<string, unknown>, e: Document, t: string, r: string, i: string) {

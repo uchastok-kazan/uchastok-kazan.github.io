@@ -61,8 +61,8 @@ export const SITE_CONFIG = {
   maxUrl: 'https://max.ru/',
   /** Personal MAX invite link (https://max.ru/u/...) once provided by owner */
   maxProfileUrl: '',
-  /** Yandex Metrika counter ID (e.g. 99999999) once created */
-  ymCounterId: undefined as number | undefined,
+  /** Yandex Metrika counter ID */
+  ymCounterId: 115191720 as number | undefined,
   /** Overview map center around Kazan and suburbs [lon, lat] */
   overviewCenter: [49.14, 55.83] as [number, number],
   overviewZoom: 9.7,
