@@ -1,6 +1,7 @@
 import { Phone } from 'lucide-react';
 import {
   SITE_CONFIG,
+  buildPlotInquiryText,
   getTelegramUrl,
   getWhatsAppUrl,
   type LocationItem,
@@ -77,6 +78,22 @@ export function ContactButtons({
   const tgUrl = getTelegramUrl(plot ?? undefined, location ?? undefined, siteConfig);
   const plotId = plot?.id ?? location?.id ?? 'catalog';
 
+  const handleMaxClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!siteConfig.maxProfileUrl) {
+      e.preventDefault();
+      openMaxMessenger(onCopyText, source, plotId, siteConfig);
+      return;
+    }
+    trackEvent('click_max', { source, plot: plotId });
+    const text = buildPlotInquiryText(plot ?? undefined, location ?? undefined);
+    onCopyText(
+      text,
+      plot
+        ? 'Текст про участок и ссылка скопированы — просто вставьте в MAX'
+        : 'Сообщение скопировано — просто вставьте в MAX'
+    );
+  };
+
   if (variant === 'header') {
     return (
       <div className="header-messengers" aria-label="Способы связи">
@@ -99,14 +116,7 @@ export function ContactButtons({
           className="hdr-msg-btn hdr-msg-max"
           aria-label="Написать в MAX"
           title="Написать в MAX"
-          onClick={(e) => {
-            if (!siteConfig.maxProfileUrl) {
-              e.preventDefault();
-              openMaxMessenger(onCopyText, source, plotId, siteConfig);
-            } else {
-              trackEvent('click_max', { source, plot: plotId });
-            }
-          }}
+          onClick={handleMaxClick}
         >
           <MaxIcon size={17} />
           <span className="hdr-msg-label">MAX</span>
@@ -155,14 +165,7 @@ export function ContactButtons({
         target="_blank"
         rel="noopener noreferrer"
         className="qc-btn qc-max"
-        onClick={(e) => {
-          if (!siteConfig.maxProfileUrl) {
-            e.preventDefault();
-            openMaxMessenger(onCopyText, source, plotId, siteConfig);
-          } else {
-            trackEvent('click_max', { source, plot: plotId });
-          }
-        }}
+        onClick={handleMaxClick}
       >
         <MaxIcon size={17} />
         <span>MAX</span>
