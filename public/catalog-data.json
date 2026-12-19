@@ -111,8 +111,40 @@
               "caption": "Улица и построенные дома в посёлке"
             },
             {
+              "src": "./photos/gdrive/bk_11_street_houses.jpg",
+              "caption": "Асфальтовая улица и построенные коттеджи"
+            },
+            {
+              "src": "./photos/gdrive/bk_16_asphalt_forest.jpg",
+              "caption": "Широкая асфальтовая дорога к лесу"
+            },
+            {
+              "src": "./photos/gdrive/bk_04_drone_forest.jpg",
+              "caption": "Панорама посёлка и хвойного леса с высоты"
+            },
+            {
               "src": "./photos/bernovye-kovali/05-lake.jpg",
               "caption": "Озеро и лес рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/bk_15_forest_lake.jpg",
+              "caption": "Лесной массив и озеро рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/bk_18_lake_scenic.jpg",
+              "caption": "Живописное озеро рядом с Берновыми Ковалями"
+            },
+            {
+              "src": "./photos/gdrive/bk_13_birch_workout.jpg",
+              "caption": "Спортивная площадка в берёзовой роще"
+            },
+            {
+              "src": "./photos/gdrive/bk_17_school.jpg",
+              "caption": "Современная школа и детский сад поблизости"
+            },
+            {
+              "src": "./photos/gdrive/bk_14_magnit.jpg",
+              "caption": "Магазин «Магнит» рядом с посёлком"
             },
             {
               "src": "./photos/docs/doc_1589_gpzu.jpg",
@@ -189,8 +221,40 @@
               "caption": "Улица и построенные дома в посёлке"
             },
             {
+              "src": "./photos/gdrive/bk_11_street_houses.jpg",
+              "caption": "Асфальтовая улица и построенные коттеджи"
+            },
+            {
+              "src": "./photos/gdrive/bk_16_asphalt_forest.jpg",
+              "caption": "Широкая асфальтовая дорога к лесу"
+            },
+            {
+              "src": "./photos/gdrive/bk_04_drone_forest.jpg",
+              "caption": "Панорама посёлка и хвойного леса с высоты"
+            },
+            {
               "src": "./photos/bernovye-kovali/05-lake.jpg",
               "caption": "Озеро и лес рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/bk_15_forest_lake.jpg",
+              "caption": "Лесной массив и озеро рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/bk_18_lake_scenic.jpg",
+              "caption": "Живописное озеро рядом с Берновыми Ковалями"
+            },
+            {
+              "src": "./photos/gdrive/bk_13_birch_workout.jpg",
+              "caption": "Спортивная площадка в берёзовой роще"
+            },
+            {
+              "src": "./photos/gdrive/bk_17_school.jpg",
+              "caption": "Современная школа и детский сад поблизости"
+            },
+            {
+              "src": "./photos/gdrive/bk_14_magnit.jpg",
+              "caption": "Магазин «Магнит» рядом с посёлком"
             },
             {
               "src": "./photos/docs/doc_1491_gpzu.jpg",
@@ -256,15 +320,47 @@
           "photos": [
             {
               "src": "./photos/bernovye-kovali/02-houses.jpg",
-              "caption": "д. Берновые Ковали — асфальт и соседние дома"
+              "caption": "Улица и построенные дома в посёлке"
             },
             {
               "src": "./photos/bernovye-kovali/01-asphalt.jpg",
-              "caption": "Асфальт до участка"
+              "caption": "Асфальтированная дорога и зелёные холмы"
+            },
+            {
+              "src": "./photos/gdrive/bk_11_street_houses.jpg",
+              "caption": "Асфальтовая улица и построенные коттеджи"
+            },
+            {
+              "src": "./photos/gdrive/bk_16_asphalt_forest.jpg",
+              "caption": "Широкая асфальтовая дорога к лесу"
+            },
+            {
+              "src": "./photos/gdrive/bk_04_drone_forest.jpg",
+              "caption": "Панорама посёлка и хвойного леса с высоты"
             },
             {
               "src": "./photos/bernovye-kovali/05-lake.jpg",
               "caption": "Озеро и лес рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/bk_15_forest_lake.jpg",
+              "caption": "Лесной массив и озеро рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/bk_18_lake_scenic.jpg",
+              "caption": "Живописное озеро рядом с Берновыми Ковалями"
+            },
+            {
+              "src": "./photos/gdrive/bk_13_birch_workout.jpg",
+              "caption": "Спортивная площадка в берёзовой роще"
+            },
+            {
+              "src": "./photos/gdrive/bk_17_school.jpg",
+              "caption": "Современная школа и детский сад поблизости"
+            },
+            {
+              "src": "./photos/gdrive/bk_14_magnit.jpg",
+              "caption": "Магазин «Магнит» рядом с посёлком"
             }
           ]
         }
@@ -355,20 +451,28 @@
           "description": "Ровный участок ИЖС площадью 10 соток на ул. Звёздной. Удобный заезд, по соседству уже есть дома. Подходит как для собственного дома, так и для застройщика.",
           "photos": [
             {
-              "src": "./photos/obuhovo/01-street.jpg",
-              "caption": "Улица, ровный подъезд и зелёный массив"
+              "src": "./photos/gdrive/ob_03_nurly_road.jpg",
+              "caption": "Солнечный вид участка и дорога в КП «Нурлы»"
             },
             {
-              "src": "./photos/obuhovo/02-aerial.jpg",
-              "caption": "Расположение участка сверху"
+              "src": "./photos/gdrive/ob_01_street.jpg",
+              "caption": "Улица Звёздная и подъезд к участку"
             },
             {
-              "src": "./photos/obuhovo/03-utils.jpg",
-              "caption": "Линия электропередач и соседние дома"
+              "src": "./photos/gdrive/ob_02_plot.jpg",
+              "caption": "Вид на участок и соседние дома"
             },
             {
-              "src": "./photos/obuhovo/04-forest.jpg",
-              "caption": "Вид на участок и лесополосу"
+              "src": "./photos/gdrive/ob_04_wide_field.jpg",
+              "caption": "Просторная улица и открытый обзор"
+            },
+            {
+              "src": "./photos/gdrive/ob_05_forest_belt.jpg",
+              "caption": "Подъезд и вид в сторону лесопосадки"
+            },
+            {
+              "src": "./photos/gdrive/ob_07_green_meadow.jpg",
+              "caption": "Ровное поле и лесополоса рядом"
             },
             {
               "src": "./photos/docs/doc_4284_gpzu.jpg",
@@ -760,23 +864,27 @@
           "photos": [
             {
               "src": "./photos/vgora_683_03.jpg",
-              "caption": "Участок в Высокой Горе у леса"
+              "caption": "Участок ИЖС у леса, электричество по границе"
             },
             {
               "src": "./photos/vgora_683_05.jpg",
-              "caption": "Участок в Высокой Горе у леса"
+              "caption": "Ровная зелёная поляна и лесной массив"
             },
             {
               "src": "./photos/vgora_683_04.jpg",
-              "caption": "Участок в Высокой Горе у леса"
+              "caption": "Граница участка с лесной кромкой"
+            },
+            {
+              "src": "./photos/gdrive/vg_06_meadow.jpg",
+              "caption": "Широкий вид на участок и лесной массив"
             },
             {
               "src": "./photos/vgora_683_02.jpg",
-              "caption": "Участок в Высокой Горе у леса"
+              "caption": "Подъезд к участку по улице Спортивная"
             },
             {
               "src": "./photos/vgora_683_01.jpg",
-              "caption": "Участок в Высокой Горе у леса"
+              "caption": "Установленный электросчётчик на опоре"
             }
           ]
         },
@@ -839,23 +947,27 @@
           "photos": [
             {
               "src": "./photos/vgora_683_03.jpg",
-              "caption": "Участок в Высокой Горе у леса"
+              "caption": "Участок ИЖС у леса, электричество по границе"
             },
             {
               "src": "./photos/vgora_683_05.jpg",
-              "caption": "Участок в Высокой Горе у леса"
+              "caption": "Ровная зелёная поляна и лесной массив"
             },
             {
               "src": "./photos/vgora_683_04.jpg",
-              "caption": "Участок в Высокой Горе у леса"
+              "caption": "Граница участка с лесной кромкой"
+            },
+            {
+              "src": "./photos/gdrive/vg_06_meadow.jpg",
+              "caption": "Широкий вид на участок и лесной массив"
             },
             {
               "src": "./photos/vgora_683_02.jpg",
-              "caption": "Участок в Высокой Горе у леса"
+              "caption": "Подъезд к участку по улице Спортивная"
             },
             {
               "src": "./photos/vgora_683_01.jpg",
-              "caption": "Участок в Высокой Горе у леса"
+              "caption": "Установленный электросчётчик на опоре"
             }
           ]
         },
@@ -918,19 +1030,23 @@
           "photos": [
             {
               "src": "./photos/vgora_683_03.jpg",
-              "caption": "Участок в Высокой Горе у леса"
+              "caption": "Участок ИЖС у леса, электричество по границе"
             },
             {
               "src": "./photos/vgora_683_05.jpg",
-              "caption": "Участок в Высокой Горе у леса"
+              "caption": "Ровная зелёная поляна и лесной массив"
             },
             {
               "src": "./photos/vgora_683_04.jpg",
-              "caption": "Участок в Высокой Горе у леса"
+              "caption": "Граница участка с лесной кромкой"
+            },
+            {
+              "src": "./photos/gdrive/vg_06_meadow.jpg",
+              "caption": "Широкий вид на участок и лесной массив"
             },
             {
               "src": "./photos/vgora_683_02.jpg",
-              "caption": "Участок в Высокой Горе у леса"
+              "caption": "Подъезд к участку по улице Спортивная"
             }
           ]
         }
@@ -1017,24 +1133,48 @@
           "description": "Участок 7 соток ИЖС в центральном микрорайоне КП «Лесное Озеро». Сухой рельеф выше уровня дороги, отсыпанный подъезд, газ проходит перед участком, полный комплект документов к началу строительства.",
           "photos": [
             {
-              "src": "./photos/lesnoe-ozero/1291-01-plot.jpg",
-              "caption": "Участок на ул. Просторная, 37 — ровный рельеф, столбы ЛЭП и соседние дома"
+              "src": "./photos/gdrive/lo_1291_02.jpg",
+              "caption": "Участок на ул. Просторная, 37"
             },
             {
-              "src": "./photos/lesnoe-ozero/1291-02-neighbors.jpg",
-              "caption": "Вид на участок и жилую застройку улицы"
+              "src": "./photos/gdrive/lo_1291_03.jpg",
+              "caption": "Вид на участок и соседнюю застройку"
             },
             {
-              "src": "./photos/lesnoe-ozero/1291-03-road.jpg",
-              "caption": "Широкая щебёночная дорога прямо до участка"
+              "src": "./photos/gdrive/lo_1291_04.jpg",
+              "caption": "Обжитая улица Просторная"
+            },
+            {
+              "src": "./photos/gdrive/lo_1291_06.jpg",
+              "caption": "Щебёночная дорога на ул. Просторная"
+            },
+            {
+              "src": "./photos/gdrive/lo_1291_08.jpg",
+              "caption": "Улица и линии электропередач"
+            },
+            {
+              "src": "./photos/gdrive/lo_1291_09.jpg",
+              "caption": "Перспектива ул. Просторная"
             },
             {
               "src": "./photos/lesnoe-ozero/aerial-village.jpg",
-              "caption": "КП «Лесное Озеро» с высоты: посёлок, лес и озеро"
+              "caption": "Панорама КП «Лесное Озеро» с высоты"
             },
             {
-              "src": "./photos/lesnoe-ozero/01-lake.jpg",
-              "caption": "Лесное озеро рядом с посёлком"
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_05_trail.jpg",
+              "caption": "Зелёная прогулочная тропа к озеру"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             }
           ]
         },
@@ -1096,20 +1236,40 @@
           "description": "Просторный участок 10,24 сотки ИЖС в микрорайоне Озёрный. Оформлены ГПЗУ и разрешение на строительство - можно заходить на стройку сразу после сделки.",
           "photos": [
             {
+              "src": "./photos/gdrive/lo_876_04.jpg",
+              "caption": "Участок на ул. Туполева, 73"
+            },
+            {
+              "src": "./photos/gdrive/lo_876_05.jpg",
+              "caption": "Щебёночный подъезд и застройка по улице"
+            },
+            {
+              "src": "./photos/gdrive/lo_876_06.jpg",
+              "caption": "Газ и электричество проходят перед участком"
+            },
+            {
               "src": "./photos/lesnoe-ozero/876-01-plot.jpg",
-              "caption": "Участок на ул. Туполева, 73 и подъездная дорога из щебня"
+              "caption": "Просторный вид участка на ул. Туполева"
             },
             {
-              "src": "./photos/lesnoe-ozero/876-02-fence.jpg",
-              "caption": "Улица Туполева, соседние дома и лес"
+              "src": "./photos/lesnoe-ozero/aerial-village.jpg",
+              "caption": "Панорама КП «Лесное Озеро» с высоты"
             },
             {
-              "src": "./photos/lesnoe-ozero/876-03-infra1.jpg",
-              "caption": "Инфраструктура рядом: мечеть, больница, аптека, остановка"
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
             },
             {
-              "src": "./photos/lesnoe-ozero/876-04-infra2.jpg",
-              "caption": "Рядом школа, детский сад, «Пятёрочка» и строительный магазин"
+              "src": "./photos/gdrive/lo_com_05_trail.jpg",
+              "caption": "Зелёная прогулочная тропа к озеру"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             },
             {
               "src": "./photos/docs/doc_876_gpzu.jpg",
@@ -1184,20 +1344,44 @@
           "description": "Участок 11,17 соток ИЖС в КП «Лесное Озеро» (ул. Восточная, 24, сзади лес). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_1908_01.jpg",
-              "caption": "КП «Лесное Озеро», ул. Восточная, 24"
+              "src": "./photos/gdrive/lo_1908_02.jpg",
+              "caption": "Участок на ул. Восточная, 24"
             },
             {
-              "src": "./photos/lo_1908_02.jpg",
-              "caption": "КП «Лесное Озеро», ул. Восточная, 24"
+              "src": "./photos/gdrive/lo_1908_03.jpg",
+              "caption": "Улица Восточная и построенные дома"
             },
             {
-              "src": "./photos/lo_1908_03.jpg",
-              "caption": "КП «Лесное Озеро», ул. Восточная, 24"
+              "src": "./photos/gdrive/lo_1908_04.jpg",
+              "caption": "Открытый вид на участок"
             },
             {
-              "src": "./photos/lo_1908_04.jpg",
-              "caption": "КП «Лесное Озеро», ул. Восточная, 24"
+              "src": "./photos/gdrive/lo_1908_05.jpg",
+              "caption": "Просторная территория 11,17 соток"
+            },
+            {
+              "src": "./photos/gdrive/lo_1908_06.jpg",
+              "caption": "Соседние участки и лес"
+            },
+            {
+              "src": "./photos/gdrive/lo_1908_07.jpg",
+              "caption": "Лесной массив вдоль улицы"
+            },
+            {
+              "src": "./photos/lesnoe-ozero/aerial-village.jpg",
+              "caption": "Панорама КП «Лесное Озеро» с высоты"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             }
           ]
         },
@@ -1268,20 +1452,48 @@
           "description": "Участок 8,55 соток ИЖС в КП «Лесное Озеро» (ул. Ахметшина, 29, сзади лес). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_1647_01.jpg",
-              "caption": "КП «Лесное Озеро», ул. Ахметшина, 29"
+              "src": "./photos/gdrive/lo_1647_02.jpg",
+              "caption": "Участок на ул. Ахметшина, 29"
             },
             {
-              "src": "./photos/lo_1647_02.jpg",
-              "caption": "КП «Лесное Озеро», ул. Ахметшина, 29"
+              "src": "./photos/gdrive/lo_1647_03.jpg",
+              "caption": "Вид участка и зелёного массива"
             },
             {
-              "src": "./photos/lo_1647_03.jpg",
-              "caption": "КП «Лесное Озеро», ул. Ахметшина, 29"
+              "src": "./photos/gdrive/lo_1647_04.jpg",
+              "caption": "Улица Ахметшина и соседние дома"
             },
             {
-              "src": "./photos/lo_1647_04.jpg",
-              "caption": "КП «Лесное Озеро», ул. Ахметшина, 29"
+              "src": "./photos/gdrive/lo_1647_05.jpg",
+              "caption": "Просторная зелёная поляна"
+            },
+            {
+              "src": "./photos/gdrive/lo_1647_06.jpg",
+              "caption": "Застройка по соседству"
+            },
+            {
+              "src": "./photos/gdrive/lo_1647_11.jpg",
+              "caption": "Вид на участок со стороны улицы"
+            },
+            {
+              "src": "./photos/gdrive/lo_1647_12.jpg",
+              "caption": "Соседние коттеджи и зелень"
+            },
+            {
+              "src": "./photos/gdrive/lo_1647_13.jpg",
+              "caption": "Окружение участка на ул. Ахметшина"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             },
             {
               "src": "./photos/docs/doc_1647_gpzu.jpg",
@@ -1356,16 +1568,48 @@
           "description": "Участок 9,29 соток ИЖС в КП «Лесное Озеро» (ул. Цветочная, 119, сзади лес). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_2627_01.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 119"
+              "src": "./photos/gdrive/lo_2627_02.jpg",
+              "caption": "Участок на ул. Цветочная, 119"
             },
             {
-              "src": "./photos/lo_2627_02.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 119"
+              "src": "./photos/gdrive/lo_2627_06.jpg",
+              "caption": "Щебёночная дорога на ул. Цветочная"
             },
             {
-              "src": "./photos/lo_2627_03.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 119"
+              "src": "./photos/gdrive/lo_2627_07.jpg",
+              "caption": "Широкий подъезд к участку"
+            },
+            {
+              "src": "./photos/gdrive/lo_2627_08.jpg",
+              "caption": "Вид на участок и соседнюю застройку"
+            },
+            {
+              "src": "./photos/gdrive/lo_2627_09.jpg",
+              "caption": "Просторная улица Цветочная"
+            },
+            {
+              "src": "./photos/gdrive/lo_2627_15.jpg",
+              "caption": "Щебёночная дорога вдоль участков"
+            },
+            {
+              "src": "./photos/gdrive/lo_2627_16.jpg",
+              "caption": "Вид вдоль ул. Цветочная"
+            },
+            {
+              "src": "./photos/gdrive/lo_2627_03_meter.jpg",
+              "caption": "Установленный электросчётчик на участке"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             }
           ]
         },
@@ -1432,20 +1676,24 @@
           "description": "Участок 10,11 соток ИЖС в КП «Лесное Озеро» (ул. Богатая, 186, сзади лес). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_common_01.jpg",
-              "caption": "КП «Лесное Озеро», ул. Богатая, 186"
+              "src": "./photos/lesnoe-ozero/aerial-village.jpg",
+              "caption": "Панорама КП «Лесное Озеро» с высоты"
             },
             {
-              "src": "./photos/lesnoe-ozero/1291-03-road.jpg",
-              "caption": "КП «Лесное Озеро», ул. Богатая, 186"
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
             },
             {
-              "src": "./photos/lesnoe-ozero/876-01-plot.jpg",
-              "caption": "КП «Лесное Озеро», ул. Богатая, 186"
+              "src": "./photos/gdrive/lo_com_05_trail.jpg",
+              "caption": "Зелёная прогулочная тропа к озеру"
             },
             {
-              "src": "./photos/lo_common_04.jpg",
-              "caption": "КП «Лесное Озеро», ул. Богатая, 186"
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             }
           ]
         },
@@ -1512,20 +1760,24 @@
           "description": "Участок 9,93 соток ИЖС в КП «Лесное Озеро» (ул. Богатая, 172, сзади лес). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_common_01.jpg",
-              "caption": "КП «Лесное Озеро», ул. Богатая, 172"
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
             },
             {
-              "src": "./photos/lesnoe-ozero/1291-03-road.jpg",
-              "caption": "КП «Лесное Озеро», ул. Богатая, 172"
+              "src": "./photos/lesnoe-ozero/aerial-village.jpg",
+              "caption": "Панорама КП «Лесное Озеро» с высоты"
             },
             {
-              "src": "./photos/lesnoe-ozero/876-01-plot.jpg",
-              "caption": "КП «Лесное Озеро», ул. Богатая, 172"
+              "src": "./photos/gdrive/lo_com_05_trail.jpg",
+              "caption": "Зелёная прогулочная тропа к озеру"
             },
             {
-              "src": "./photos/lo_common_04.jpg",
-              "caption": "КП «Лесное Озеро», ул. Богатая, 172"
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             }
           ]
         },
@@ -1588,20 +1840,24 @@
           "description": "Участок 9,87 соток ИЖС в КП «Лесное Озеро» (ул. Богатая, 168, сзади лес). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_common_01.jpg",
-              "caption": "КП «Лесное Озеро», ул. Богатая, 168"
+              "src": "./photos/lesnoe-ozero/aerial-village.jpg",
+              "caption": "Панорама КП «Лесное Озеро» с высоты"
             },
             {
-              "src": "./photos/lesnoe-ozero/1291-03-road.jpg",
-              "caption": "КП «Лесное Озеро», ул. Богатая, 168"
+              "src": "./photos/gdrive/lo_com_05_trail.jpg",
+              "caption": "Зелёная прогулочная тропа к озеру"
             },
             {
-              "src": "./photos/lesnoe-ozero/876-01-plot.jpg",
-              "caption": "КП «Лесное Озеро», ул. Богатая, 168"
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
             },
             {
-              "src": "./photos/lo_common_04.jpg",
-              "caption": "КП «Лесное Озеро», ул. Богатая, 168"
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             }
           ]
         },
@@ -1664,20 +1920,48 @@
           "description": "Участок 8,04 соток ИЖС в КП «Лесное Озеро» (участок 2621 (напротив леса), напротив лес). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_2621_01.jpg",
-              "caption": "КП «Лесное Озеро», участок 2621 (напротив леса)"
+              "src": "./photos/gdrive/lo_2621_03.jpg",
+              "caption": "Участок 2621 напротив леса"
             },
             {
-              "src": "./photos/lo_2621_02.jpg",
-              "caption": "КП «Лесное Озеро», участок 2621 (напротив леса)"
+              "src": "./photos/gdrive/lo_2621_04.jpg",
+              "caption": "Вид на участок и опору ЛЭП"
             },
             {
-              "src": "./photos/lo_2621_03.jpg",
-              "caption": "КП «Лесное Озеро», участок 2621 (напротив леса)"
+              "src": "./photos/gdrive/lo_2621_05.jpg",
+              "caption": "Соседняя застройка и лесной массив"
             },
             {
-              "src": "./photos/lo_2621_04.jpg",
-              "caption": "КП «Лесное Озеро», участок 2621 (напротив леса)"
+              "src": "./photos/gdrive/lo_2621_07.jpg",
+              "caption": "Вид вдоль улицы у леса"
+            },
+            {
+              "src": "./photos/gdrive/lo_2621_12.jpg",
+              "caption": "Зелёный лес напротив участка"
+            },
+            {
+              "src": "./photos/gdrive/lo_2621_13.jpg",
+              "caption": "Проезд вдоль лесной линии"
+            },
+            {
+              "src": "./photos/gdrive/lo_2621_14.jpg",
+              "caption": "Открытый участок рядом с лесом"
+            },
+            {
+              "src": "./photos/gdrive/lo_2621_16.jpg",
+              "caption": "Тихая крайняя улица у леса"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             }
           ]
         },
@@ -1744,20 +2028,40 @@
           "description": "Участок 7,94 соток ИЖС в КП «Лесное Озеро» (участок 2622 (напротив леса), напротив лес). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_2622_01.jpg",
-              "caption": "КП «Лесное Озеро», участок 2622 (напротив леса)"
+              "src": "./photos/gdrive/lo_2622_02.jpg",
+              "caption": "Участок 2622 напротив леса"
             },
             {
-              "src": "./photos/lo_2622_02.jpg",
-              "caption": "КП «Лесное Озеро», участок 2622 (напротив леса)"
+              "src": "./photos/gdrive/lo_2622_03.jpg",
+              "caption": "Вид на лесной массив"
             },
             {
-              "src": "./photos/lo_2622_03.jpg",
-              "caption": "КП «Лесное Озеро», участок 2622 (напротив леса)"
+              "src": "./photos/gdrive/lo_2622_04.jpg",
+              "caption": "Территория участка 7,94 сотки"
             },
             {
-              "src": "./photos/lo_2622_04.jpg",
-              "caption": "КП «Лесное Озеро», участок 2622 (напротив леса)"
+              "src": "./photos/gdrive/lo_2622_05.jpg",
+              "caption": "Соседняя линия и природа вокруг"
+            },
+            {
+              "src": "./photos/gdrive/lo_2621_13.jpg",
+              "caption": "Проезд вдоль лесной линии"
+            },
+            {
+              "src": "./photos/gdrive/lo_2621_16.jpg",
+              "caption": "Тихая крайняя улица у леса"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             }
           ]
         },
@@ -1820,12 +2124,44 @@
           "description": "Участок 7,0 соток ИЖС в КП «Лесное Озеро» (ул. Красивая, 41, сзади лес). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_1806_01.jpg",
-              "caption": "КП «Лесное Озеро», ул. Красивая, 41"
+              "src": "./photos/gdrive/lo_1806_06.jpg",
+              "caption": "Участок на ул. Красивая, 41 у леса"
             },
             {
-              "src": "./photos/lo_1806_02.jpg",
-              "caption": "КП «Лесное Озеро», ул. Красивая, 41"
+              "src": "./photos/gdrive/lo_1806_13.jpg",
+              "caption": "Ровная поляна и лес за участком"
+            },
+            {
+              "src": "./photos/gdrive/lo_1806_16.jpg",
+              "caption": "Солнечный участок рядом с лесом"
+            },
+            {
+              "src": "./photos/gdrive/lo_1806_17.jpg",
+              "caption": "Окружение участка на ул. Красивая"
+            },
+            {
+              "src": "./photos/gdrive/lo_1806_19.jpg",
+              "caption": "Вид на лесную кромку и берёзы"
+            },
+            {
+              "src": "./photos/lesnoe-ozero/aerial-village.jpg",
+              "caption": "Панорама КП «Лесное Озеро» с высоты"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_05_trail.jpg",
+              "caption": "Зелёная прогулочная тропа к озеру"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             }
           ]
         },
@@ -1888,20 +2224,36 @@
           "description": "Участок 7,14 соток ИЖС в КП «Лесное Озеро» (ул. Цветочная, 112, дорога щебень). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_2109_01.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 112"
+              "src": "./photos/gdrive/lo_tsv_09_road.jpg",
+              "caption": "Щебёночная дорога на ул. Цветочная"
             },
             {
-              "src": "./photos/lo_common_01.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 112"
+              "src": "./photos/gdrive/lo_2627_06.jpg",
+              "caption": "Широкий подъезд по ул. Цветочная"
             },
             {
-              "src": "./photos/lesnoe-ozero/1291-03-road.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 112"
+              "src": "./photos/gdrive/lo_2627_09.jpg",
+              "caption": "Просторная улица Цветочная"
             },
             {
-              "src": "./photos/lesnoe-ozero/876-01-plot.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 112"
+              "src": "./photos/lesnoe-ozero/aerial-village.jpg",
+              "caption": "Панорама КП «Лесное Озеро» с высоты"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_05_trail.jpg",
+              "caption": "Зелёная прогулочная тропа к озеру"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             }
           ]
         },
@@ -1968,20 +2320,36 @@
           "description": "Участок 7,03 соток ИЖС в КП «Лесное Озеро» (ул. Цветочная, 113, ровный участок ИЖС). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_2631_01.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 113"
+              "src": "./photos/gdrive/lo_tsv_09_road.jpg",
+              "caption": "Щебёночная дорога на ул. Цветочная"
             },
             {
-              "src": "./photos/lo_common_01.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 113"
+              "src": "./photos/gdrive/lo_2627_15.jpg",
+              "caption": "Щебёночная дорога вдоль участков"
             },
             {
-              "src": "./photos/lesnoe-ozero/1291-03-road.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 113"
+              "src": "./photos/gdrive/lo_2627_08.jpg",
+              "caption": "Вид улицы Цветочная и соседней застройки"
             },
             {
-              "src": "./photos/lesnoe-ozero/876-01-plot.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 113"
+              "src": "./photos/lesnoe-ozero/aerial-village.jpg",
+              "caption": "Панорама КП «Лесное Озеро» с высоты"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_05_trail.jpg",
+              "caption": "Зелёная прогулочная тропа к озеру"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             },
             {
               "src": "./photos/docs/doc_2631_gpzu.jpg",
@@ -2052,12 +2420,36 @@
           "description": "Участок 6,74 соток ИЖС в КП «Лесное Озеро» (ул. Цветочная, 115, ровный участок ИЖС). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_2630_01.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 115"
+              "src": "./photos/gdrive/lo_tsv_09_road.jpg",
+              "caption": "Щебёночная дорога на ул. Цветочная"
             },
             {
-              "src": "./photos/lo_2630_02.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 115"
+              "src": "./photos/gdrive/lo_2627_07.jpg",
+              "caption": "Подъезд и улица Цветочная"
+            },
+            {
+              "src": "./photos/gdrive/lo_2627_10.jpg",
+              "caption": "Коммуникации и проезд по ул. Цветочная"
+            },
+            {
+              "src": "./photos/lesnoe-ozero/aerial-village.jpg",
+              "caption": "Панорама КП «Лесное Озеро» с высоты"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_05_trail.jpg",
+              "caption": "Зелёная прогулочная тропа к озеру"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             },
             {
               "src": "./photos/docs/doc_2630_gpzu.jpg",
@@ -2124,20 +2516,36 @@
           "description": "Участок 7,0 соток ИЖС в КП «Лесное Озеро» (участок 2620 (напротив леса), напротив лес). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_common_01.jpg",
-              "caption": "КП «Лесное Озеро», участок 2620 (напротив леса)"
+              "src": "./photos/gdrive/lo_2621_12.jpg",
+              "caption": "Зелёный лес напротив участка"
             },
             {
-              "src": "./photos/lesnoe-ozero/1291-03-road.jpg",
-              "caption": "КП «Лесное Озеро», участок 2620 (напротив леса)"
+              "src": "./photos/gdrive/lo_2621_13.jpg",
+              "caption": "Проезд вдоль лесной линии"
             },
             {
-              "src": "./photos/lesnoe-ozero/876-01-plot.jpg",
-              "caption": "КП «Лесное Озеро», участок 2620 (напротив леса)"
+              "src": "./photos/gdrive/lo_2621_16.jpg",
+              "caption": "Тихая крайняя улица у леса"
             },
             {
-              "src": "./photos/lo_common_04.jpg",
-              "caption": "КП «Лесное Озеро», участок 2620 (напротив леса)"
+              "src": "./photos/lesnoe-ozero/aerial-village.jpg",
+              "caption": "Панорама КП «Лесное Озеро» с высоты"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_05_trail.jpg",
+              "caption": "Зелёная прогулочная тропа к озеру"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             },
             {
               "src": "./photos/docs/doc_2620_gpzu.jpg",
@@ -2204,20 +2612,24 @@
           "description": "Участок 6,0 соток ИЖС в КП «Лесное Озеро» (ул. Сказочная, 27, ровный участок ИЖС). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_common_01.jpg",
-              "caption": "КП «Лесное Озеро», ул. Сказочная, 27"
+              "src": "./photos/gdrive/lo_com_05_trail.jpg",
+              "caption": "Зелёная прогулочная тропа к озеру"
             },
             {
-              "src": "./photos/lesnoe-ozero/1291-03-road.jpg",
-              "caption": "КП «Лесное Озеро», ул. Сказочная, 27"
+              "src": "./photos/lesnoe-ozero/aerial-village.jpg",
+              "caption": "Панорама КП «Лесное Озеро» с высоты"
             },
             {
-              "src": "./photos/lesnoe-ozero/876-01-plot.jpg",
-              "caption": "КП «Лесное Озеро», ул. Сказочная, 27"
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
             },
             {
-              "src": "./photos/lo_common_04.jpg",
-              "caption": "КП «Лесное Озеро», ул. Сказочная, 27"
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             }
           ]
         },
@@ -2280,20 +2692,36 @@
           "description": "Участок 6,0 соток ИЖС в КП «Лесное Озеро» (ул. Шаляпина, 156, ровный участок ИЖС). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_2551_01.jpg",
-              "caption": "КП «Лесное Озеро», ул. Шаляпина, 156"
+              "src": "./photos/gdrive/lo_2551_02.jpg",
+              "caption": "Участок на ул. Шаляпина, 156"
             },
             {
-              "src": "./photos/lo_2551_02.jpg",
-              "caption": "КП «Лесное Озеро», ул. Шаляпина, 156"
+              "src": "./photos/gdrive/lo_2551_03.jpg",
+              "caption": "Щебёночная дорога и коммуникации на улице"
             },
             {
-              "src": "./photos/lo_2551_03.jpg",
-              "caption": "КП «Лесное Озеро», ул. Шаляпина, 156"
+              "src": "./photos/gdrive/lo_2551_04.jpg",
+              "caption": "Жилая улица Шаляпина и соседние дома"
             },
             {
-              "src": "./photos/lo_2551_04.jpg",
-              "caption": "КП «Лесное Озеро», ул. Шаляпина, 156"
+              "src": "./photos/lesnoe-ozero/aerial-village.jpg",
+              "caption": "Панорама КП «Лесное Озеро» с высоты"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_05_trail.jpg",
+              "caption": "Зелёная прогулочная тропа к озеру"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             }
           ]
         },
@@ -2356,20 +2784,44 @@
           "description": "Участок 6,0 соток ИЖС в КП «Лесное Озеро» (ул. Красивая, 11, сзади лес). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_1792_01.jpg",
-              "caption": "КП «Лесное Озеро», ул. Красивая, 11"
+              "src": "./photos/gdrive/lo_1792_05.jpg",
+              "caption": "Участок на ул. Красивая, 11 с берёзами"
             },
             {
-              "src": "./photos/lo_1792_02.jpg",
-              "caption": "КП «Лесное Озеро», ул. Красивая, 11"
+              "src": "./photos/gdrive/lo_1792_06.jpg",
+              "caption": "Соседний дом и озеленение"
             },
             {
-              "src": "./photos/lo_1792_03.jpg",
-              "caption": "КП «Лесное Озеро», ул. Красивая, 11"
+              "src": "./photos/gdrive/lo_1792_07.jpg",
+              "caption": "Вид на участок в окружении деревьев"
             },
             {
-              "src": "./photos/lo_1792_04.jpg",
-              "caption": "КП «Лесное Озеро», ул. Красивая, 11"
+              "src": "./photos/gdrive/lo_1792_08.jpg",
+              "caption": "Тихая улица Красивая"
+            },
+            {
+              "src": "./photos/gdrive/lo_1792_09.jpg",
+              "caption": "Зелёный участок ИЖС"
+            },
+            {
+              "src": "./photos/gdrive/lo_1792_04.jpg",
+              "caption": "Электричество и газовая разметка перед участком"
+            },
+            {
+              "src": "./photos/lesnoe-ozero/aerial-village.jpg",
+              "caption": "Панорама КП «Лесное Озеро» с высоты"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             }
           ]
         },
@@ -2436,20 +2888,24 @@
           "description": "Участок 6,0 соток ИЖС в КП «Лесное Озеро» (ул. Цветочная, 69, ровный участок ИЖС). Земли населённых пунктов, подходит для постоянного проживания и прописки. Газ проходит перед участком, рядом лес и озеро. Без подряда и комиссии.",
           "photos": [
             {
-              "src": "./photos/lo_common_01.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 69"
+              "src": "./photos/gdrive/lo_com_01_lake.jpg",
+              "caption": "Лесное озеро с берёзами рядом с посёлком"
             },
             {
-              "src": "./photos/lesnoe-ozero/1291-03-road.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 69"
+              "src": "./photos/gdrive/lo_com_05_trail.jpg",
+              "caption": "Зелёная прогулочная тропа к озеру"
             },
             {
-              "src": "./photos/lesnoe-ozero/876-01-plot.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 69"
+              "src": "./photos/lesnoe-ozero/aerial-village.jpg",
+              "caption": "Панорама КП «Лесное Озеро» с высоты"
             },
             {
-              "src": "./photos/lo_common_04.jpg",
-              "caption": "КП «Лесное Озеро», ул. Цветочная, 69"
+              "src": "./photos/gdrive/lo_com_11_infra_school.jpg",
+              "caption": "Инфраструктура соседнего посёлка: школа, детсад, магазины"
+            },
+            {
+              "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
+              "caption": "Поликлиника, аптека, мечеть и остановка рядом"
             }
           ]
         }
