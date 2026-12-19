@@ -247,9 +247,9 @@ export function AdminPanel({ initialCatalog, onExit, onCatalogUpdated }: AdminPa
         electricity: 'Электричество проходит перед участком',
         road: 'Удобный заезд',
       },
-      documents: ['Собственность, без обременений', 'Прямая продажа от собственника'],
+      documents: ['Собственность, без обременений', 'Без подряда и комиссии'],
       highlights: ['Ровный участок правильной формы', 'Удобный подъезд'],
-      description: 'Участок ИЖС от собственника, без комиссий и посредников.',
+      description: 'Участок ИЖС с документами, без подряда и комиссии.',
       photos: loc.coverPhoto ? [{ src: loc.coverPhoto, caption: loc.name }] : [],
     };
     updateDraft((next) => {

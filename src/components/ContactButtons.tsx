@@ -136,7 +136,7 @@ export function ContactButtons({
   }
 
   return (
-    <div className={`quick-contact quick-contact--${variant}`} aria-label="Написать собственнику">
+    <div className={`quick-contact quick-contact--${variant}`} aria-label="Способы связи">
       <a
         href={waUrl}
         target="_blank"

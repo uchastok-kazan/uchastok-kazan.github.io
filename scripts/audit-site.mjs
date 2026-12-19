@@ -41,6 +41,12 @@ for (const fp of filesToScan) {
   if (/arcgisonline\.com/i.test(txt)) {
     fail(`[РУССКАЯ КАРТА] Найден старый англоязычный Esri-тайл в ${rel}`);
   }
+  if (/прям(ая|ой|ую)\s+продаж/i.test(txt)) {
+    fail(`[ЗАПРЕТ «ПРЯМАЯ ПРОДАЖА»] Найдено «прямая продажа» в ${rel} (убрать, оставить «Без подряда и комиссии»)`);
+  }
+  if (/от\s+собственник/i.test(txt)) {
+    fail(`[ЗАПРЕТ «ОТ СОБСТВЕННИКА»] Найдено «от собственника» в ${rel} (участки в работе совместно с Расихом)`);
+  }
 }
 
 // 3. Forbidden phrases in catalog-data.json (from owner's review log)
