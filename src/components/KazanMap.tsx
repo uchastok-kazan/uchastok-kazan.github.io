@@ -862,7 +862,6 @@ export function KazanMap({
     const mobileBottomPad = Math.round(window.innerHeight * 0.46);
 
     if (selectedPlot) {
-      setLayerMode('satellite');
       map[cameraAction]({
         center: selectedPlot.coords,
         zoom: selectedPlot.polygon ? 17.3 : 16.2,
@@ -876,7 +875,6 @@ export function KazanMap({
     }
 
     if (selectedLocation) {
-      setLayerMode('satellite');
       map[cameraAction]({
         center: selectedLocation.coords,
         zoom: isNarrow ? Math.min(selectedLocation.zoom, 15.6) : selectedLocation.zoom,
