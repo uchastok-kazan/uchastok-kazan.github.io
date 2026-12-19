@@ -23,6 +23,7 @@ import {
   type LocationItem,
   type PlotItem,
 } from './data/catalog';
+import { IS_REALTOR_EDITION } from './edition';
 import { initAnalytics, trackEvent, trackPageView } from './utils/analytics';
 import { AdminPanel } from './components/AdminPanel';
 import { CompareModal } from './components/CompareModal';
@@ -53,7 +54,7 @@ function parseHashState(
   const hash = window.location.hash.replace(/^#\/?/, '');
   if (!hash) return { isAdmin: false, locationId: null, plotId: null };
   const parts = hash.split('/');
-  if (parts[0] === 'admin') {
+  if (!IS_REALTOR_EDITION && parts[0] === 'admin') {
     return { isAdmin: true, locationId: null, plotId: null };
   }
   const allPlots = locations.flatMap((l) => l.plots);
@@ -365,14 +366,16 @@ export function App() {
             {visibleLocations.length} локаций, {visiblePlots.length} участков
           </span>
 
-          <ContactButtons
-            plot={selectedPlot}
-            location={selectedLocation}
-            siteConfig={siteConfig}
-            onCopyText={handleCopyText}
-            variant="header"
-            source="header"
-          />
+          {!IS_REALTOR_EDITION && (
+            <ContactButtons
+              plot={selectedPlot}
+              location={selectedLocation}
+              siteConfig={siteConfig}
+              onCopyText={handleCopyText}
+              variant="header"
+              source="header"
+            />
+          )}
         </div>
       </header>
 
@@ -525,10 +528,12 @@ export function App() {
                         >
                           <div className="plot-card-media">
                             <img src={plot.photos[0]?.src} alt={plot.title} loading="lazy" />
-                            <span className="status-badge">
-                              <span className={`status-dot ${plot.status}`} />
-                              {plot.statusNote}
-                            </span>
+                            {plot.statusNote?.trim() ? (
+                              <span className="status-badge">
+                                <span className={`status-dot ${plot.status}`} />
+                                {plot.statusNote}
+                              </span>
+                            ) : null}
                           </div>
                           <div className="plot-card-body">
                             <div className="plot-card-title">{plot.title}</div>
@@ -569,8 +574,9 @@ export function App() {
               <div>
                 <h1 className="panel-heading">Земельные участки в Казани и пригороде</h1>
                 <p className="panel-lead">
-                  Выберите посёлок на карте или в списке ниже - откроется спутниковый вид,
-                  реальные границы, кадастровые номера и фото без посредников.
+                  {IS_REALTOR_EDITION
+                    ? 'Выберите посёлок на карте или в списке ниже - откроется спутниковый вид, реальные границы, кадастровые номера, фото и документы.'
+                    : 'Выберите посёлок на карте или в списке ниже - откроется спутниковый вид, реальные границы, кадастровые номера и фото без посредников.'}
                 </p>
 
                 <div className="quiz-cta-row">
@@ -625,9 +631,13 @@ export function App() {
                   {filteredLocations.map((loc) => {
                     const minPrice = Math.min(...loc.plots.map((p) => p.price));
                     const countLabel =
-                      loc.plots.length === 1
-                        ? '1 участок'
-                        : `${loc.plots.length} участка`;
+                      loc.plots.length % 10 === 1 && loc.plots.length % 100 !== 11
+                        ? `${loc.plots.length} участок`
+                        : loc.plots.length % 10 >= 2 &&
+                            loc.plots.length % 10 <= 4 &&
+                            (loc.plots.length % 100 < 10 || loc.plots.length % 100 >= 20)
+                          ? `${loc.plots.length} участка`
+                          : `${loc.plots.length} участков`;
                     return (
                       <button
                         key={loc.id}
@@ -678,19 +688,54 @@ export function App() {
             </footer>
           </div>
 
-          {/* Sticky Contact Footer */}
-          <div className="panel-footer">
-            <ContactButtons
-              plot={selectedPlot}
-              location={selectedLocation}
-              siteConfig={siteConfig}
-              onCopyText={handleCopyText}
-              variant="compact"
-              source="footer"
-            />
+          {/* Sticky Contact / Action Footer */}
+          {!IS_REALTOR_EDITION ? (
+            <div className="panel-footer">
+              <ContactButtons
+                plot={selectedPlot}
+                location={selectedLocation}
+                siteConfig={siteConfig}
+                onCopyText={handleCopyText}
+                variant="compact"
+                source="footer"
+              />
 
-            <div className="footer-action-row">
-              {selectedPlot || selectedLocation ? (
+              <div className="footer-action-row">
+                {selectedPlot || selectedLocation ? (
+                  <a
+                    href={getYandexMapsUrl(activeCoords)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary btn-compact"
+                    onClick={() =>
+                      trackEvent('click_yandex_maps', {
+                        plot: selectedPlot?.id ?? selectedLocation?.id ?? 'catalog',
+                      })
+                    }
+                  >
+                    <MapPin size={15} strokeWidth={2} />
+                    Яндекс Карты
+                  </a>
+                ) : null}
+
+                <a
+                  href={siteConfig.phoneHref}
+                  className="btn-secondary btn-compact tabular"
+                  onClick={() =>
+                    trackEvent('click_phone', {
+                      source: 'footer',
+                      plot: selectedPlot?.id ?? selectedLocation?.id ?? 'catalog',
+                    })
+                  }
+                >
+                  <Phone size={15} strokeWidth={2} />
+                  {siteConfig.phoneDisplay}
+                </a>
+              </div>
+            </div>
+          ) : selectedPlot || selectedLocation ? (
+            <div className="panel-footer">
+              <div className="footer-action-row">
                 <a
                   href={getYandexMapsUrl(activeCoords)}
                   target="_blank"
@@ -705,23 +750,28 @@ export function App() {
                   <MapPin size={15} strokeWidth={2} />
                   Яндекс Карты
                 </a>
-              ) : null}
-
-              <a
-                href={siteConfig.phoneHref}
-                className="btn-secondary btn-compact tabular"
-                onClick={() =>
-                  trackEvent('click_phone', {
-                    source: 'footer',
-                    plot: selectedPlot?.id ?? selectedLocation?.id ?? 'catalog',
-                  })
-                }
-              >
-                <Phone size={15} strokeWidth={2} />
-                {siteConfig.phoneDisplay}
-              </a>
+                <button
+                  type="button"
+                  className="btn-secondary btn-compact"
+                  onClick={() => {
+                    const shareHash = selectedPlot
+                      ? `#/plot/${selectedPlot.id}`
+                      : `#/location/${selectedLocation!.id}`;
+                    trackEvent('click_share', {
+                      plot: selectedPlot?.id ?? selectedLocation?.id ?? 'catalog',
+                    });
+                    handleCopyText(
+                      `${window.location.origin}${window.location.pathname}${shareHash}`,
+                      selectedPlot ? 'Ссылка на участок скопирована' : 'Ссылка на локацию скопирована'
+                    );
+                  }}
+                >
+                  <Share2 size={15} strokeWidth={2} />
+                  Поделиться
+                </button>
+              </div>
             </div>
-          </div>
+          ) : null}
         </aside>
       </main>
 
@@ -748,6 +798,7 @@ export function App() {
             setMobileView('map');
             handleSelectPlot(plot);
           }}
+          onCopyText={handleCopyText}
         />
       )}
 

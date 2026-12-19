@@ -1,4 +1,5 @@
 import rawCatalog from '../../public/catalog-data.json';
+import { IS_REALTOR_EDITION } from '../edition';
 
 export type PlotStatus = 'available' | 'reserved' | 'sold';
 
@@ -117,6 +118,7 @@ export function getWhatsAppUrl(
   location?: LocationItem,
   config: SiteConfig = SITE_CONFIG
 ): string {
+  if (IS_REALTOR_EDITION || !config.whatsappPhone) return '';
   const url = typeof window !== 'undefined' ? window.location.href : '';
   const text = plot
     ? `Здравствуйте! Интересует участок ${location?.name ?? ''}, ${plot.title} (${plot.areaSotok} сот., кадастр ${plot.cadastre}, ${formatPrice(plot.price)}). ${url}`

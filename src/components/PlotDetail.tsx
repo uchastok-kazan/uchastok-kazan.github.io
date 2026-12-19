@@ -8,6 +8,7 @@ import {
   type PlotItem,
   type SiteConfig,
 } from '../data/catalog';
+import { IS_REALTOR_EDITION } from '../edition';
 import { trackEvent } from '../utils/analytics';
 import { PhotoGallery } from './PhotoGallery';
 
@@ -44,7 +45,9 @@ export function PlotDetail({
   };
 
   const viewingText = `Здравствуйте! Хочу записаться на просмотр участка ${location.name}, ${plot.title} (${String(plot.areaSotok).replace('.', ',')} сот., ${formatPrice(plot.price)}, кадастр ${plot.cadastre}). Удобно: ${selectedDay}, ${selectedTime}.`;
-  const viewingWaUrl = `https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(viewingText)}`;
+  const viewingWaUrl = IS_REALTOR_EDITION
+    ? ''
+    : `https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(viewingText)}`;
 
   const handleSendViewingMessenger = (channel: string, url: string) => {
     trackEvent('click_schedule_viewing', { channel, plot: plot.id, day: selectedDay, time: selectedTime });
@@ -97,7 +100,8 @@ export function PlotDetail({
         </span>
       </div>
 
-      {/* 2-click Viewing Scheduler */}
+      {/* 2-click Viewing Scheduler (direct edition only) */}
+      {!IS_REALTOR_EDITION && (
       <div className="viewing-box">
         <button
           type="button"
@@ -179,6 +183,7 @@ export function PlotDetail({
           </div>
         )}
       </div>
+      )}
 
       <div className="spec-grid">
         <div className="spec-cell">
@@ -241,10 +246,12 @@ export function PlotDetail({
       <div className="detail-section">
         <h4>Коммуникации и подъезд</h4>
         <div className="comm-rows">
-          <div className="comm-row">
-            <span>Газ</span>
-            <span>{plot.communications.gas}</span>
-          </div>
+          {plot.communications.gas?.trim() ? (
+            <div className="comm-row">
+              <span>Газ</span>
+              <span>{plot.communications.gas}</span>
+            </div>
+          ) : null}
           <div className="comm-row">
             <span>Электричество</span>
             <span>{plot.communications.electricity}</span>

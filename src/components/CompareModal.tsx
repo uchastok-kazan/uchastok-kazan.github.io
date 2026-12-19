@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
-import { MapPin, Trash2, X } from 'lucide-react';
+import { Copy, MapPin, Trash2, X } from 'lucide-react';
+import { IS_REALTOR_EDITION } from '../edition';
 import {
   formatPrice,
   formatPricePerSotka,
@@ -34,7 +35,9 @@ export function CompareModal({
     return `Здравствуйте! Сравнил участки на сайте, интересуют эти варианты:\n${lines.join('\n')}\nПодскажите, когда можно посмотреть?`;
   };
 
-  const waHref = `https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(buildMessage())}`;
+  const waHref = IS_REALTOR_EDITION
+    ? ''
+    : `https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(buildMessage())}`;
 
   const handleMessengerCopy = (name: string, url: string) => {
     trackEvent('click_compare_send', { channel: name, count: items.length });
@@ -90,10 +93,12 @@ export function CompareModal({
                         <span>До Казани</span>
                         <strong>{loc.driveTime.replace(/\s*от Казани|\s*до Казани/i, '')}</strong>
                       </div>
-                      <div className="cmp-row">
-                        <span>Газ</span>
-                        <strong>{plot.communications.gas}</strong>
-                      </div>
+                      {plot.communications.gas?.trim() ? (
+                        <div className="cmp-row">
+                          <span>Газ</span>
+                          <strong>{plot.communications.gas}</strong>
+                        </div>
+                      ) : null}
                       <div className="cmp-row">
                         <span>Свет</span>
                         <strong>{plot.communications.electricity}</strong>
@@ -125,29 +130,46 @@ export function CompareModal({
             </div>
 
             <div className="modal-footer">
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="qc-btn qc-wa"
-                onClick={() => trackEvent('click_compare_send', { channel: 'whatsapp', count: items.length })}
-              >
-                Отправить в WhatsApp
-              </a>
-              <button
-                type="button"
-                className="qc-btn qc-max"
-                onClick={() => handleMessengerCopy('MAX', siteConfig.maxProfileUrl || siteConfig.maxUrl)}
-              >
-                MAX
-              </button>
-              <button
-                type="button"
-                className="qc-btn qc-tg"
-                onClick={() => handleMessengerCopy('Telegram', siteConfig.telegramUrl)}
-              >
-                Telegram
-              </button>
+              {IS_REALTOR_EDITION ? (
+                <button
+                  type="button"
+                  className="btn-secondary btn-compact"
+                  style={{ gridColumn: '1 / -1', width: '100%', justifyContent: 'center' }}
+                  onClick={() => {
+                    trackEvent('click_compare_copy', { count: items.length });
+                    onCopyText(buildMessage(), 'Подборка участков скопирована');
+                  }}
+                >
+                  <Copy size={15} strokeWidth={2} />
+                  Скопировать подборку
+                </button>
+              ) : (
+                <>
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="qc-btn qc-wa"
+                    onClick={() => trackEvent('click_compare_send', { channel: 'whatsapp', count: items.length })}
+                  >
+                    Отправить в WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    className="qc-btn qc-max"
+                    onClick={() => handleMessengerCopy('MAX', siteConfig.maxProfileUrl || siteConfig.maxUrl)}
+                  >
+                    MAX
+                  </button>
+                  <button
+                    type="button"
+                    className="qc-btn qc-tg"
+                    onClick={() => handleMessengerCopy('Telegram', siteConfig.telegramUrl)}
+                  >
+                    Telegram
+                  </button>
+                </>
+              )}
             </div>
           </>
         )}

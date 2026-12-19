@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, MapPin, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Copy, MapPin, Sparkles, X } from 'lucide-react';
+import { IS_REALTOR_EDITION } from '../edition';
 import {
   formatPrice,
   formatPricePerSotka,
@@ -15,17 +16,23 @@ interface QuizModalProps {
   siteConfig: SiteConfig;
   onClose: () => void;
   onSelectPlot: (plot: PlotItem) => void;
+  onCopyText: (value: string, message: string) => void;
 }
 
 type BudgetPick = 'under-1m' | '1m-2m' | '2m-3m' | 'any';
 type AreaPick = '4-6' | '7-8' | '9plus' | 'any';
 type VibePick = 'city' | 'forest' | 'village' | 'best-price';
 
-export function QuizModal({ locations, siteConfig, onClose, onSelectPlot }: QuizModalProps) {
+export function QuizModal({ locations, siteConfig, onClose, onSelectPlot, onCopyText }: QuizModalProps) {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [budget, setBudget] = useState<BudgetPick>('any');
   const [area, setArea] = useState<AreaPick>('any');
   const [vibe, setVibe] = useState<VibePick>('best-price');
+
+  const minPriceK = useMemo(() => {
+    const prices = locations.flatMap((l) => l.plots.map((p) => p.price));
+    return prices.length ? Math.round(Math.min(...prices) / 1000) : 700;
+  }, [locations]);
 
   const matches = useMemo(() => {
     const all = locations.flatMap((loc) => loc.plots.map((plot) => ({ loc, plot })));
@@ -62,8 +69,7 @@ export function QuizModal({ locations, siteConfig, onClose, onSelectPlot }: Quiz
     return scored.slice(0, 4);
   }, [locations, budget, area, vibe]);
 
-  const sendQuizWa = () => {
-    trackEvent('quiz_send_whatsapp', { budget, area, vibe });
+  const buildQuizText = () => {
     const list = matches
       .slice(0, 3)
       .map(
@@ -71,8 +77,13 @@ export function QuizModal({ locations, siteConfig, onClose, onSelectPlot }: Quiz
           `- ${loc.shortName}, ${plot.title} (${String(plot.areaSotok).replace('.', ',')} сот., ${formatPrice(plot.price)})`
       )
       .join('\n');
-    const text = `Здравствуйте! Подобрал участки на сайте:\n${list}\nРасскажите подробнее об этих вариантах.`;
-    return `https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(text)}`;
+    return `Здравствуйте! Подобрал участки на сайте:\n${list}\nРасскажите подробнее об этих вариантах.`;
+  };
+
+  const sendQuizWa = () => {
+    if (IS_REALTOR_EDITION) return '';
+    trackEvent('quiz_send_whatsapp', { budget, area, vibe });
+    return `https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(buildQuizText())}`;
   };
 
   return createPortal(
@@ -103,7 +114,7 @@ export function QuizModal({ locations, siteConfig, onClose, onSelectPlot }: Quiz
         {step === 1 && (
           <div className="quiz-options">
             {[
-              { id: 'under-1m' as const, title: 'До 1 млн ₽', sub: 'Доступные участки ИЖС от 700 тыс. ₽' },
+              { id: 'under-1m' as const, title: 'До 1 млн ₽', sub: `Доступные участки ИЖС от ${minPriceK} тыс. ₽` },
               { id: '1m-2m' as const, title: '1 – 2 млн ₽', sub: 'Большие участки у леса и Берновые Ковали' },
               { id: '2m-3m' as const, title: '2 – 3 млн ₽', sub: 'Черта Казани, Обухово, Высокая Гора' },
               { id: 'any' as const, title: 'Любой бюджет', sub: 'Покажите лучшие предложения' },
@@ -213,14 +224,28 @@ export function QuizModal({ locations, siteConfig, onClose, onSelectPlot }: Quiz
               <button type="button" className="quiz-back" onClick={() => setStep(1)}>
                 <ArrowLeft size={15} /> Подобрать заново
               </button>
-              <a
-                href={sendQuizWa()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="qc-btn qc-wa"
-              >
-                Получить подборку в WhatsApp
-              </a>
+              {IS_REALTOR_EDITION ? (
+                <button
+                  type="button"
+                  className="btn-secondary btn-compact"
+                  onClick={() => {
+                    trackEvent('quiz_copy_list', { budget, area, vibe });
+                    onCopyText(buildQuizText(), 'Подборка участков скопирована');
+                  }}
+                >
+                  <Copy size={14} strokeWidth={2} />
+                  Скопировать подборку
+                </button>
+              ) : (
+                <a
+                  href={sendQuizWa()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="qc-btn qc-wa"
+                >
+                  Получить подборку в WhatsApp
+                </a>
+              )}
             </div>
           </div>
         )}

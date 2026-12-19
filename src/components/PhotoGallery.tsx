@@ -62,10 +62,12 @@ export function PhotoGallery({ photos, statusLabel, statusKey }: PhotoGalleryPro
           alt={current.caption}
           onClick={() => setLightboxOpen(true)}
         />
-        <span className="status-badge">
-          <span className={`status-dot ${statusKey}`} />
-          {statusLabel}
-        </span>
+        {statusLabel?.trim() ? (
+          <span className="status-badge">
+            <span className={`status-dot ${statusKey}`} />
+            {statusLabel}
+          </span>
+        ) : null}
 
         {photos.length > 1 && (
           <>

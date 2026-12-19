@@ -1,11 +1,169 @@
-import { defineConfig } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
-  base: './',
-  plugins: [react()],
-  build: {
-    outDir: 'dist',
-    sourcemap: false,
-  },
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REALTOR_MARKUP_RUB = 100_000;
+
+interface RawCatalog {
+  siteConfig: Record<string, unknown>;
+  locations: Array<{
+    plots: Array<{
+      price: number;
+      hidden?: boolean;
+      documents?: string[];
+      [key: string]: unknown;
+    }>;
+    [key: string]: unknown;
+  }>;
+}
+
+function cleanRealtorDocumentLine(line: string): string {
+  const exactMap: Record<string, string> = {
+    'Прямая продажа без посредников': 'Чистая сделка, без обременений',
+    'Прямая продажа от собственника': 'Без обременений, готов к сделке',
+    'Прямая продажа от собственника, без комиссии': 'Без обременений, готов к сделке',
+    'Без обязательного подряда и посредников': 'Без обязательного подряда',
+  };
+  return exactMap[line] ?? line;
+}
+
+function transformCatalogForRealtor(raw: RawCatalog): RawCatalog {
+  const cloned: RawCatalog = JSON.parse(JSON.stringify(raw));
+  cloned.siteConfig = {
+    ...cloned.siteConfig,
+    subtitle: 'Каталог участков ИЖС с документами',
+    phoneDisplay: '',
+    phoneHref: '',
+    whatsappPhone: '',
+    telegramUrl: '',
+    maxUrl: '',
+    maxProfileUrl: '',
+  };
+
+  for (const loc of cloned.locations) {
+    for (const plot of loc.plots) {
+      plot.price = Number(plot.price) + REALTOR_MARKUP_RUB;
+      if (Array.isArray(plot.documents)) {
+        plot.documents = plot.documents.map(cleanRealtorDocumentLine);
+      }
+    }
+  }
+  return cloned;
+}
+
+function createRealtorPlugins(outDir: string, publicUrl: string): Plugin[] {
+  const catalogJsonPath = path.resolve(__dirname, 'public/catalog-data.json');
+  const normalizedCatalog = catalogJsonPath.replace(/\\/g, '/').toLowerCase();
+  const baseUrl = publicUrl.endsWith('/') ? publicUrl : `${publicUrl}/`;
+
+  return [
+    {
+      name: 'realtor-white-label-pre',
+      enforce: 'pre',
+      load(id) {
+        const cleanId = id.split('?')[0].replace(/\\/g, '/').toLowerCase();
+        if (cleanId === normalizedCatalog) {
+          const raw = JSON.parse(fs.readFileSync(catalogJsonPath, 'utf-8')) as RawCatalog;
+          const transformed = transformCatalogForRealtor(raw);
+          return JSON.stringify(transformed);
+        }
+        return null;
+      },
+      transformIndexHtml(html) {
+        const raw = JSON.parse(fs.readFileSync(catalogJsonPath, 'utf-8')) as RawCatalog;
+        const transformed = transformCatalogForRealtor(raw);
+        const visiblePlots = transformed.locations.flatMap((l) => l.plots.filter((p) => !p.hidden));
+        const minPriceK = Math.round(Math.min(...visiblePlots.map((p) => p.price)) / 1000);
+        const count = visiblePlots.length;
+
+        return html
+          .replace(
+            /<meta name="description"[^>]*>/,
+            `<meta name="description" content="Интерактивная карта земельных участков ИЖС в Казани и пригороде: реальные границы, кадастровые номера, фото и документы ГПЗУ." />`
+          )
+          .replace(
+            /<meta property="og:url"[^>]*>/,
+            `<meta property="og:url" content="${baseUrl}" />`
+          )
+          .replace(
+            /<meta property="og:title"[^>]*>/,
+            `<meta property="og:title" content="Ваш участок в Казани — ${count} участков ИЖС от ${minPriceK} тыс. ₽" />`
+          )
+          .replace(
+            /<meta property="og:description"[^>]*>/,
+            `<meta property="og:description" content="Интерактивная карта 5 локаций вокруг Казани: Берновые Ковали, Обухово, Борисоглебское, Высокая Гора, КП Лесное Озеро. Реальные границы, фото и документы." />`
+          )
+          .replace(
+            /<meta property="og:image"[^>]*>/,
+            `<meta property="og:image" content="${baseUrl}og-cover-realtor.jpg" />`
+          )
+          .replace(
+            /<meta name="twitter:title"[^>]*>/,
+            `<meta name="twitter:title" content="Ваш участок в Казани — ${count} участков ИЖС от ${minPriceK} тыс. ₽" />`
+          )
+          .replace(
+            /<meta name="twitter:description"[^>]*>/,
+            `<meta name="twitter:description" content="Интерактивная карта 5 локаций вокруг Казани. Реальные границы, фото и ГПЗУ." />`
+          )
+          .replace(
+            /<meta name="twitter:image"[^>]*>/,
+            `<meta name="twitter:image" content="${baseUrl}og-cover-realtor.jpg" />`
+          );
+      },
+    },
+    {
+      name: 'realtor-white-label-post',
+      enforce: 'post',
+      closeBundle() {
+        const outPath = path.resolve(__dirname, outDir);
+        fs.mkdirSync(outPath, { recursive: true });
+        const raw = JSON.parse(fs.readFileSync(catalogJsonPath, 'utf-8')) as RawCatalog;
+        const transformed = transformCatalogForRealtor(raw);
+        fs.writeFileSync(
+          path.join(outPath, 'catalog-data.json'),
+          JSON.stringify(transformed, null, 2),
+          'utf-8'
+        );
+        const directOg = path.join(outPath, 'og-cover.jpg');
+        if (fs.existsSync(directOg)) {
+          fs.unlinkSync(directOg);
+        }
+      },
+    },
+  ];
+}
+
+export default defineConfig(({ mode }) => {
+  const isRealtor = mode === 'realtor';
+  const outDir = isRealtor ? 'dist-realtor' : 'dist';
+  const publicUrl = process.env.VITE_PUBLIC_URL || 'https://zemlya-kazan.github.io/';
+
+  return {
+    base: './',
+    plugins: [
+      ...(isRealtor ? createRealtorPlugins(outDir, publicUrl) : []),
+      react(),
+    ],
+    resolve: isRealtor
+      ? {
+          alias: [
+            {
+              find: './components/AdminPanel',
+              replacement: path.resolve(__dirname, 'src/components/AdminPanelStub.tsx'),
+            },
+            {
+              find: './components/ContactButtons',
+              replacement: path.resolve(__dirname, 'src/components/ContactButtonsStub.tsx'),
+            },
+          ],
+        }
+      : undefined,
+    build: {
+      outDir,
+      sourcemap: false,
+    },
+  };
 });
