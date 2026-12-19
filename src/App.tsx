@@ -413,6 +413,10 @@ export function App() {
             onSelectLocation={handleSelectLocation}
             onSelectPlot={handleSelectPlot}
             onResetOverview={handleResetOverview}
+            onOpenQuiz={() => {
+              trackEvent('quiz_open');
+              setQuizOpen(true);
+            }}
             onNotify={showToast}
           />
         </Suspense>

@@ -403,6 +403,21 @@ a:focus-visible {
 .hud-route:hover {
   background: #0284C7;
 }
+.hud-quiz {
+  background: linear-gradient(135deg, #16425B 0%, #1F5B7C 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow: 0 8px 22px rgba(22, 66, 91, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.hud-quiz:hover {
+  background: linear-gradient(135deg, #113549 0%, #16425B 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(22, 66, 91, 0.34);
+}
+.hud-quiz svg {
+  color: #FACC15;
+  flex-shrink: 0;
+}
 
 .zoom-geo.active {
   color: #0284C7;
@@ -1716,6 +1731,19 @@ a:focus-visible {
   .map-hud-group {
     flex-wrap: nowrap;
     gap: 4px;
+  }
+
+  .map-hud-group--overview {
+    order: 2;
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  .hud-quiz {
+    padding: 7px 12px;
+    font-size: 12px;
+    min-height: 34px;
+    gap: 6px;
   }
 
   .map-zoom-stack {

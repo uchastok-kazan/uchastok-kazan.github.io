@@ -17,6 +17,7 @@ import {
   RotateCcw,
   RotateCw,
   Route,
+  Sparkles,
   Sun,
   X,
 } from 'lucide-react';
@@ -62,6 +63,7 @@ interface KazanMapProps {
   onSelectLocation: (loc: LocationItem) => void;
   onSelectPlot: (plot: PlotItem) => void;
   onResetOverview: () => void;
+  onOpenQuiz?: () => void;
   onNotify?: (message: string) => void;
 }
 
@@ -135,6 +137,7 @@ export function KazanMap({
   onSelectLocation,
   onSelectPlot,
   onResetOverview,
+  onOpenQuiz,
   onNotify,
 }: KazanMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -1416,7 +1419,7 @@ export function KazanMap({
 
       {/* Top HUD */}
       <div className="map-hud-top">
-        <div className="map-hud-group">
+        <div className={`map-hud-group ${!selectedLocation ? 'map-hud-group--overview' : ''}`}>
           {selectedLocation ? (
             <>
               <button type="button" className="hud-pill hud-back" onClick={onResetOverview} title="Обзор Казани">
@@ -1433,6 +1436,16 @@ export function KazanMap({
                 <span>Проезд</span>
               </button>
             </>
+          ) : onOpenQuiz ? (
+            <button
+              type="button"
+              className="hud-pill hud-quiz"
+              onClick={onOpenQuiz}
+              title="Ответьте на 3 вопроса — подберём лучшие участки"
+            >
+              <Sparkles size={15} strokeWidth={2.2} />
+              <span>Подобрать участок за 15 сек</span>
+            </button>
           ) : (
             <div className="hud-pill hud-hint" style={{ cursor: 'default' }}>
               <MapIcon size={15} strokeWidth={2} />
