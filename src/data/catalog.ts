@@ -113,15 +113,38 @@ export function getYandexMapsUrl(coords: [number, number]): string {
   return `https://yandex.ru/maps/?pt=${lon},${lat}&z=16&l=sat,skl`;
 }
 
+export function buildPlotInquiryText(
+  plot?: PlotItem,
+  location?: LocationItem
+): string {
+  const url = typeof window !== 'undefined' ? window.location.href : '';
+  return plot
+    ? `Здравствуйте! Интересует участок ${location?.name ?? ''}, ${plot.title} (${plot.areaSotok} сот., кадастр ${plot.cadastre}, ${formatPrice(plot.price)}). ${url}`
+    : `Здравствуйте! Смотрю ваш каталог земельных участков в Казани. Подскажите по актуальным вариантам.`;
+}
+
+export function buildTelegramUrlWithText(baseUrl: string, text: string): string {
+  if (IS_REALTOR_EDITION || !baseUrl) return '';
+  const sep = baseUrl.includes('?') ? '&' : '?';
+  return `${baseUrl}${sep}text=${encodeURIComponent(text)}`;
+}
+
 export function getWhatsAppUrl(
   plot?: PlotItem,
   location?: LocationItem,
   config: SiteConfig = SITE_CONFIG
 ): string {
   if (IS_REALTOR_EDITION || !config.whatsappPhone) return '';
-  const url = typeof window !== 'undefined' ? window.location.href : '';
-  const text = plot
-    ? `Здравствуйте! Интересует участок ${location?.name ?? ''}, ${plot.title} (${plot.areaSotok} сот., кадастр ${plot.cadastre}, ${formatPrice(plot.price)}). ${url}`
-    : `Здравствуйте! Смотрю ваш каталог земельных участков в Казани. Подскажите по актуальным вариантам.`;
+  const text = buildPlotInquiryText(plot, location);
   return `https://wa.me/${config.whatsappPhone}?text=${encodeURIComponent(text)}`;
+}
+
+export function getTelegramUrl(
+  plot?: PlotItem,
+  location?: LocationItem,
+  config: SiteConfig = SITE_CONFIG
+): string {
+  if (IS_REALTOR_EDITION || !config.telegramUrl) return '';
+  const text = buildPlotInquiryText(plot, location);
+  return buildTelegramUrlWithText(config.telegramUrl, text);
 }

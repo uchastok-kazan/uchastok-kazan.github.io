@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom';
 import { Copy, MapPin, Trash2, X } from 'lucide-react';
 import { IS_REALTOR_EDITION } from '../edition';
 import {
+  buildTelegramUrlWithText,
   formatPrice,
   formatPricePerSotka,
   type LocationItem,
@@ -38,6 +39,7 @@ export function CompareModal({
   const waHref = IS_REALTOR_EDITION
     ? ''
     : `https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(buildMessage())}`;
+  const tgHref = buildTelegramUrlWithText(siteConfig.telegramUrl, buildMessage());
 
   const handleMessengerCopy = (name: string, url: string) => {
     trackEvent('click_compare_send', { channel: name, count: items.length });
@@ -161,13 +163,15 @@ export function CompareModal({
                   >
                     MAX
                   </button>
-                  <button
-                    type="button"
+                  <a
+                    href={tgHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="qc-btn qc-tg"
-                    onClick={() => handleMessengerCopy('Telegram', siteConfig.telegramUrl)}
+                    onClick={() => trackEvent('click_compare_send', { channel: 'Telegram', count: items.length })}
                   >
                     Telegram
-                  </button>
+                  </a>
                 </>
               )}
             </div>

@@ -1,6 +1,7 @@
 import { Phone } from 'lucide-react';
 import {
   SITE_CONFIG,
+  getTelegramUrl,
   getWhatsAppUrl,
   type LocationItem,
   type PlotItem,
@@ -73,6 +74,7 @@ export function ContactButtons({
   source,
 }: ContactButtonsProps) {
   const waUrl = getWhatsAppUrl(plot ?? undefined, location ?? undefined, siteConfig);
+  const tgUrl = getTelegramUrl(plot ?? undefined, location ?? undefined, siteConfig);
   const plotId = plot?.id ?? location?.id ?? 'catalog';
 
   if (variant === 'header') {
@@ -110,7 +112,7 @@ export function ContactButtons({
           <span className="hdr-msg-label">MAX</span>
         </a>
         <a
-          href={siteConfig.telegramUrl}
+          href={tgUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="hdr-msg-btn hdr-msg-tg"
@@ -167,7 +169,7 @@ export function ContactButtons({
       </a>
 
       <a
-        href={siteConfig.telegramUrl}
+        href={tgUrl}
         target="_blank"
         rel="noopener noreferrer"
         className="qc-btn qc-tg"

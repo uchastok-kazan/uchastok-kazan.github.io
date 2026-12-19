@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, Calendar, Check, Copy, Heart, Share2 } from 'lucide-react';
 import {
   SITE_CONFIG,
+  buildTelegramUrlWithText,
   formatPrice,
   formatPricePerSotka,
   type LocationItem,
@@ -44,10 +45,15 @@ export function PlotDetail({
     onCopyText(shareUrl, 'Ссылка на участок скопирована');
   };
 
-  const viewingText = `Здравствуйте! Хочу записаться на просмотр участка ${location.name}, ${plot.title} (${String(plot.areaSotok).replace('.', ',')} сот., ${formatPrice(plot.price)}, кадастр ${plot.cadastre}). Удобно: ${selectedDay}, ${selectedTime}.`;
+  const plotShareUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${window.location.pathname}#/plot/${plot.id}`
+      : '';
+  const viewingText = `Здравствуйте! Хочу записаться на просмотр участка ${location.name}, ${plot.title} (${String(plot.areaSotok).replace('.', ',')} сот., ${formatPrice(plot.price)}, кадастр ${plot.cadastre}). Удобно: ${selectedDay}, ${selectedTime}. ${plotShareUrl}`;
   const viewingWaUrl = IS_REALTOR_EDITION
     ? ''
     : `https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(viewingText)}`;
+  const viewingTgUrl = buildTelegramUrlWithText(siteConfig.telegramUrl, viewingText);
 
   const handleSendViewingMessenger = (channel: string, url: string) => {
     trackEvent('click_schedule_viewing', { channel, plot: plot.id, day: selectedDay, time: selectedTime });
@@ -172,13 +178,22 @@ export function PlotDetail({
               >
                 MAX
               </button>
-              <button
-                type="button"
+              <a
+                href={viewingTgUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="qc-btn qc-tg"
-                onClick={() => handleSendViewingMessenger('Telegram', siteConfig.telegramUrl)}
+                onClick={() =>
+                  trackEvent('click_schedule_viewing', {
+                    channel: 'Telegram',
+                    plot: plot.id,
+                    day: selectedDay,
+                    time: selectedTime,
+                  })
+                }
               >
                 Telegram
-              </button>
+              </a>
             </div>
           </div>
         )}
