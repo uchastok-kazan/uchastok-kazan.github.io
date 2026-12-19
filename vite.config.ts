@@ -79,7 +79,6 @@ function createRealtorPlugins(outDir: string, publicUrl: string): Plugin[] {
         const transformed = transformCatalogForRealtor(raw);
         const visiblePlots = transformed.locations.flatMap((l) => l.plots.filter((p) => !p.hidden));
         const minPriceK = Math.round(Math.min(...visiblePlots.map((p) => p.price)) / 1000);
-        const count = visiblePlots.length;
 
         return html
           .replaceAll('115191720', String(REALTOR_YM_COUNTER_ID))
@@ -93,7 +92,7 @@ function createRealtorPlugins(outDir: string, publicUrl: string): Plugin[] {
           )
           .replace(
             /<meta property="og:title"[^>]*>/,
-            `<meta property="og:title" content="Ваш участок в Казани — ${count} участков ИЖС от ${minPriceK} тыс. ₽" />`
+            `<meta property="og:title" content="Ваш участок в Казани — участки ИЖС от ${minPriceK} тыс. ₽" />`
           )
           .replace(
             /<meta property="og:description"[^>]*>/,
@@ -101,11 +100,11 @@ function createRealtorPlugins(outDir: string, publicUrl: string): Plugin[] {
           )
           .replace(
             /<meta property="og:image"[^>]*>/,
-            `<meta property="og:image" content="${baseUrl}og-cover-realtor.jpg" />`
+            `<meta property="og:image" content="${baseUrl}og-cover-realtor.jpg?v=2" />`
           )
           .replace(
             /<meta name="twitter:title"[^>]*>/,
-            `<meta name="twitter:title" content="Ваш участок в Казани — ${count} участков ИЖС от ${minPriceK} тыс. ₽" />`
+            `<meta name="twitter:title" content="Ваш участок в Казани — участки ИЖС от ${minPriceK} тыс. ₽" />`
           )
           .replace(
             /<meta name="twitter:description"[^>]*>/,
@@ -113,7 +112,7 @@ function createRealtorPlugins(outDir: string, publicUrl: string): Plugin[] {
           )
           .replace(
             /<meta name="twitter:image"[^>]*>/,
-            `<meta name="twitter:image" content="${baseUrl}og-cover-realtor.jpg" />`
+            `<meta name="twitter:image" content="${baseUrl}og-cover-realtor.jpg?v=2" />`
           );
       },
     },

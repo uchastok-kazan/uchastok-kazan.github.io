@@ -363,7 +363,7 @@ export function App() {
           </div>
 
           <span className="header-stat tabular">
-            {visibleLocations.length} локаций, {visiblePlots.length} участков
+            {visibleLocations.length} локаций вокруг Казани
           </span>
 
           {!IS_REALTOR_EDITION && (
@@ -609,7 +609,7 @@ export function App() {
                     className={`filter-pill ${budgetFilter === 'all' ? 'active' : ''}`}
                     onClick={() => setBudgetFilter('all')}
                   >
-                    Все ({visiblePlots.length})
+                    Все
                   </button>
                   <button
                     type="button"
