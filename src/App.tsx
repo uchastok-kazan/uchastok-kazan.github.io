@@ -26,6 +26,7 @@ import {
 import { IS_REALTOR_EDITION } from './edition';
 import { initAnalytics, trackEvent, trackPageView } from './utils/analytics';
 import { ContactButtons } from './components/ContactButtons';
+import { DealInfoBlock } from './components/DealInfoBlock';
 import { PlotDetail } from './components/PlotDetail';
 
 const AdminPanel = lazy(() =>
@@ -57,7 +58,27 @@ function loadFavorites(): string[] {
   }
 }
 
-type BudgetFilter = 'all' | 'under-1.5m' | '1.5m-2.5m';
+type BudgetFilter = 'all' | 'under-1.5m' | '1m-2m' | 'over-2m';
+type AreaFilter = 'all' | '4-7' | '7-10' | '10-20';
+type FeatureTag = 'gas' | 'forest' | 'corner';
+
+function plotMatchesFeatures(plot: PlotItem, loc: LocationItem, tag: FeatureTag): boolean {
+  const blob = [
+    plot.title,
+    plot.description,
+    plot.statusNote ?? '',
+    ...plot.highlights,
+    loc.name,
+    loc.summary,
+    ...loc.features,
+  ]
+    .join(' ')
+    .toLowerCase();
+  if (tag === 'gas') return Boolean(plot.communications.gas?.trim());
+  if (tag === 'forest') return /лес|лесопосад|заповедник/.test(blob);
+  if (tag === 'corner') return /углов/.test(blob);
+  return true;
+}
 
 function parseHashState(
   locations: LocationItem[]
@@ -98,6 +119,23 @@ export function App() {
   const [selectedPlotId, setSelectedPlotId] = useState<string | null>(initial.plotId);
   const [hoveredLocationId, setHoveredLocationId] = useState<string | null>(null);
   const [budgetFilter, setBudgetFilter] = useState<BudgetFilter>('all');
+  const [areaFilter, setAreaFilter] = useState<AreaFilter>('all');
+  const [featureFilters, setFeatureFilters] = useState<FeatureTag[]>([]);
+
+  const toggleFeatureFilter = useCallback((tag: FeatureTag) => {
+    setFeatureFilters((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
+  }, []);
+
+  const hasActiveFilters =
+    budgetFilter !== 'all' || areaFilter !== 'all' || featureFilters.length > 0;
+
+  const resetAllFilters = useCallback(() => {
+    setBudgetFilter('all');
+    setAreaFilter('all');
+    setFeatureFilters([]);
+  }, []);
 
   // Mobile state
   const [mobileView, setMobileView] = useState<'map' | 'list'>('map');
@@ -253,14 +291,46 @@ export function App() {
     }
   }, [selectedLocation, handleResetOverview]);
 
+  const filteredPlotItems = useMemo(() => {
+    const items: Array<{ location: LocationItem; plot: PlotItem }> = [];
+    for (const loc of visibleLocations) {
+      for (const p of loc.plots) {
+        if (budgetFilter === 'under-1.5m' && p.price > 1_500_000) continue;
+        if (budgetFilter === '1m-2m' && (p.price < 1_000_000 || p.price > 2_000_000)) continue;
+        if (budgetFilter === 'over-2m' && p.price <= 2_000_000) continue;
+
+        if (areaFilter === '4-7' && (p.areaSotok < 4 || p.areaSotok > 7)) continue;
+        if (areaFilter === '7-10' && (p.areaSotok <= 7 || p.areaSotok > 10)) continue;
+        if (areaFilter === '10-20' && (p.areaSotok <= 10 || p.areaSotok > 20)) continue;
+
+        if (featureFilters.some((tag) => !plotMatchesFeatures(p, loc, tag))) continue;
+        items.push({ location: loc, plot: p });
+      }
+    }
+    return items.sort((a, b) => a.plot.price - b.plot.price);
+  }, [visibleLocations, budgetFilter, areaFilter, featureFilters]);
+
   const filteredLocations = useMemo(() => {
-    if (budgetFilter === 'all') return visibleLocations;
-    return visibleLocations.filter((loc) =>
-      loc.plots.some((p) =>
-        budgetFilter === 'under-1.5m' ? p.price <= 1_500_000 : p.price > 1_500_000
-      )
-    );
-  }, [visibleLocations, budgetFilter]);
+    if (!hasActiveFilters) return visibleLocations;
+    const locIds = new Set(filteredPlotItems.map((i) => i.location.id));
+    return visibleLocations.filter((loc) => locIds.has(loc.id));
+  }, [visibleLocations, hasActiveFilters, filteredPlotItems]);
+
+  const similarPlots = useMemo(() => {
+    if (!selectedPlot) return [];
+    const candidates: Array<{ location: LocationItem; plot: PlotItem; score: number }> = [];
+    for (const loc of visibleLocations) {
+      for (const p of loc.plots) {
+        if (p.id === selectedPlot.id) continue;
+        const priceDiff = Math.abs(p.price - selectedPlot.price) / Math.max(selectedPlot.price, 1);
+        const areaDiff = Math.abs(p.areaSotok - selectedPlot.areaSotok) / Math.max(selectedPlot.areaSotok, 1);
+        const sameLocBonus = p.locationId === selectedPlot.locationId ? -0.12 : 0;
+        candidates.push({ location: loc, plot: p, score: priceDiff * 0.7 + areaDiff * 0.3 + sameLocBonus });
+      }
+    }
+    candidates.sort((a, b) => a.score - b.score);
+    return candidates.slice(0, 3).map(({ location, plot }) => ({ location, plot }));
+  }, [visibleLocations, selectedPlot]);
 
   if (isAdminRoute) {
     return (
@@ -476,6 +546,8 @@ export function App() {
                 plot={selectedPlot}
                 siteConfig={siteConfig}
                 isFavorite={favorites.includes(selectedPlot.id)}
+                similarPlots={similarPlots}
+                onSelectPlot={handleSelectPlot}
                 onToggleFavorite={(id) => {
                   const adding = !favorites.includes(id);
                   toggleFavorite(id);
@@ -630,75 +702,195 @@ export function App() {
                   )}
                 </div>
 
-                <div className="filter-row" role="group" aria-label="Фильтр по бюджету">
-                  <button
-                    type="button"
-                    className={`filter-pill ${budgetFilter === 'all' ? 'active' : ''}`}
-                    onClick={() => setBudgetFilter('all')}
-                  >
-                    Все
-                  </button>
-                  <button
-                    type="button"
-                    className={`filter-pill ${budgetFilter === 'under-1.5m' ? 'active' : ''}`}
-                    onClick={() => setBudgetFilter('under-1.5m')}
-                  >
-                    До 1,5 млн ₽
-                  </button>
-                  <button
-                    type="button"
-                    className={`filter-pill ${budgetFilter === '1.5m-2.5m' ? 'active' : ''}`}
-                    onClick={() => setBudgetFilter('1.5m-2.5m')}
-                  >
-                    1,5 – 2,5 млн ₽
-                  </button>
+                <div className="filter-panel" aria-label="Фильтры участков">
+                  <div className="filter-row" role="group" aria-label="Фильтр по цене">
+                    <button
+                      type="button"
+                      className={`filter-pill ${budgetFilter === 'under-1.5m' ? 'active' : ''}`}
+                      onClick={() => setBudgetFilter((v) => (v === 'under-1.5m' ? 'all' : 'under-1.5m'))}
+                    >
+                      До 1,5 млн
+                    </button>
+                    <button
+                      type="button"
+                      className={`filter-pill ${budgetFilter === '1m-2m' ? 'active' : ''}`}
+                      onClick={() => setBudgetFilter((v) => (v === '1m-2m' ? 'all' : '1m-2m'))}
+                    >
+                      1–2 млн
+                    </button>
+                    <button
+                      type="button"
+                      className={`filter-pill ${budgetFilter === 'over-2m' ? 'active' : ''}`}
+                      onClick={() => setBudgetFilter((v) => (v === 'over-2m' ? 'all' : 'over-2m'))}
+                    >
+                      От 2 млн
+                    </button>
+                  </div>
+
+                  <div className="filter-row" role="group" aria-label="Фильтр по площади и особенностям">
+                    <button
+                      type="button"
+                      className={`filter-pill ${areaFilter === '4-7' ? 'active' : ''}`}
+                      onClick={() => setAreaFilter((v) => (v === '4-7' ? 'all' : '4-7'))}
+                    >
+                      4–7 сот.
+                    </button>
+                    <button
+                      type="button"
+                      className={`filter-pill ${areaFilter === '7-10' ? 'active' : ''}`}
+                      onClick={() => setAreaFilter((v) => (v === '7-10' ? 'all' : '7-10'))}
+                    >
+                      7–10 сот.
+                    </button>
+                    <button
+                      type="button"
+                      className={`filter-pill ${areaFilter === '10-20' ? 'active' : ''}`}
+                      onClick={() => setAreaFilter((v) => (v === '10-20' ? 'all' : '10-20'))}
+                    >
+                      10–20 сот.
+                    </button>
+                    <button
+                      type="button"
+                      className={`filter-pill ${featureFilters.includes('gas') ? 'active' : ''}`}
+                      onClick={() => toggleFeatureFilter('gas')}
+                    >
+                      С газом
+                    </button>
+                    <button
+                      type="button"
+                      className={`filter-pill ${featureFilters.includes('forest') ? 'active' : ''}`}
+                      onClick={() => toggleFeatureFilter('forest')}
+                    >
+                      У леса
+                    </button>
+                    <button
+                      type="button"
+                      className={`filter-pill ${featureFilters.includes('corner') ? 'active' : ''}`}
+                      onClick={() => toggleFeatureFilter('corner')}
+                    >
+                      Угловой
+                    </button>
+                  </div>
+
+                  {hasActiveFilters && (
+                    <div className="filter-summary-row">
+                      <span>Найдено участков: {filteredPlotItems.length}</span>
+                      <button type="button" className="filter-reset-btn" onClick={resetAllFilters}>
+                        Сбросить
+                      </button>
+                    </div>
+                  )}
                 </div>
 
-                <div className="loc-list">
-                  {filteredLocations.map((loc) => {
-                    const minPrice = Math.min(...loc.plots.map((p) => p.price));
-                    const countLabel =
-                      loc.plots.length % 10 === 1 && loc.plots.length % 100 !== 11
-                        ? `${loc.plots.length} участок`
-                        : loc.plots.length % 10 >= 2 &&
-                            loc.plots.length % 10 <= 4 &&
-                            (loc.plots.length % 100 < 10 || loc.plots.length % 100 >= 20)
-                          ? `${loc.plots.length} участка`
-                          : `${loc.plots.length} участков`;
-                    return (
-                      <button
-                        key={loc.id}
-                        type="button"
-                        className="loc-row"
-                        onClick={() => handleSelectLocation(loc)}
-                        onMouseEnter={() => setHoveredLocationId(loc.id)}
-                        onMouseLeave={() => setHoveredLocationId(null)}
-                      >
-                        <img
-                          className="loc-thumb"
-                          src={loc.coverPhoto}
-                          alt={loc.name}
-                          loading="lazy"
-                        />
-                        <div className="loc-row-body">
-                          <div className="loc-row-head">
-                            <span className="loc-row-title">{loc.name}</span>
-                            <span className="loc-row-count">{countLabel}</span>
+                {hasActiveFilters ? (
+                  filteredPlotItems.length === 0 ? (
+                    <div className="filter-empty">
+                      По выбранным параметрам участков нет. Попробуйте убрать один из фильтров.
+                    </div>
+                  ) : (
+                    <div className="plot-list">
+                      {filteredPlotItems.map(({ location: loc, plot }) => {
+                        const isFav = favorites.includes(plot.id);
+                        return (
+                          <div key={plot.id} className="plot-card-wrap">
+                            <button
+                              type="button"
+                              className="plot-card"
+                              onClick={() => handleSelectPlot(plot)}
+                            >
+                              <div className="plot-card-media">
+                                <img src={plot.photos[0]?.src || loc.coverPhoto} alt={plot.title} loading="lazy" />
+                                {plot.statusNote?.trim() ? (
+                                  <span className="status-badge">
+                                    <span className={`status-dot ${plot.status}`} />
+                                    {plot.statusNote}
+                                  </span>
+                                ) : null}
+                              </div>
+                              <div className="plot-card-body">
+                                <div className="plot-card-loc-tag">{loc.shortName}</div>
+                                <div className="plot-card-title">{plot.title}</div>
+                                <div className="plot-card-price-row">
+                                  <span className="plot-card-price tabular">
+                                    {formatPrice(plot.price)}
+                                  </span>
+                                  <span className="plot-card-per tabular">
+                                    {formatPricePerSotka(plot.price, plot.areaSotok)}
+                                  </span>
+                                </div>
+                                <div className="plot-card-specs tabular">
+                                  <span>{String(plot.areaSotok).replace('.', ',')} соток</span>
+                                  <span>ИЖС</span>
+                                  <span>{plot.cadastre}</span>
+                                </div>
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              className={`plot-card-fav ${isFav ? 'is-fav' : ''}`}
+                              aria-label={isFav ? 'Убрать из избранного' : 'В избранное'}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleFavorite(plot.id);
+                                showToast(isFav ? 'Убрано из сравнения' : 'Добавлено в сравнение');
+                              }}
+                            >
+                              <Heart size={15} strokeWidth={2.1} fill={isFav ? 'currentColor' : 'none'} />
+                            </button>
                           </div>
-                          <div className="loc-row-district">{loc.district}</div>
-                          <div className="loc-row-meta">
-                            <span className="loc-row-price tabular">
-                              {loc.plots.length > 1
-                                ? `от ${formatShortPrice(minPrice)}`
-                                : formatPrice(minPrice)}
-                            </span>
-                            <span className="loc-row-drive">{loc.direction}</span>
+                        );
+                      })}
+                    </div>
+                  )
+                ) : (
+                  <div className="loc-list">
+                    {filteredLocations.map((loc) => {
+                      const minPrice = Math.min(...loc.plots.map((p) => p.price));
+                      const countLabel =
+                        loc.plots.length % 10 === 1 && loc.plots.length % 100 !== 11
+                          ? `${loc.plots.length} участок`
+                          : loc.plots.length % 10 >= 2 &&
+                              loc.plots.length % 10 <= 4 &&
+                              (loc.plots.length % 100 < 10 || loc.plots.length % 100 >= 20)
+                            ? `${loc.plots.length} участка`
+                            : `${loc.plots.length} участков`;
+                      return (
+                        <button
+                          key={loc.id}
+                          type="button"
+                          className="loc-row"
+                          onClick={() => handleSelectLocation(loc)}
+                          onMouseEnter={() => setHoveredLocationId(loc.id)}
+                          onMouseLeave={() => setHoveredLocationId(null)}
+                        >
+                          <img
+                            className="loc-thumb"
+                            src={loc.coverPhoto}
+                            alt={loc.name}
+                            loading="lazy"
+                          />
+                          <div className="loc-row-body">
+                            <div className="loc-row-head">
+                              <span className="loc-row-title">{loc.name}</span>
+                              <span className="loc-row-count">{countLabel}</span>
+                            </div>
+                            <div className="loc-row-district">{loc.district}</div>
+                            <div className="loc-row-meta">
+                              <span className="loc-row-price tabular">
+                                {loc.plots.length > 1
+                                  ? `от ${formatShortPrice(minPrice)}`
+                                  : formatPrice(minPrice)}
+                              </span>
+                              <span className="loc-row-drive">{loc.direction}</span>
+                            </div>
                           </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <DealInfoBlock />
               </div>
             )}
 

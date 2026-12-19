@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Calendar, Check, Copy, Heart, Share2 } from 'lucide-react';
+import { ArrowLeft, Calendar, Check, Copy, Download, Heart, Share2 } from 'lucide-react';
 import {
   SITE_CONFIG,
   buildTelegramUrlWithText,
@@ -11,6 +11,8 @@ import {
 } from '../data/catalog';
 import { IS_REALTOR_EDITION } from '../edition';
 import { trackEvent } from '../utils/analytics';
+import { downloadPlotPresentationCard } from '../utils/plotCardGenerator';
+import { DealInfoBlock } from './DealInfoBlock';
 import { PhotoGallery } from './PhotoGallery';
 
 interface PlotDetailProps {
@@ -18,6 +20,8 @@ interface PlotDetailProps {
   plot: PlotItem;
   siteConfig?: SiteConfig;
   isFavorite: boolean;
+  similarPlots?: Array<{ location: LocationItem; plot: PlotItem }>;
+  onSelectPlot?: (plot: PlotItem) => void;
   onToggleFavorite: (plotId: string) => void;
   onBack: () => void;
   onCopyText: (value: string, message: string) => void;
@@ -31,6 +35,8 @@ export function PlotDetail({
   plot,
   siteConfig = SITE_CONFIG,
   isFavorite,
+  similarPlots = [],
+  onSelectPlot,
   onToggleFavorite,
   onBack,
   onCopyText,
@@ -38,11 +44,27 @@ export function PlotDetail({
   const [schedulerOpen, setSchedulerOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<string>('Завтра');
   const [selectedTime, setSelectedTime] = useState<string>('День (12–17)');
+  const [downloadingCard, setDownloadingCard] = useState(false);
 
   const handleShare = () => {
     const shareUrl = `${window.location.origin}${window.location.pathname}#/plot/${plot.id}`;
     trackEvent('click_share', { plot: plot.id });
     onCopyText(shareUrl, 'Ссылка на участок скопирована');
+  };
+
+  const handleDownloadCard = async () => {
+    if (downloadingCard) return;
+    setDownloadingCard(true);
+    try {
+      trackEvent('download_plot_card', { plot: plot.id });
+      await downloadPlotPresentationCard(location, plot, siteConfig);
+      onCopyText(
+        `${window.location.origin}${window.location.pathname}#/plot/${plot.id}`,
+        'Карточка участка сохранена (PNG) — удобно переслать в мессенджер'
+      );
+    } finally {
+      setDownloadingCard(false);
+    }
   };
 
   const plotShareUrl =
@@ -79,6 +101,17 @@ export function PlotDetail({
           >
             <Heart size={14} strokeWidth={2.2} fill={isFavorite ? 'currentColor' : 'none'} />
             <span>{isFavorite ? 'В избранном' : 'Сравнить'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="icon-action-btn"
+            onClick={handleDownloadCard}
+            disabled={downloadingCard}
+            title="Скачать готовую картинку-презентацию участка для WhatsApp/Telegram"
+          >
+            <Download size={14} strokeWidth={2} />
+            <span>{downloadingCard ? 'Готовим…' : 'Карточка'}</span>
           </button>
 
           <button type="button" className="icon-action-btn" onClick={handleShare}>
@@ -281,6 +314,44 @@ export function PlotDetail({
           </div>
         </div>
       </div>
+
+      {similarPlots.length > 0 && onSelectPlot && (
+        <div className="detail-section">
+          <h4>Похожие участки</h4>
+          <div className="similar-list">
+            {similarPlots.map(({ location: simLoc, plot: simPlot }) => (
+              <button
+                key={simPlot.id}
+                type="button"
+                className="similar-card"
+                onClick={() => {
+                  trackEvent('click_similar_plot', { from: plot.id, to: simPlot.id });
+                  onSelectPlot(simPlot);
+                }}
+              >
+                <img
+                  src={simPlot.photos[0]?.src || simLoc.coverPhoto}
+                  alt={simPlot.title}
+                  className="similar-thumb"
+                  loading="lazy"
+                />
+                <div className="similar-body">
+                  <div className="similar-title">{simPlot.title}</div>
+                  <div className="similar-loc">{simLoc.shortName}</div>
+                  <div className="similar-meta tabular">
+                    <span className="similar-price">{formatPrice(simPlot.price)}</span>
+                    <span className="similar-area">
+                      {String(simPlot.areaSotok).replace('.', ',')} сот.
+                    </span>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <DealInfoBlock />
 
       <div className="detail-section">
         <h4>Документы и условия</h4>
