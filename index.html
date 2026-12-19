@@ -28,21 +28,59 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" /></noscript>
   <!-- Yandex.Metrika counter -->
   <script type="text/javascript">
-    (function(m,e,t,r,i,k,a){
-      m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-      m[i].l=1*new Date();
-      for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-      k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a);
-    })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=115191720', 'ym');
+    (function() {
+      var KEY = 'ym_notrack';
+      var q = new URLSearchParams(location.search);
+      var nt = q.get('notrack');
+      var toastMsg = '';
+      try {
+        if (nt === '1') {
+          localStorage.setItem(KEY, '1');
+          toastMsg = 'Режим владельца включён: ваши визиты на этом устройстве не учитываются в Метрике';
+        } else if (nt === '0') {
+          localStorage.removeItem(KEY);
+          toastMsg = 'Учёт визитов в Метрике на этом устройстве снова включён';
+        }
+        if (nt === '1' || nt === '0') {
+          q.delete('notrack');
+          var qs = q.toString();
+          history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+        }
+      } catch (e) {}
 
-    window.__YM_COUNTER_ID__ = 115191720;
-    ym(115191720, 'init', {
-      clickmap: true,
-      trackLinks: true,
-      accurateTrackBounce: true,
-      webvisor: true,
-      trackHash: true
-    });
+      if (toastMsg) {
+        window.addEventListener('DOMContentLoaded', function() {
+          var t = document.createElement('div');
+          t.textContent = toastMsg;
+          t.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999;background:#16425B;color:#fff;padding:10px 16px;border-radius:10px;font:500 13px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:92vw;text-align:center;';
+          document.body.appendChild(t);
+          setTimeout(function() { t.remove(); }, 4500);
+        });
+      }
+
+      var ignored = false;
+      try { ignored = localStorage.getItem(KEY) === '1'; } catch (e) {}
+      window.__YM_COUNTER_ID__ = 115191720;
+      if (ignored) {
+        window.ym = function() {};
+        return;
+      }
+
+      (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a);
+      })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=115191720', 'ym');
+
+      ym(115191720, 'init', {
+        clickmap: true,
+        trackLinks: true,
+        accurateTrackBounce: true,
+        webvisor: true,
+        trackHash: true
+      });
+    })();
   </script>
   <!-- /Yandex.Metrika counter -->
 </head>
