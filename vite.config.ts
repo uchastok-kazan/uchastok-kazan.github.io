@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REALTOR_MARKUP_RUB = 100_000;
+const REALTOR_YM_COUNTER_ID = 115207261;
 
 interface RawCatalog {
   siteConfig: Record<string, unknown>;
@@ -41,6 +42,7 @@ function transformCatalogForRealtor(raw: RawCatalog): RawCatalog {
     telegramUrl: '',
     maxUrl: '',
     maxProfileUrl: '',
+    ymCounterId: REALTOR_YM_COUNTER_ID,
   };
 
   for (const loc of cloned.locations) {
@@ -80,6 +82,7 @@ function createRealtorPlugins(outDir: string, publicUrl: string): Plugin[] {
         const count = visiblePlots.length;
 
         return html
+          .replaceAll('115191720', String(REALTOR_YM_COUNTER_ID))
           .replace(
             /<meta name="description"[^>]*>/,
             `<meta name="description" content="Интерактивная карта земельных участков ИЖС в Казани и пригороде: реальные границы, кадастровые номера, фото и документы ГПЗУ." />`
