@@ -563,35 +563,43 @@ a:focus-visible {
 
 .loc-chip {
   pointer-events: auto;
-  border: 1px solid rgba(255, 255, 255, 0.68);
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  color: var(--ink);
-  box-shadow: 0 8px 22px rgba(14, 34, 48, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 76, 58, 0.92);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 22px rgba(10, 42, 33, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   border-radius: var(--radius-pill);
-  padding: 7px 11px;
+  padding: 7px 12px;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-height: 36px;
-  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
 .loc-chip:hover {
-  background: var(--surface);
+  background: #0D6E52;
   transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(10, 42, 33, 0.36);
 }
 .loc-chip.active {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+  border-color: rgba(255, 255, 255, 0.72);
+  color: #FFFFFF;
+  box-shadow: 0 10px 26px rgba(180, 83, 9, 0.38);
 }
 .loc-chip-price {
   font-size: 12px;
-  font-weight: 500;
-  opacity: 0.78;
+  font-weight: 700;
+  color: #FDE68A;
+  opacity: 1;
+}
+.loc-chip.active .loc-chip-price {
+  color: #FFFFFF;
+  opacity: 0.95;
 }
 
 /* Custom MapLibre HTML Markers — root is strictly the 24x24 center dot so dot NEVER drifts from plot center */
@@ -620,34 +628,36 @@ a:focus-visible {
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  background: var(--surface);
-  border: 2.5px solid var(--accent);
+  background: #0F5C45;
+  border: 2.5px solid #FFFFFF;
   display: grid;
   place-items: center;
-  box-shadow: var(--shadow-pin);
+  box-shadow: 0 4px 14px rgba(15, 92, 69, 0.45), 0 0 0 4px rgba(16, 185, 129, 0.24);
   flex-shrink: 0;
-  transition: background-color 200ms ease, border-color 200ms ease, transform 200ms ease;
+  transition: background-color 200ms ease, border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
 }
 .vu-marker:hover .vu-marker-dot,
 .vu-marker.is-hovered .vu-marker-dot {
-  transform: scale(1.14);
+  transform: scale(1.16);
 }
 .vu-marker-dot::after {
   content: '';
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: var(--accent);
+  background: #FFFFFF;
   transition: background-color 200ms ease;
 }
 .vu-marker.is-active .vu-marker-dot,
-.vu-marker.is-hovered .vu-marker-dot {
-  background: var(--spark);
-  border-color: var(--surface);
+.vu-marker.is-hovered .vu-marker-dot,
+.vu-marker:hover .vu-marker-dot {
+  background: #D97706;
+  border-color: #FFFFFF;
+  box-shadow: 0 5px 16px rgba(180, 83, 9, 0.48), 0 0 0 4px rgba(245, 158, 11, 0.28);
 }
 .vu-marker.is-active .vu-marker-dot::after,
 .vu-marker.is-hovered .vu-marker-dot::after {
-  background: var(--surface);
+  background: #FFFFFF;
 }
 
 .vu-marker-label {
@@ -655,18 +665,19 @@ a:focus-visible {
   left: calc(100% + 7px);
   top: 50%;
   transform: translateY(-50%);
-  background: var(--surface);
-  color: var(--ink);
+  background: linear-gradient(135deg, #0F5C45 0%, #0B4133 100%);
+  color: #FFFFFF;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
   border-radius: var(--radius-pill);
   padding: 6px 12px;
   font-size: 12.5px;
-  font-weight: 600;
-  box-shadow: var(--shadow-pin);
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(10, 42, 33, 0.34);
   white-space: nowrap;
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  transition: background-color 200ms ease, color 200ms ease;
+  transition: background 200ms ease, color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
 }
 .vu-marker--below .vu-marker-label {
   left: 50%;
@@ -675,15 +686,21 @@ a:focus-visible {
 }
 .vu-marker-label .m-price {
   font-size: 12px;
-  font-weight: 500;
-  color: var(--ink-secondary);
+  font-weight: 700;
+  color: #FDE68A;
 }
-.vu-marker.is-active .vu-marker-label {
-  background: var(--accent);
-  color: var(--accent-ink);
+.vu-marker.is-active .vu-marker-label,
+.vu-marker.is-hovered .vu-marker-label,
+.vu-marker:hover .vu-marker-label {
+  background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+  color: #FFFFFF;
+  box-shadow: 0 10px 26px rgba(180, 83, 9, 0.42);
 }
-.vu-marker.is-active .vu-marker-label .m-price {
-  color: rgba(255, 255, 255, 0.82);
+.vu-marker.is-active .vu-marker-label .m-price,
+.vu-marker.is-hovered .vu-marker-label .m-price,
+.vu-marker:hover .vu-marker-label .m-price {
+  color: #FFFFFF;
+  opacity: 0.96;
 }
 
 /* Plot-level marker inside location — dot strictly anchored to plot center, pill floats cleanly above */
