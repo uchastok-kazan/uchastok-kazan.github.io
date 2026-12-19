@@ -74,28 +74,26 @@ function buildMapStyle(): maplibregl.StyleSpecification {
       scheme: {
         type: 'raster',
         tiles: [
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+          'https://mt0.google.com/vt/lyrs=m&hl=ru&x={x}&y={y}&z={z}',
+          'https://mt1.google.com/vt/lyrs=m&hl=ru&x={x}&y={y}&z={z}',
+          'https://mt2.google.com/vt/lyrs=m&hl=ru&x={x}&y={y}&z={z}',
+          'https://mt3.google.com/vt/lyrs=m&hl=ru&x={x}&y={y}&z={z}',
         ],
         tileSize: 256,
-        maxzoom: 18,
-        attribution: '© Esri, OpenStreetMap',
+        maxzoom: 19,
+        attribution: '© Google',
       },
       satellite: {
         type: 'raster',
         tiles: [
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+          'https://mt0.google.com/vt/lyrs=y&hl=ru&x={x}&y={y}&z={z}',
+          'https://mt1.google.com/vt/lyrs=y&hl=ru&x={x}&y={y}&z={z}',
+          'https://mt2.google.com/vt/lyrs=y&hl=ru&x={x}&y={y}&z={z}',
+          'https://mt3.google.com/vt/lyrs=y&hl=ru&x={x}&y={y}&z={z}',
         ],
         tileSize: 256,
-        maxzoom: 18,
-        attribution: '© Esri World Imagery',
-      },
-      satLabels: {
-        type: 'raster',
-        tiles: [
-          'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-        ],
-        tileSize: 256,
-        maxzoom: 18,
+        maxzoom: 19,
+        attribution: '© Google',
       },
     },
     layers: [
@@ -110,13 +108,6 @@ function buildMapStyle(): maplibregl.StyleSpecification {
         type: 'raster',
         source: 'satellite',
         layout: { visibility: 'none' },
-      },
-      {
-        id: 'sat-labels-layer',
-        type: 'raster',
-        source: 'satLabels',
-        layout: { visibility: 'none' },
-        paint: { 'raster-opacity': 0.9 },
       },
     ],
   };
@@ -658,7 +649,6 @@ export function KazanMap({
     const isSat = layerMode === 'satellite';
     map.setLayoutProperty('scheme-layer', 'visibility', isSat ? 'none' : 'visible');
     map.setLayoutProperty('satellite-layer', 'visibility', isSat ? 'visible' : 'none');
-    map.setLayoutProperty('sat-labels-layer', 'visibility', isSat ? 'visible' : 'none');
 
     // Crisp slate lines & filled buildings on light scheme; bright white lines & subtle building outlines on satellite
     map.setPaintProperty('cadastre-neighbor-line', 'line-color', isSat ? '#FFFFFF' : '#16425B');

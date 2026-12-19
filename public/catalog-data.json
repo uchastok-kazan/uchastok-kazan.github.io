@@ -103,12 +103,12 @@
           "description": "Компактный участок 5,2 сотки ИЖС с полным комплектом разрешительных документов для быстрого старта строительства. Отличный подъезд по новому асфальту, рядом озеро и лесной массив.",
           "photos": [
             {
-              "src": "./photos/bernovye-kovali/01-asphalt.jpg",
-              "caption": "Асфальтированная дорога и зелёные холмы"
-            },
-            {
               "src": "./photos/bernovye-kovali/02-houses.jpg",
               "caption": "Улица и построенные дома в посёлке"
+            },
+            {
+              "src": "./photos/bernovye-kovali/01-asphalt.jpg",
+              "caption": "Асфальтированная дорога и зелёные холмы"
             },
             {
               "src": "./photos/gdrive/bk_11_street_houses.jpg",
@@ -451,32 +451,24 @@
           "description": "Ровный участок ИЖС площадью 10 соток на ул. Звёздной. Удобный заезд, по соседству уже есть дома. Подходит как для собственного дома, так и для застройщика.",
           "photos": [
             {
-              "src": "./photos/gdrive/ob_03_nurly_road.jpg",
-              "caption": "Солнечный вид участка и дорога в КП «Нурлы»"
+              "src": "./photos/obuhovo/01-street.jpg",
+              "alt": "д. Обухово — подъезд и участок"
             },
             {
               "src": "./photos/gdrive/ob_01_street.jpg",
-              "caption": "Улица Звёздная и подъезд к участку"
-            },
-            {
-              "src": "./photos/gdrive/ob_02_plot.jpg",
-              "caption": "Вид на участок и соседние дома"
-            },
-            {
-              "src": "./photos/gdrive/ob_04_wide_field.jpg",
-              "caption": "Просторная улица и открытый обзор"
+              "alt": "д. Обухово — участок 10 соток"
             },
             {
               "src": "./photos/gdrive/ob_05_forest_belt.jpg",
-              "caption": "Подъезд и вид в сторону лесопосадки"
+              "alt": "д. Обухово — лесополоса рядом"
             },
             {
               "src": "./photos/gdrive/ob_07_green_meadow.jpg",
-              "caption": "Ровное поле и лесополоса рядом"
+              "alt": "д. Обухово — вид участка"
             },
             {
               "src": "./photos/docs/doc_4284_gpzu.jpg",
-              "caption": "ГПЗУ — схема пятна застройки (личные данные скрыты)"
+              "alt": "ГПЗУ участка 16:24:240301:4284"
             }
           ]
         }
@@ -1145,10 +1137,6 @@
               "caption": "Обжитая улица Просторная"
             },
             {
-              "src": "./photos/gdrive/lo_1291_06.jpg",
-              "caption": "Щебёночная дорога на ул. Просторная"
-            },
-            {
               "src": "./photos/gdrive/lo_1291_08.jpg",
               "caption": "Улица и линии электропередач"
             },
@@ -1236,20 +1224,12 @@
           "description": "Просторный участок 10,24 сотки ИЖС в микрорайоне Озёрный. Оформлены ГПЗУ и разрешение на строительство - можно заходить на стройку сразу после сделки.",
           "photos": [
             {
-              "src": "./photos/gdrive/lo_876_04.jpg",
-              "caption": "Участок на ул. Туполева, 73"
-            },
-            {
-              "src": "./photos/gdrive/lo_876_05.jpg",
-              "caption": "Щебёночный подъезд и застройка по улице"
-            },
-            {
               "src": "./photos/gdrive/lo_876_06.jpg",
               "caption": "Газ и электричество проходят перед участком"
             },
             {
-              "src": "./photos/lesnoe-ozero/876-01-plot.jpg",
-              "caption": "Просторный вид участка на ул. Туполева"
+              "src": "./photos/gdrive/lo_876_05.jpg",
+              "caption": "Щебёночный подъезд и застройка по улице"
             },
             {
               "src": "./photos/lesnoe-ozero/aerial-village.jpg",
@@ -1270,6 +1250,10 @@
             {
               "src": "./photos/gdrive/lo_com_12_infra_mosque.jpg",
               "caption": "Поликлиника, аптека, мечеть и остановка рядом"
+            },
+            {
+              "src": "./photos/gdrive/lo_876_04.jpg",
+              "caption": "Участок на ул. Туполева, 73"
             },
             {
               "src": "./photos/docs/doc_876_gpzu.jpg",

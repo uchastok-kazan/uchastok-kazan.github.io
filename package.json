@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "build:realtor": "tsc --noEmit && vite build --mode realtor",
+    "audit:site": "node scripts/audit-site.mjs",
+    "build": "node scripts/audit-site.mjs && tsc --noEmit && vite build",
+    "build:realtor": "node scripts/audit-site.mjs && tsc --noEmit && vite build --mode realtor",
     "preview": "vite preview"
   },
   "dependencies": {
