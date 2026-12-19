@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
@@ -25,13 +25,24 @@ import {
 } from './data/catalog';
 import { IS_REALTOR_EDITION } from './edition';
 import { initAnalytics, trackEvent, trackPageView } from './utils/analytics';
-import { AdminPanel } from './components/AdminPanel';
-import { CompareModal } from './components/CompareModal';
 import { ContactButtons } from './components/ContactButtons';
-import { KazanMap } from './components/KazanMap';
-import { LegalModal } from './components/LegalModal';
 import { PlotDetail } from './components/PlotDetail';
-import { QuizModal } from './components/QuizModal';
+
+const AdminPanel = lazy(() =>
+  import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel }))
+);
+const CompareModal = lazy(() =>
+  import('./components/CompareModal').then((m) => ({ default: m.CompareModal }))
+);
+const KazanMap = lazy(() =>
+  import('./components/KazanMap').then((m) => ({ default: m.KazanMap }))
+);
+const LegalModal = lazy(() =>
+  import('./components/LegalModal').then((m) => ({ default: m.LegalModal }))
+);
+const QuizModal = lazy(() =>
+  import('./components/QuizModal').then((m) => ({ default: m.QuizModal }))
+);
 
 const FAVORITES_KEY = 'vu_favorite_plots_v1';
 
@@ -125,16 +136,19 @@ export function App() {
     return result;
   }, [visibleLocations, favorites]);
 
-  // Pull fresh catalog-data.json in background so updates appear immediately without hard refresh
+  // Pull fresh catalog-data.json after initial paint so it never competes with first render
   useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}catalog-data.json?t=${Date.now()}`, { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: CatalogData | null) => {
-        if (data?.locations?.length && data?.siteConfig) {
-          setCatalog(data);
-        }
-      })
-      .catch(() => {});
+    const timer = window.setTimeout(() => {
+      fetch(`${import.meta.env.BASE_URL}catalog-data.json?t=${Date.now()}`, { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data: CatalogData | null) => {
+          if (data?.locations?.length && data?.siteConfig) {
+            setCatalog(data);
+          }
+        })
+        .catch(() => {});
+    }, 2500);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const selectedLocation = useMemo(
@@ -250,15 +264,17 @@ export function App() {
 
   if (isAdminRoute) {
     return (
-      <AdminPanel
-        initialCatalog={catalog}
-        onExit={() => {
-          setIsAdminRoute(false);
-          setSelectedLocationId(null);
-          setSelectedPlotId(null);
-        }}
-        onCatalogUpdated={(next) => setCatalog(next)}
-      />
+      <Suspense fallback={null}>
+        <AdminPanel
+          initialCatalog={catalog}
+          onExit={() => {
+            setIsAdminRoute(false);
+            setSelectedLocationId(null);
+            setSelectedPlotId(null);
+          }}
+          onCatalogUpdated={(next) => setCatalog(next)}
+        />
+      </Suspense>
     );
   }
 
@@ -381,17 +397,25 @@ export function App() {
 
       {/* Main Split Workspace */}
       <main className={workspaceClasses}>
-        <KazanMap
-          locations={visibleLocations}
-          siteConfig={siteConfig}
-          selectedLocation={selectedLocation}
-          selectedPlot={selectedPlot}
-          hoveredLocationId={hoveredLocationId}
-          onSelectLocation={handleSelectLocation}
-          onSelectPlot={handleSelectPlot}
-          onResetOverview={handleResetOverview}
-          onNotify={showToast}
-        />
+        <Suspense
+          fallback={
+            <div className="map-stage" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#E6EEF3', color: '#16425B', fontSize: '14px', fontWeight: 500 }}>
+              Загружаем карту…
+            </div>
+          }
+        >
+          <KazanMap
+            locations={visibleLocations}
+            siteConfig={siteConfig}
+            selectedLocation={selectedLocation}
+            selectedPlot={selectedPlot}
+            hoveredLocationId={hoveredLocationId}
+            onSelectLocation={handleSelectLocation}
+            onSelectPlot={handleSelectPlot}
+            onResetOverview={handleResetOverview}
+            onNotify={showToast}
+          />
+        </Suspense>
 
         <aside
           className="side-panel"
@@ -775,36 +799,38 @@ export function App() {
         </aside>
       </main>
 
-      {compareOpen && (
-        <CompareModal
-          items={favoriteItems}
-          siteConfig={siteConfig}
-          onClose={() => setCompareOpen(false)}
-          onRemove={(id) => toggleFavorite(id)}
-          onSelectPlot={(plot) => {
-            setMobileView('map');
-            handleSelectPlot(plot);
-          }}
-          onCopyText={handleCopyText}
-        />
-      )}
+      <Suspense fallback={null}>
+        {compareOpen && (
+          <CompareModal
+            items={favoriteItems}
+            siteConfig={siteConfig}
+            onClose={() => setCompareOpen(false)}
+            onRemove={(id) => toggleFavorite(id)}
+            onSelectPlot={(plot) => {
+              setMobileView('map');
+              handleSelectPlot(plot);
+            }}
+            onCopyText={handleCopyText}
+          />
+        )}
 
-      {quizOpen && (
-        <QuizModal
-          locations={visibleLocations}
-          siteConfig={siteConfig}
-          onClose={() => setQuizOpen(false)}
-          onSelectPlot={(plot) => {
-            setMobileView('map');
-            handleSelectPlot(plot);
-          }}
-          onCopyText={handleCopyText}
-        />
-      )}
+        {quizOpen && (
+          <QuizModal
+            locations={visibleLocations}
+            siteConfig={siteConfig}
+            onClose={() => setQuizOpen(false)}
+            onSelectPlot={(plot) => {
+              setMobileView('map');
+              handleSelectPlot(plot);
+            }}
+            onCopyText={handleCopyText}
+          />
+        )}
 
-      {legalOpen && (
-        <LegalModal onClose={() => setLegalOpen(false)} />
-      )}
+        {legalOpen && (
+          <LegalModal onClose={() => setLegalOpen(false)} />
+        )}
+      </Suspense>
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">

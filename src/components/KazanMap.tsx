@@ -145,6 +145,7 @@ export function KazanMap({
   const plotMarkersRef = useRef<maplibregl.Marker[]>([]);
   const poiMarkersRef = useRef<Array<{ marker: maplibregl.Marker; el: HTMLDivElement }>>([]);
   const routeBoundsRef = useRef<Map<string, maplibregl.LngLatBounds>>(new Map());
+  const cadastreLoadedRef = useRef(false);
   const userMarkerRef = useRef<maplibregl.Marker | null>(null);
   const userCoordsRef = useRef<[number, number] | null>(null);
   const geoWatchIdRef = useRef<number | null>(null);
@@ -192,10 +193,12 @@ export function KazanMap({
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
 
     map.on('load', () => {
-      // Neighboring cadastral parcels from NSPD (appear smoothly when zooming in)
+      const emptyFc = { type: 'FeatureCollection' as const, features: [] };
+
+      // Neighboring cadastral parcels from NSPD (lazy-loaded on zoom / location select to keep startup fast)
       map.addSource('cadastral-context', {
         type: 'geojson',
-        data: `${import.meta.env.BASE_URL}cadastral-context.geojson?v=2`,
+        data: emptyFc,
       });
 
       map.addLayer({
@@ -243,14 +246,15 @@ export function KazanMap({
 
       map.addSource('access-routes', {
         type: 'geojson',
-        data: `${import.meta.env.BASE_URL}routes.geojson?v=9`,
+        data: emptyFc,
       });
 
-      // Cache route bounds per location for one-tap "Проезд" fitBounds
+      // Fetch routes.geojson ONCE and populate both the map source and cached location bounds
       fetch(`${import.meta.env.BASE_URL}routes.geojson?v=9`)
         .then((r) => (r.ok ? r.json() : null))
         .then((fc) => {
           if (!fc?.features) return;
+          (map.getSource('access-routes') as maplibregl.GeoJSONSource | undefined)?.setData(fc);
           const mapBounds = new Map<string, maplibregl.LngLatBounds>();
           for (const feat of fc.features) {
             const locId = feat?.properties?.locationId;
@@ -313,7 +317,34 @@ export function KazanMap({
 
       map.addSource('cadastral-buildings', {
         type: 'geojson',
-        data: `${import.meta.env.BASE_URL}cadastral-buildings.geojson?v=2`,
+        data: emptyFc,
+      });
+
+      const loadHeavyCadastre = () => {
+        if (cadastreLoadedRef.current) return;
+        cadastreLoadedRef.current = true;
+        fetch(`${import.meta.env.BASE_URL}cadastral-buildings.geojson?v=2`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((fc) => {
+            if (fc) {
+              (map.getSource('cadastral-buildings') as maplibregl.GeoJSONSource | undefined)?.setData(fc);
+            }
+          })
+          .catch(() => {});
+        fetch(`${import.meta.env.BASE_URL}cadastral-context.geojson?v=2`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((fc) => {
+            if (fc) {
+              (map.getSource('cadastral-context') as maplibregl.GeoJSONSource | undefined)?.setData(fc);
+            }
+          })
+          .catch(() => {});
+      };
+
+      map.on('zoomend', () => {
+        if (map.getZoom() >= 12.2) {
+          loadHeavyCadastre();
+        }
       });
 
       map.addLayer({
@@ -709,6 +740,26 @@ export function KazanMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
+
+    if (selectedLocation && !cadastreLoadedRef.current) {
+      cadastreLoadedRef.current = true;
+      fetch(`${import.meta.env.BASE_URL}cadastral-buildings.geojson?v=2`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((fc) => {
+          if (fc) {
+            (map.getSource('cadastral-buildings') as maplibregl.GeoJSONSource | undefined)?.setData(fc);
+          }
+        })
+        .catch(() => {});
+      fetch(`${import.meta.env.BASE_URL}cadastral-context.geojson?v=2`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((fc) => {
+          if (fc) {
+            (map.getSource('cadastral-context') as maplibregl.GeoJSONSource | undefined)?.setData(fc);
+          }
+        })
+        .catch(() => {});
+    }
 
     plotMarkersRef.current.forEach((m) => m.remove());
     plotMarkersRef.current = [];
