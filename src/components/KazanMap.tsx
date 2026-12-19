@@ -549,36 +549,54 @@ export function KazanMap({
         },
       });
 
-      // 3D House footprint preview ("Примерить дом на участке")
+      // Flat top-down architectural house footprint preview ("Примерить дом на участке")
       map.addSource('house-preview', {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
       });
       map.addLayer({
-        id: 'house-extrusion',
-        type: 'fill-extrusion',
+        id: 'house-fill',
+        type: 'fill',
         source: 'house-preview',
+        filter: ['in', ['get', 'part'], ['literal', ['house', 'terrace']]],
         paint: {
-          'fill-extrusion-color': [
+          'fill-color': [
             'match',
             ['get', 'part'],
             'terrace',
-            '#D97706',
+            '#F59E0B',
             '#F8FAFC',
           ],
-          'fill-extrusion-height': ['get', 'height'],
-          'fill-extrusion-base': 0,
-          'fill-extrusion-opacity': 0.88,
+          'fill-opacity': [
+            'match',
+            ['get', 'part'],
+            'terrace',
+            0.78,
+            0.85,
+          ],
         },
       });
       map.addLayer({
         id: 'house-outline',
         type: 'line',
         source: 'house-preview',
+        filter: ['in', ['get', 'part'], ['literal', ['house', 'terrace']]],
         paint: {
-          'line-color': '#16425B',
-          'line-width': 2.0,
-          'line-opacity': 0.9,
+          'line-color': '#0F172A',
+          'line-width': 2.4,
+          'line-opacity': 0.94,
+        },
+      });
+      map.addLayer({
+        id: 'house-ridge',
+        type: 'line',
+        source: 'house-preview',
+        filter: ['==', ['get', 'part'], 'ridge'],
+        paint: {
+          'line-color': '#475569',
+          'line-width': 1.5,
+          'line-dasharray': [4, 3],
+          'line-opacity': 0.85,
         },
       });
 
@@ -1374,8 +1392,8 @@ export function KazanMap({
       const isNarrow = window.innerWidth < 960;
       map?.easeTo({
         center: targetPlot?.coords ?? selectedLocation.coords,
-        zoom: 17.5,
-        pitch: 48,
+        zoom: 17.6,
+        pitch: 0,
         padding: isNarrow
           ? { top: 60, bottom: Math.round(window.innerHeight * 0.56), left: 20, right: 20 }
           : { top: 60, bottom: 110, left: 40, right: 40 },

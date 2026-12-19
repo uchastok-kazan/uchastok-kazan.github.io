@@ -115,17 +115,39 @@ export const HOUSE_PRESETS: HousePreset[] = [
   { id: '12x14', label: '12×14 м', areaLabel: '~168 м²', widthM: 12, lengthM: 14 },
 ];
 
-type PolygonFeatureCollection = {
+type HouseFeatureCollection = {
   type: 'FeatureCollection';
-  features: Array<{
-    type: 'Feature';
-    properties: { part: 'house' | 'terrace'; height: number };
-    geometry: {
-      type: 'Polygon';
-      coordinates: [number, number][][];
-    };
-  }>;
+  features: Array<
+    | {
+        type: 'Feature';
+        properties: { part: 'house' | 'terrace' };
+        geometry: {
+          type: 'Polygon';
+          coordinates: [number, number][][];
+        };
+      }
+    | {
+        type: 'Feature';
+        properties: { part: 'ridge' };
+        geometry: {
+          type: 'LineString';
+          coordinates: [number, number][];
+        };
+      }
+  >;
 };
+
+function rotateLocalPoint(
+  center: [number, number],
+  x: number,
+  y: number,
+  angleDeg: number
+): [number, number] {
+  const rad = angleDeg * DEG;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  return fromLocalMeters([x * cos - y * sin, x * sin + y * cos], center);
+}
 
 function makeRotatedRect(
   center: [number, number],
@@ -135,9 +157,6 @@ function makeRotatedRect(
   lM: number,
   angleDeg: number
 ): [number, number][] {
-  const rad = angleDeg * DEG;
-  const cos = Math.cos(rad);
-  const sin = Math.sin(rad);
   const hw = wM / 2;
   const hl = lM / 2;
   const localCorners: [number, number][] = [
@@ -147,22 +166,19 @@ function makeRotatedRect(
     [cxM - hw, cyM + hl],
     [cxM - hw, cyM - hl],
   ];
-  return localCorners.map(([x, y]) => {
-    const rx = x * cos - y * sin;
-    const ry = x * sin + y * cos;
-    return fromLocalMeters([rx, ry], center);
-  });
+  return localCorners.map(([x, y]) => rotateLocalPoint(center, x, y, angleDeg));
 }
 
 /**
- * Builds a real-scale 3D house + terrace GeoJSON centered on the plot.
+ * Builds a flat, real-scale top-down architectural house + terrace GeoJSON
+ * centered on the plot (no 3D extrusion parallax).
  */
 export function buildHouseFootprintGeoJSON(
   center: [number, number],
   widthM: number,
   lengthM: number,
   angleDeg: number
-): PolygonFeatureCollection {
+): HouseFeatureCollection {
   const houseRing = makeRotatedRect(center, 0, 0, widthM, lengthM, angleDeg);
   // Subtle wooden terrace (2.6m deep) attached along one side
   const terraceDepth = 2.6;
@@ -176,18 +192,35 @@ export function buildHouseFootprintGeoJSON(
     angleDeg
   );
 
+  // Subtle architectural ridge line along the longer axis of the house
+  const ridgeLine: [number, number][] =
+    lengthM >= widthM
+      ? [
+          rotateLocalPoint(center, 0, -lengthM / 2, angleDeg),
+          rotateLocalPoint(center, 0, lengthM / 2, angleDeg),
+        ]
+      : [
+          rotateLocalPoint(center, -widthM / 2, 0, angleDeg),
+          rotateLocalPoint(center, widthM / 2, 0, angleDeg),
+        ];
+
   return {
     type: 'FeatureCollection',
     features: [
       {
         type: 'Feature',
-        properties: { part: 'house', height: 4.8 },
+        properties: { part: 'house' },
         geometry: { type: 'Polygon', coordinates: [houseRing] },
       },
       {
         type: 'Feature',
-        properties: { part: 'terrace', height: 0.6 },
+        properties: { part: 'terrace' },
         geometry: { type: 'Polygon', coordinates: [terraceRing] },
+      },
+      {
+        type: 'Feature',
+        properties: { part: 'ridge' },
+        geometry: { type: 'LineString', coordinates: ridgeLine },
       },
     ],
   };
