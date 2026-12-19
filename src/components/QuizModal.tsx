@@ -55,7 +55,13 @@ export function QuizModal({ locations, siteConfig, onClose, onSelectPlot, onCopy
       if (vibe === 'city') {
         score += loc.id === 'borisoglebskoe' ? 45 : loc.id === 'bernovye-kovali' ? 15 : 0;
       } else if (vibe === 'forest') {
-        score += loc.id === 'lesnoe-ozero' || loc.id === 'vysokaya-gora' ? 38 : 5;
+        if (loc.id === 'vysokaya-gora' || loc.id === 'lesnoe-ozero') {
+          score += 38;
+          const forestText = `${plot.title} ${plot.highlights.join(' ')} ${plot.description}`.toLowerCase();
+          if (forestText.includes('лес')) score += 2;
+        } else {
+          score += 5;
+        }
       } else if (vibe === 'village') {
         score += loc.id === 'bernovye-kovali' || loc.id === 'obuhovo' || loc.id === 'vysokaya-gora' ? 38 : 10;
       } else if (vibe === 'best-price') {
@@ -66,7 +72,43 @@ export function QuizModal({ locations, siteConfig, onClose, onSelectPlot, onCopy
     });
 
     scored.sort((a, b) => b.score - a.score || a.plot.price - b.plot.price);
-    return scored.slice(0, 4);
+
+    // Diversify results across top-scoring locations so one large settlement (e.g. 19 plots)
+    // doesn't crowd out equally matching locations (like Vysokaya Gora or Obukhovo).
+    const maxScore = scored[0]?.score ?? 0;
+    const byLoc = new Map<string, typeof scored>();
+    for (const item of scored) {
+      if (item.score < maxScore - 6) continue;
+      const arr = byLoc.get(item.loc.id) ?? [];
+      arr.push(item);
+      byLoc.set(item.loc.id, arr);
+    }
+
+    const picked: typeof scored = [];
+    const pickedIds = new Set<string>();
+    const locQueues = Array.from(byLoc.values());
+    let round = 0;
+    while (picked.length < 4 && locQueues.some((q) => round < q.length)) {
+      for (const q of locQueues) {
+        if (picked.length >= 4) break;
+        const item = q[round];
+        if (item && !pickedIds.has(item.plot.id)) {
+          picked.push(item);
+          pickedIds.add(item.plot.id);
+        }
+      }
+      round += 1;
+    }
+
+    for (const item of scored) {
+      if (picked.length >= 4) break;
+      if (!pickedIds.has(item.plot.id)) {
+        picked.push(item);
+        pickedIds.add(item.plot.id);
+      }
+    }
+
+    return picked;
   }, [locations, budget, area, vibe]);
 
   const buildQuizText = () => {
@@ -166,7 +208,7 @@ export function QuizModal({ locations, siteConfig, onClose, onSelectPlot, onCopy
           <div className="quiz-options">
             {[
               { id: 'city' as const, title: 'Городская прописка Казани', sub: 'Пос. Борисоглебское, автобус № 42' },
-              { id: 'forest' as const, title: 'Рядом лес, природа и озеро', sub: 'КП Лесное Озеро и Высокая Гора у леса' },
+              { id: 'forest' as const, title: 'Рядом лес и природа', sub: 'КП Лесное Озеро и Высокая Гора у леса' },
               { id: 'village' as const, title: 'Асфальт и жилой посёлок', sub: 'Берновые Ковали, Обухово, Высокая Гора' },
               { id: 'best-price' as const, title: 'Максимально выгодная цена', sub: 'Лучшие варианты по цене за сотку' },
             ].map((opt) => (

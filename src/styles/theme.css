@@ -151,14 +151,42 @@ a:focus-visible {
   letter-spacing: -0.015em;
   line-height: 1.1;
   color: #146C43;
-  background: linear-gradient(135deg, #0F5C3A 0%, #168553 58%, #1EA366 100%);
+  background: linear-gradient(
+    110deg,
+    #0C4730 0%,
+    #146F48 38%,
+    #239B64 47%,
+    #D6B253 50%,
+    #239B64 53%,
+    #146F48 62%,
+    #0C4730 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 0;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+  animation: vuBrandSheen 6.5s ease-in-out infinite;
   white-space: nowrap;
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
+}
+
+@keyframes vuBrandSheen {
+  0%, 48% {
+    background-position: 100% 0;
+  }
+  88%, 100% {
+    background-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-title {
+    animation: none;
+    background-position: 100% 0;
+  }
 }
 
 .brand-line {
@@ -1630,16 +1658,19 @@ a:focus-visible {
 
   .brand-btn {
     gap: 6px;
+    padding-left: 8px;
+    margin-left: 2px;
   }
 
   .brand-title {
     font-size: 14.5px;
-    line-height: 1.04;
+    line-height: 1.08;
     white-space: normal;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
+    align-items: center;
+    text-align: center;
+    gap: 1px;
   }
 
   .brand-line {
