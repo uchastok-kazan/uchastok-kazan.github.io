@@ -635,20 +635,55 @@ export function KazanMap({
         },
       });
 
-      // Infrastructure rays from active plot to nearby schools/mosque/clinics/shops
-      map.addSource('story-rays', {
+      // Rare topographic contour lines (step 5m, index 10m) shown ONLY on "Рельеф 3D" tab
+      map.addSource('terrain-contours', {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
       });
+      fetch(`${import.meta.env.BASE_URL}contours.geojson?v=1`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((fc) => {
+          if (fc) {
+            (map.getSource('terrain-contours') as maplibregl.GeoJSONSource | undefined)?.setData(fc);
+          }
+        })
+        .catch(() => {});
+
       map.addLayer({
-        id: 'story-rays-line',
+        id: 'terrain-contours-minor',
         type: 'line',
-        source: 'story-rays',
+        source: 'terrain-contours',
+        layout: { visibility: 'none' },
+        filter: ['all', ['==', ['get', 'major'], false], ['==', ['get', 'locationId'], '__none__']],
         paint: {
-          'line-color': ['case', ['==', ['get', 'focused'], true], '#EA580C', '#0284C7'],
-          'line-width': ['case', ['==', ['get', 'focused'], true], 3.8, 2.1],
-          'line-dasharray': [3, 2],
-          'line-opacity': ['case', ['==', ['get', 'focused'], true], 0.98, 0.72],
+          'line-color': [
+            'match',
+            ['get', 'band'],
+            'high', '#FCD34D',
+            'low', '#7DD3FC',
+            '#FEF9C3',
+          ],
+          'line-width': 1.15,
+          'line-dasharray': [4, 2],
+          'line-opacity': 0.65,
+        },
+      });
+      map.addLayer({
+        id: 'terrain-contours-major',
+        type: 'line',
+        source: 'terrain-contours',
+        layout: { visibility: 'none' },
+        filter: ['all', ['==', ['get', 'major'], true], ['==', ['get', 'locationId'], '__none__']],
+        paint: {
+          'line-color': [
+            'match',
+            ['get', 'band'],
+            'high', '#FBBF24',
+            'low', '#38BDF8',
+            '#FFFFFF',
+          ],
+          'line-width': 2.1,
+          'line-opacity': 0.92,
         },
       });
 
@@ -1227,22 +1262,32 @@ export function KazanMap({
     mapReady,
   ]);
 
-  // Sync Story Mode ("История участка") overlays, 3D terrain, rays and camera choreography
+  // Sync Story Mode ("История участка") overlays, 3D terrain + contours, and camera choreography
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
 
     const emptyFC = { type: 'FeatureCollection' as const, features: [] };
     const radiusSrc = map.getSource('story-radius') as maplibregl.GeoJSONSource | undefined;
-    const raysSrc = map.getSource('story-rays') as maplibregl.GeoJSONSource | undefined;
+
+    const setContoursVisible = (visible: boolean, locId = '__none__') => {
+      if (map.getLayer('terrain-contours-minor')) {
+        map.setLayoutProperty('terrain-contours-minor', 'visibility', visible ? 'visible' : 'none');
+        map.setFilter('terrain-contours-minor', ['all', ['==', ['get', 'major'], false], ['==', ['get', 'locationId'], locId]]);
+      }
+      if (map.getLayer('terrain-contours-major')) {
+        map.setLayoutProperty('terrain-contours-major', 'visibility', visible ? 'visible' : 'none');
+        map.setFilter('terrain-contours-major', ['all', ['==', ['get', 'major'], true], ['==', ['get', 'locationId'], locId]]);
+      }
+    };
 
     if (!storyTab || !selectedPlot || !selectedLocation) {
       map.setTerrain(null);
       if (map.getLayer('terrain-hillshade')) {
         map.setLayoutProperty('terrain-hillshade', 'visibility', 'none');
       }
+      setContoursVisible(false);
       radiusSrc?.setData(emptyFC);
-      raysSrc?.setData(emptyFC);
       return;
     }
 
@@ -1252,17 +1297,19 @@ export function KazanMap({
       ? { top: 68, bottom: Math.round(window.innerHeight * 0.48), left: 18, right: 18 }
       : { top: 68, bottom: 72, left: 40, right: 40 };
 
-    // 1. Real 3D DEM terrain ONLY on "Рельеф 3D" tab
+    // 1. Real 3D DEM terrain + rare 5m contours ONLY on "Рельеф 3D" tab
     if (storyTab === 'terrain') {
       map.setTerrain({ source: 'aws-terrarium', exaggeration: 2.3 });
       if (map.getLayer('terrain-hillshade')) {
         map.setLayoutProperty('terrain-hillshade', 'visibility', 'visible');
       }
+      setContoursVisible(true, selectedLocation.id);
     } else {
       map.setTerrain(null);
       if (map.getLayer('terrain-hillshade')) {
         map.setLayoutProperty('terrain-hillshade', 'visibility', 'none');
       }
+      setContoursVisible(false);
     }
 
     // 2. 300m neighborhood radius ring ONLY on "Застройка" tab
@@ -1272,31 +1319,11 @@ export function KazanMap({
       radiusSrc?.setData(emptyFC);
     }
 
-    // 3. Infrastructure rays ONLY on "Школы и рядом" tab
-    if (storyTab === 'schools' && insight) {
-      raysSrc?.setData({
-        type: 'FeatureCollection',
-        features: insight.infrastructure.items.map((item) => ({
-          type: 'Feature' as const,
-          properties: {
-            id: item.id,
-            focused: focusedPoiId === item.id,
-          },
-          geometry: {
-            type: 'LineString' as const,
-            coordinates: [selectedPlot.coords, item.coords],
-          },
-        })),
-      });
-    } else {
-      raysSrc?.setData(emptyFC);
-    }
-
-      // Show POIs immediately if entering schools story tab and highlight focused POI
-      poiMarkersRef.current.forEach(({ el }) => {
-        el.style.display = map.getZoom() >= 11.8 || storyTab === 'schools' ? 'inline-flex' : 'none';
-        el.classList.toggle('is-focused', storyTab === 'schools' && Boolean(focusedPoiId) && el.dataset.poiId === focusedPoiId);
-      });
+    // 3. Show POIs immediately if entering schools story tab (no straight air-lines; markers only!)
+    poiMarkersRef.current.forEach(({ el }) => {
+      el.style.display = map.getZoom() >= 11.8 || storyTab === 'schools' ? 'inline-flex' : 'none';
+      el.classList.toggle('is-focused', storyTab === 'schools' && Boolean(focusedPoiId) && el.dataset.poiId === focusedPoiId);
+    });
 
       const easeBoundsSafe = (
         b: maplibregl.LngLatBounds,

@@ -13,8 +13,8 @@ export const STORY_TABS: StoryTabMeta[] = [
   { id: 'overview', shortLabel: 'Обзор', title: 'Главное об участке' },
   { id: 'buildable', shortLabel: 'Пятно дома', title: 'Где встанет дом (вид сверху)' },
   { id: 'neighborhood', shortLabel: 'Застройка', title: 'Соседи и построенные дома' },
-  { id: 'schools', shortLabel: 'Школы', title: 'Школы, мечеть, аптеки, магазины' },
-  { id: 'terrain', shortLabel: 'Рельеф 3D', title: 'Высота и 3D-рельеф местности' },
+  { id: 'schools', shortLabel: 'Инфраструктура', title: 'Ближайшая инфраструктура' },
+  { id: 'terrain', shortLabel: 'Рельеф 3D', title: 'Рельеф и горизонтали' },
   { id: 'nature', shortLabel: 'Природа', title: 'Окружение, дорога и солнце' },
 ];
 
@@ -46,11 +46,9 @@ export interface PlotInsight {
     summary: string;
   };
   terrain: {
-    elevationM: number;
-    areaMinM: number;
-    areaMaxM: number;
-    areaRangeM: number;
     slopeLabel: string;
+    drainageLabel: string;
+    foundationLabel: string;
     summary: string;
   };
   infrastructure: {

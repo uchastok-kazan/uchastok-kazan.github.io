@@ -227,8 +227,8 @@ export function buildHouseFootprintGeoJSON(
 }
 
 /**
- * Computes an inset polygon inside the plot boundary representing the allowed
- * buildable zone (~3m setback from boundaries) for top-down GZU-style visualization.
+ * Computes an exact perpendicular inward-offset polygon inside the plot boundary
+ * representing the buildable zone (true geometric setbackM meters from every side).
  */
 export function buildBuildableZoneGeoJSON(
   polygon?: [number, number][],
@@ -244,22 +244,89 @@ export function buildBuildableZoneGeoJSON(
   if (!polygon || polygon.length < 4) {
     return { type: 'FeatureCollection', features: [] };
   }
-  const ring = polygon.slice(0, -1);
-  if (ring.length < 3) return { type: 'FeatureCollection', features: [] };
+  const rawRing = polygon.slice(0, -1);
+  if (rawRing.length < 3) return { type: 'FeatureCollection', features: [] };
 
   const origin: [number, number] = [
-    ring.reduce((s, p) => s + p[0], 0) / ring.length,
-    ring.reduce((s, p) => s + p[1], 0) / ring.length,
+    rawRing.reduce((s, p) => s + p[0], 0) / rawRing.length,
+    rawRing.reduce((s, p) => s + p[1], 0) / rawRing.length,
   ];
-  const pts = ring.map((p) => toLocalMeters(p, origin));
+  const rawPts = rawRing.map((p) => toLocalMeters(p, origin));
 
-  // Scale each vertex inward toward centroid by distance corresponding to setbackM
-  const insetPts = pts.map(([x, y]) => {
-    const dist = Math.hypot(x, y);
-    if (dist <= setbackM + 1.5) return [x * 0.45, y * 0.45] as [number, number];
-    const scale = Math.max(0.45, (dist - setbackM) / dist);
-    return [x * scale, y * scale] as [number, number];
-  });
+  // Merge nearly-collinear cadastral micro-vertices (< 8 deg turn) so edge normals are clean
+  const simplified: [number, number][] = [];
+  for (let i = 0; i < rawPts.length; i++) {
+    const prev = rawPts[(i - 1 + rawPts.length) % rawPts.length];
+    const cur = rawPts[i];
+    const next = rawPts[(i + 1) % rawPts.length];
+    const v1x = cur[0] - prev[0];
+    const v1y = cur[1] - prev[1];
+    const v2x = next[0] - cur[0];
+    const v2y = next[1] - cur[1];
+    const l1 = Math.hypot(v1x, v1y);
+    const l2 = Math.hypot(v2x, v2y);
+    if (l1 < 0.3 || l2 < 0.3) continue;
+    const cosA = Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (l1 * l2)));
+    if (Math.acos(cosA) / DEG >= 8) {
+      simplified.push(cur);
+    }
+  }
+  const pts = simplified.length >= 3 ? [...simplified] : [...rawPts];
+
+  // Ensure counter-clockwise winding so left normal (-dy, dx) always points strictly inward
+  const signedArea = (poly: [number, number][]) => {
+    let a = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const [x1, y1] = poly[i];
+      const [x2, y2] = poly[(i + 1) % poly.length];
+      a += x1 * y2 - x2 * y1;
+    }
+    return a / 2;
+  };
+  if (signedArea(pts) < 0) pts.reverse();
+
+  // Offset every edge inward by exact setbackM meters and intersect consecutive offset lines
+  const n = pts.length;
+  const shiftedLines: Array<{ p: [number, number]; d: [number, number] }> = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[i];
+    const b = pts[(i + 1) % n];
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy);
+    if (len < 0.1) continue;
+    const nx = -dy / len;
+    const ny = dx / len;
+    shiftedLines.push({
+      p: [a[0] + nx * setbackM, a[1] + ny * setbackM],
+      d: [dx / len, dy / len],
+    });
+  }
+
+  if (shiftedLines.length < 3) {
+    return { type: 'FeatureCollection', features: [] };
+  }
+
+  const insetPts: [number, number][] = [];
+  const m = shiftedLines.length;
+  for (let i = 0; i < m; i++) {
+    const l1 = shiftedLines[(i - 1 + m) % m];
+    const l2 = shiftedLines[i];
+    const cross = l1.d[0] * l2.d[1] - l1.d[1] * l2.d[0];
+    if (Math.abs(cross) < 1e-4) {
+      insetPts.push(l2.p);
+      continue;
+    }
+    const rx = l2.p[0] - l1.p[0];
+    const ry = l2.p[1] - l1.p[1];
+    const t = (rx * l2.d[1] - ry * l2.d[0]) / cross;
+    insetPts.push([l1.p[0] + t * l1.d[0], l1.p[1] + t * l1.d[1]]);
+  }
+
+  // Guard against inverted polygon on ultra-narrow plots
+  if (signedArea(insetPts) <= 10) {
+    return { type: 'FeatureCollection', features: [] };
+  }
 
   const geoRing = insetPts.map((xy) => fromLocalMeters(xy, origin));
   geoRing.push(geoRing[0]);

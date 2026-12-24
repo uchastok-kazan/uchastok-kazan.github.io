@@ -296,22 +296,28 @@ export function PlotStoryPanel({
         </div>
       )}
 
-      {/* TAB 5: REAL 3D TERRAIN & ELEVATION */}
+      {/* TAB 5: REAL 3D TERRAIN & CONTOUR LINES */}
       {activeTab === 'terrain' && (
         <div className="story-body">
           <div className="story-metrics">
             <div className="story-metric">
-              <span>Высота н.у.м.</span>
-              <strong className="tabular">{insight.terrain.elevationM} м</strong>
-            </div>
-            <div className="story-metric">
-              <span>Перепад вокруг</span>
-              <strong className="tabular">{insight.terrain.areaRangeM} м</strong>
-            </div>
-            <div className="story-metric">
-              <span>Участок</span>
+              <span>Рельеф</span>
               <strong>{insight.terrain.slopeLabel}</strong>
             </div>
+            <div className="story-metric">
+              <span>Вода</span>
+              <strong>{insight.terrain.drainageLabel}</strong>
+            </div>
+            <div className="story-metric">
+              <span>Фундамент</span>
+              <strong>{insight.terrain.foundationLabel}</strong>
+            </div>
+          </div>
+
+          <div className="story-legend">
+            <span><i className="leg-dot is-cnt-high" /> Выше участка</span>
+            <span><i className="leg-dot is-cnt-mid" /> Уровень участка</span>
+            <span><i className="leg-dot is-cnt-low" /> Ниже участка</span>
           </div>
 
           <p className="story-summary">{insight.terrain.summary}</p>
@@ -319,7 +325,7 @@ export function PlotStoryPanel({
           <div className="story-hint-box">
             <Compass size={14} strokeWidth={2.1} />
             <span>
-              Включён 3D-рельеф местности — покрутите карту пальцами или мышкой, чтобы увидеть холмы и склоны вокруг участка.
+              Горизонтали показаны с шагом 5 м — чем реже линии, тем спокойнее и ровнее склон. Покрутите карту пальцами или мышкой.
             </span>
           </div>
         </div>

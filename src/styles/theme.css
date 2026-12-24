@@ -4042,6 +4042,9 @@ a:focus-visible {
 .leg-dot.is-terrace { background: #F59E0B; border: 1.5px solid #0F172A; }
 .leg-dot.is-nspd-house { background: #F59E0B; border: 1.5px solid #92400E; }
 .leg-dot.is-radius { background: rgba(245, 158, 11, 0.16); border: 1.5px dashed #D97706; border-radius: 999px; }
+.leg-dot.is-cnt-high { background: #FBBF24; border: 1px solid #B45309; height: 4px; width: 14px; border-radius: 999px; }
+.leg-dot.is-cnt-mid { background: #E2E8F0; border: 1px solid #64748B; height: 4px; width: 14px; border-radius: 999px; }
+.leg-dot.is-cnt-low { background: #38BDF8; border: 1px solid #0284C7; height: 4px; width: 14px; border-radius: 999px; }
 
 .story-poi-list {
   display: flex;
@@ -4167,7 +4170,7 @@ a:focus-visible {
 
 .story-nav-footer {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
+  grid-template-columns: auto 1fr;
   gap: 8px;
   padding-top: 4px;
 }
@@ -4178,7 +4181,7 @@ a:focus-visible {
   color: var(--ink);
   border-radius: 12px;
   padding: 9px 11px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;

@@ -158,7 +158,7 @@ export function PlotDetail({
               <strong>
                 <Sparkles size={13} strokeWidth={2.3} /> Интерактивный разбор участка
               </strong>
-              <span>6 экранов на карте: пятно дома, застройка, школы и 3D-рельеф</span>
+              <span>6 экранов на карте: пятно дома, застройка, инфраструктура и 3D-рельеф</span>
             </span>
           </button>
           <div className="story-launch-shortcuts">
@@ -166,7 +166,7 @@ export function PlotDetail({
             <button type="button" onClick={() => onOpenStory('neighborhood')}>
               Застройка ({insight.neighborhood.houses300m})
             </button>
-            <button type="button" onClick={() => onOpenStory('schools')}>Школы</button>
+            <button type="button" onClick={() => onOpenStory('schools')}>Инфраструктура</button>
             <button type="button" onClick={() => onOpenStory('terrain')}>Рельеф 3D</button>
           </div>
         </div>
