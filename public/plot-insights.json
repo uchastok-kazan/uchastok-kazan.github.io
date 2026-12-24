@@ -105,16 +105,16 @@
           },
           {
             "id": "ber-bus",
-            "label": "Остановка автобуса № 93 (Шигали)",
+            "label": "Остановка «Берновые Ковали» (авт. № 93)",
             "kind": "bus",
             "coords": [
-              49.0369,
-              55.9701
+              49.041767,
+              55.986998
             ],
-            "distM": 3946,
-            "distLabel": "3,9 км",
-            "driveMin": 8,
-            "walkMin": null
+            "distM": 1084,
+            "distLabel": "1,1 км",
+            "driveMin": 2,
+            "walkMin": 14
           },
           {
             "id": "ber-magnit",
@@ -259,16 +259,16 @@
           },
           {
             "id": "ber-bus",
-            "label": "Остановка автобуса № 93 (Шигали)",
+            "label": "Остановка «Берновые Ковали» (авт. № 93)",
             "kind": "bus",
             "coords": [
-              49.0369,
-              55.9701
+              49.041767,
+              55.986998
             ],
-            "distM": 3922,
-            "distLabel": "3,9 км",
-            "driveMin": 8,
-            "walkMin": null
+            "distM": 1060,
+            "distLabel": "1,1 км",
+            "driveMin": 2,
+            "walkMin": 14
           },
           {
             "id": "ber-magnit",
@@ -413,16 +413,16 @@
           },
           {
             "id": "ber-bus",
-            "label": "Остановка автобуса № 93 (Шигали)",
+            "label": "Остановка «Берновые Ковали» (авт. № 93)",
             "kind": "bus",
             "coords": [
-              49.0369,
-              55.9701
+              49.041767,
+              55.986998
             ],
-            "distM": 3869,
-            "distLabel": "3,9 км",
-            "driveMin": 8,
-            "walkMin": null
+            "distM": 1007,
+            "distLabel": "1,0 км",
+            "driveMin": 2,
+            "walkMin": 13
           },
           {
             "id": "ber-magnit",
@@ -576,6 +576,19 @@
             "distM": 2108,
             "distLabel": "2,1 км",
             "driveMin": 4,
+            "walkMin": null
+          },
+          {
+            "id": "obu-bus",
+            "label": "Остановка «Обухово»",
+            "kind": "bus",
+            "coords": [
+              49.418636,
+              55.609421
+            ],
+            "distM": 3319,
+            "distLabel": "3,3 км",
+            "driveMin": 6,
             "walkMin": null
           },
           {

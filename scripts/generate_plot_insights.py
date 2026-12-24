@@ -34,7 +34,7 @@ POIS = [
     {"id": "avia-gym33", "loc": "bernovye-kovali", "label": "Гимназия № 33 (Авиастроительный)", "kind": "edu", "coords": [49.084803, 55.865375]},
     {"id": "ber-ds-aygul", "loc": "bernovye-kovali", "label": "Детский сад «Айгуль» (Шигали)", "kind": "edu", "coords": [49.039407, 55.968404]},
     {"id": "ber-ds-balachak", "loc": "bernovye-kovali", "label": "Детский сад «Балачак» (Шигали)", "kind": "edu", "coords": [49.012335, 55.971174]},
-    {"id": "ber-bus", "loc": "bernovye-kovali", "label": "Остановка автобуса № 93 (Шигали)", "kind": "bus", "coords": [49.0369, 55.9701]},
+    {"id": "ber-bus", "loc": "bernovye-kovali", "label": "Остановка «Берновые Ковали» (авт. № 93)", "kind": "bus", "coords": [49.041767, 55.986998]},
     {"id": "ber-magnit", "loc": "bernovye-kovali", "label": "Магазин «Магнит» по дороге", "kind": "shop", "coords": [49.036709, 55.970483]},
 
     # === 3. д. Обухово (Обухово, Сокуры, Кирби, Каипы, Большие Кабаны — только ближайшие до 20 км) ===
@@ -45,6 +45,7 @@ POIS = [
     {"id": "obu-ds-kaipy", "loc": "obuhovo", "label": "Детский сад «Теремок» (д. Каипы)", "kind": "edu", "coords": [49.478628, 55.57698]},
     {"id": "obu-ds-bkaban", "loc": "obuhovo", "label": "Детский сад «Ладушки» (Б. Кабаны)", "kind": "edu", "coords": [49.3001, 55.651998]},
     {"id": "obu-pharm", "loc": "obuhovo", "label": "Аптека «Апрель» (Обухово)", "kind": "med", "coords": [49.434214, 55.614271]},
+    {"id": "obu-bus", "loc": "obuhovo", "label": "Остановка «Обухово»", "kind": "bus", "coords": [49.418636, 55.609421]},
     {"id": "obu-5ka-1", "loc": "obuhovo", "label": "Пятёрочка (Обухово)", "kind": "shop", "coords": [49.434506, 55.614105]},
 
     # === 4. с. Высокая Гора (с. Высокая Гора, ст. Высокая Гора, д. Эстачи) ===

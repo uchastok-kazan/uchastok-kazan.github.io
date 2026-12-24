@@ -30,7 +30,7 @@ export const INFRASTRUCTURE_POIS: InfraPoi[] = [
   { id: 'ber-sch-bishnya', label: 'Школа и детсад (Бишня)', kind: 'edu', coords: [48.932602, 55.998013] },
   { id: 'ber-ds-aygul', label: 'Детсад «Айгуль»', kind: 'edu', coords: [49.039407, 55.968404] },
   { id: 'ber-ds-balachak', label: 'Детсад «Балачак»', kind: 'edu', coords: [49.012335, 55.971174] },
-  { id: 'ber-bus', label: 'Ост. авт. № 93', kind: 'bus', coords: [49.0369, 55.9701] },
+  { id: 'ber-bus', label: 'Ост. Берновые Ковали (93)', kind: 'bus', coords: [49.041767, 55.986998] },
   { id: 'ber-magnit', label: 'Магнит (Шигали)', kind: 'shop', coords: [49.036709, 55.970483] },
 
   // д. Обухово / с. Сокуры / с. Кирби / д. Каипы / с. Большие Кабаны
@@ -41,6 +41,7 @@ export const INFRASTRUCTURE_POIS: InfraPoi[] = [
   { id: 'obu-ds-kaipy', label: 'Детсад «Теремок» (Каипы)', kind: 'edu', coords: [49.478628, 55.57698] },
   { id: 'obu-ds-bkaban', label: 'Детсад «Ладушки»', kind: 'edu', coords: [49.3001, 55.651998] },
   { id: 'obu-pharm', label: 'Аптека «Апрель»', kind: 'med', coords: [49.434214, 55.614271] },
+  { id: 'obu-bus', label: 'Ост. Обухово', kind: 'bus', coords: [49.418636, 55.609421] },
   { id: 'obu-5ka-1', label: 'Пятёрочка (Обухово)', kind: 'shop', coords: [49.434506, 55.614105] },
 
   // с. Высокая Гора / ст. Высокая Гора / д. Эстачи
