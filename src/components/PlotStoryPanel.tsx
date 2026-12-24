@@ -331,7 +331,7 @@ export function PlotStoryPanel({
         </div>
       )}
 
-      {/* TAB 6: NATURE, DRIVE ROUTES & SUN */}
+      {/* TAB 6: NATURE — LAKES, RIVERS, FORESTS & SUN */}
       {activeTab === 'nature' && (
         <div className="story-body">
           <div className="story-tag-row">
@@ -342,13 +342,32 @@ export function PlotStoryPanel({
 
           <p className="story-summary">{insight.nature.summary}</p>
 
-          <div className="story-quick-facts">
-            {insight.nature.keyPoints.map((kp) => (
-              <div key={kp.label} className="story-fact-row">
-                <span>{kp.label}</span>
-                <strong className="tabular">{kp.time}</strong>
-              </div>
-            ))}
+          <div className="story-poi-list">
+            {(insight.nature.spots ?? []).map((sp) => {
+              const isFocused = focusedPoiId === sp.id;
+              return (
+                <button
+                  key={sp.id}
+                  type="button"
+                  className={`story-poi-row ${isFocused ? 'active' : ''}`}
+                  onClick={() => {
+                    trackEvent('story_nature_focus', { plot: plot.id, spot: sp.id });
+                    onFocusPoi(isFocused ? null : sp.id);
+                  }}
+                >
+                  <div className="story-poi-main">
+                    <span className={`story-poi-tag ${sp.kind === 'water' ? 'is-water' : 'is-forest'}`}>
+                      {sp.kind === 'water' ? 'Вода · Озеро / Река' : 'Лес и природа'}
+                    </span>
+                    <strong className="story-poi-name">{sp.label}</strong>
+                  </div>
+                  <div className="story-poi-dist tabular">
+                    <span>{sp.distLabel}</span>
+                  </div>
+                  <MapPin size={14} className="story-poi-pin" />
+                </button>
+              );
+            })}
           </div>
 
           <button

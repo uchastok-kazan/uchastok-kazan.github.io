@@ -178,6 +178,7 @@ export function KazanMap({
   const orbitRafRef = useRef<number | null>(null);
   const routeAnimRafRef = useRef<number | null>(null);
   const sunMarkersRef = useRef<maplibregl.Marker[]>([]);
+  const natureMarkersRef = useRef<Array<{ marker: maplibregl.Marker; el: HTMLDivElement }>>([]);
   const edgeMarkersRef = useRef<Array<{ marker: maplibregl.Marker; el: HTMLDivElement }>>([]);
   const storyTabRef = useRef<StoryTabId | null>(storyTab);
   storyTabRef.current = storyTab;
@@ -742,7 +743,8 @@ export function KazanMap({
       // and plot side-length labels (shown automatically at zoom >= 15.6)
       const syncZoomVisibility = () => {
         const z = map.getZoom();
-        const showPoi = z >= 11.8 || storyTabRef.current === 'schools';
+        const showPoi =
+          storyTabRef.current === 'nature' ? false : z >= 11.8 || storyTabRef.current === 'schools';
         poiMarkersRef.current.forEach(({ el }) => {
           el.style.display = showPoi ? 'inline-flex' : 'none';
         });
@@ -784,6 +786,8 @@ export function KazanMap({
       }
       sunMarkersRef.current.forEach((m) => m.remove());
       sunMarkersRef.current = [];
+      natureMarkersRef.current.forEach(({ marker }) => marker.remove());
+      natureMarkersRef.current = [];
       edgeMarkersRef.current.forEach(({ marker }) => marker.remove());
       edgeMarkersRef.current = [];
       userMarkerRef.current?.remove();
@@ -1281,12 +1285,27 @@ export function KazanMap({
       }
     };
 
+    const clearNatureMarkers = () => {
+      natureMarkersRef.current.forEach(({ marker }) => marker.remove());
+      natureMarkersRef.current = [];
+    };
+
+    const setRoutesOpacity = (show: boolean) => {
+      if (map.getLayer('routes-casing') && map.getLayer('routes-primary') && map.getLayer('routes-alt')) {
+        map.setPaintProperty('routes-casing', 'line-opacity', show ? 0.92 : 0);
+        map.setPaintProperty('routes-primary', 'line-opacity', show ? 0.98 : 0);
+        map.setPaintProperty('routes-alt', 'line-opacity', show ? 0.98 : 0);
+      }
+    };
+
     if (!storyTab || !selectedPlot || !selectedLocation) {
       map.setTerrain(null);
       if (map.getLayer('terrain-hillshade')) {
         map.setLayoutProperty('terrain-hillshade', 'visibility', 'none');
       }
       setContoursVisible(false);
+      clearNatureMarkers();
+      setRoutesOpacity(true);
       radiusSrc?.setData(emptyFC);
       return;
     }
@@ -1319,11 +1338,32 @@ export function KazanMap({
       radiusSrc?.setData(emptyFC);
     }
 
-    // 3. Show POIs immediately if entering schools story tab (no straight air-lines; markers only!)
+    // 3. Show POIs ONLY on "Инфраструктура" (hide on "Природа" so lakes/rivers/forests take center stage!)
     poiMarkersRef.current.forEach(({ el }) => {
-      el.style.display = map.getZoom() >= 11.8 || storyTab === 'schools' ? 'inline-flex' : 'none';
+      const showPoi = storyTab === 'nature' ? false : map.getZoom() >= 11.8 || storyTab === 'schools';
+      el.style.display = showPoi ? 'inline-flex' : 'none';
       el.classList.toggle('is-focused', storyTab === 'schools' && Boolean(focusedPoiId) && el.dataset.poiId === focusedPoiId);
     });
+
+    // 3b. Nature markers (lakes, rivers, forests) ONLY on "Природа" tab + hide driving routes there!
+    clearNatureMarkers();
+    setRoutesOpacity(storyTab !== 'nature');
+    if (storyTab === 'nature' && insight?.nature?.spots?.length) {
+      const WATER_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>';
+      const TREE_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z"/><path d="M12 22v-3"/></svg>';
+      insight.nature.spots.forEach((sp) => {
+        const el = document.createElement('div');
+        el.className = `vu-nature vu-nature--${sp.kind} ${focusedPoiId === sp.id ? 'is-focused' : ''}`;
+        el.innerHTML = `
+          <span class="vu-nature-dot" aria-hidden="true">${sp.kind === 'water' ? WATER_SVG : TREE_SVG}</span>
+          <span class="vu-nature-label">${sp.label}</span>
+        `;
+        const marker = new maplibregl.Marker({ element: el, anchor: 'left', offset: [-13, 0] })
+          .setLngLat(sp.coords)
+          .addTo(map);
+        natureMarkersRef.current.push({ marker, el });
+      });
+    }
 
       const easeBoundsSafe = (
         b: maplibregl.LngLatBounds,
@@ -1418,12 +1458,18 @@ export function KazanMap({
         padding: storyPad,
         duration: reducedMotion ? 0 : 900,
       });
-    } else if (storyTab === 'nature') {
+    } else if (storyTab === 'nature' && insight) {
       setLayerMode('scheme');
-      const bounds = routeBoundsRef.current.get(selectedLocation.id);
-      if (bounds) {
-        easeBoundsSafe(bounds, 13.8, 9.4, 800);
+      const spots = insight.nature.spots ?? [];
+      const targetSpot = focusedPoiId ? spots.find((s) => s.id === focusedPoiId) : null;
+      const b = new maplibregl.LngLatBounds();
+      b.extend(selectedPlot.coords);
+      if (targetSpot) {
+        b.extend(targetSpot.coords);
+      } else {
+        spots.forEach((s) => b.extend(s.coords));
       }
+      easeBoundsSafe(b, targetSpot ? 14.5 : 13.4, 10.5, 800);
     }
   }, [storyTab, focusedPoiId, selectedPlot, selectedLocation, mapReady, reducedMotion]);
 

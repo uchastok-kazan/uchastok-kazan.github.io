@@ -15,7 +15,7 @@ export const STORY_TABS: StoryTabMeta[] = [
   { id: 'neighborhood', shortLabel: 'Застройка', title: 'Соседи и построенные дома' },
   { id: 'schools', shortLabel: 'Инфраструктура', title: 'Ближайшая инфраструктура' },
   { id: 'terrain', shortLabel: 'Рельеф 3D', title: 'Рельеф местности' },
-  { id: 'nature', shortLabel: 'Природа', title: 'Окружение, дорога и солнце' },
+  { id: 'nature', shortLabel: 'Природа', title: 'Озёра, реки, лес и солнце' },
 ];
 
 export interface PlotInfraItem {
@@ -27,6 +27,14 @@ export interface PlotInfraItem {
   distLabel: string;
   driveMin: number;
   walkMin: number | null;
+}
+
+export interface PlotNatureSpot {
+  id: string;
+  label: string;
+  kind: 'water' | 'forest';
+  coords: [number, number];
+  distLabel: string;
 }
 
 export interface PlotInsight {
@@ -58,6 +66,7 @@ export interface PlotInsight {
   nature: {
     tags: string[];
     keyPoints: Array<{ label: string; time: string }>;
+    spots: PlotNatureSpot[];
     summary: string;
   };
 }

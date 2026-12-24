@@ -4093,6 +4093,56 @@ a:focus-visible {
 .story-poi-tag.is-mosque { background: rgba(5, 150, 105, 0.13); color: #047857; }
 .story-poi-tag.is-bus { background: rgba(124, 58, 237, 0.12); color: #6D28D9; }
 .story-poi-tag.is-shop { background: rgba(217, 119, 6, 0.13); color: #B45309; }
+.story-poi-tag.is-water { background: rgba(2, 132, 199, 0.14); color: #0369A1; }
+.story-poi-tag.is-forest { background: rgba(5, 150, 105, 0.14); color: #047857; }
+
+/* Nature markers on map (lakes, rivers, forests — shown on "Природа" tab) */
+.vu-nature {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+  z-index: 26;
+}
+.vu-nature-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.28);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.vu-nature--water .vu-nature-dot { background: #0284C7; }
+.vu-nature--forest .vu-nature-dot { background: #059669; }
+.vu-nature-label {
+  background: rgba(255, 255, 255, 0.95);
+  color: #0F172A;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+}
+.vu-nature.is-focused { z-index: 42; }
+.vu-nature.is-focused .vu-nature-dot {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 5px rgba(2, 132, 199, 0.28), 0 4px 14px rgba(15, 23, 42, 0.35);
+}
+.vu-nature.is-focused.vu-nature--water .vu-nature-label {
+  background: #0284C7;
+  color: #FFFFFF;
+  border-color: #0369A1;
+}
+.vu-nature.is-focused.vu-nature--forest .vu-nature-label {
+  background: #059669;
+  color: #FFFFFF;
+  border-color: #047857;
+}
 
 .story-poi-name {
   font-size: 13px;

@@ -76,6 +76,34 @@ POIS = [
 
 KIND_ORDER = {"edu": 0, "med": 1, "bus": 2, "shop": 3}
 
+LOCATION_NATURE_SPOTS = {
+    "bernovye-kovali": [
+        {"id": "nat-ber-forest", "label": "Зелёный лесной массив", "kind": "forest", "coords": [49.035, 56.004]},
+        {"id": "nat-ber-river", "label": "Речка Солонка", "kind": "water", "coords": [49.046574, 55.991853]},
+        {"id": "nat-ber-lake", "label": "Озеро у с. Шигали", "kind": "water", "coords": [49.0645, 55.9615]},
+    ],
+    "obuhovo": [
+        {"id": "nat-obu-forest", "label": "Зелёная лесополоса", "kind": "forest", "coords": [49.442, 55.631]},
+        {"id": "nat-obu-mesha", "label": "Река Мёша (берег у Обухово)", "kind": "water", "coords": [49.476757, 55.625282]},
+        {"id": "nat-obu-mesha2", "label": "Река Мёша (у Сокуров)", "kind": "water", "coords": [49.423, 55.603]},
+    ],
+    "borisoglebskoe": [
+        {"id": "nat-bor-kazanka", "label": "Река Казанка (пойма)", "kind": "water", "coords": [49.170, 55.854]},
+        {"id": "nat-bor-bigblue", "label": "Большое Голубое озеро", "kind": "water", "coords": [49.156763, 55.904652]},
+        {"id": "nat-bor-smallblue", "label": "Малое Голубое озеро", "kind": "water", "coords": [49.181148, 55.916374]},
+    ],
+    "vysokaya-gora": [
+        {"id": "nat-vg-forest", "label": "Лесной массив за участком", "kind": "forest", "coords": [49.37224, 55.921]},
+        {"id": "nat-vg-lake", "label": "Озеро у Высокой Горы", "kind": "water", "coords": [49.336, 55.919]},
+        {"id": "nat-vg-kazanka", "label": "Река Казанка", "kind": "water", "coords": [49.3025, 55.975361]},
+    ],
+    "lesnoe-ozero": [
+        {"id": "nat-les-lake", "label": "Лесное озеро (в посёлке)", "kind": "water", "coords": [48.840408, 55.983307]},
+        {"id": "nat-les-raifa-res", "label": "Раифский заповедник", "kind": "forest", "coords": [48.819493, 55.911909]},
+        {"id": "nat-les-raifa-lake", "label": "Раифское озеро", "kind": "water", "coords": [48.726204, 55.903969]},
+    ],
+}
+
 LOCATION_NATURE = {
     "bernovye-kovali": {
         "tags": ["Лесной массив рядом", "Озеро в посёлке", "Автобус № 93 до Казани"],
@@ -377,6 +405,28 @@ def main():
                 f"{road_short}. Листайте вкладки ниже, чтобы увидеть пятно дома, застройку, инфраструктуру и 3D-рельеф."
             )
 
+            # Build verified clickable nature spots (lakes, rivers, forests) for "Природа" tab
+            nat_spots = []
+            for sp in LOCATION_NATURE_SPOTS.get(loc_id, []):
+                dm = dist_m(center, sp["coords"])
+                dm_int = round(dm)
+                dkm = round(dm / 1000.0, 1)
+                if dm_int < 250:
+                    d_lbl = "рядом"
+                elif dm_int < 950:
+                    d_lbl = f"~{round(dm_int / 50) * 50} м"
+                else:
+                    d_lbl = f"~{str(dkm).replace('.', ',')} км"
+                nat_spots.append({
+                    "id": sp["id"],
+                    "label": sp["label"],
+                    "kind": sp["kind"],
+                    "coords": sp["coords"],
+                    "distLabel": d_lbl,
+                })
+            nat_block = dict(LOCATION_NATURE[loc_id])
+            nat_block["spots"] = nat_spots
+
             result["plots"][pid] = {
                 "dimensions": {
                     "frontM": front_m,
@@ -403,7 +453,7 @@ def main():
                     "summary": infra_summary,
                     "items": infra_items,
                 },
-                "nature": LOCATION_NATURE[loc_id],
+                "nature": nat_block,
             }
 
     OUT_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
