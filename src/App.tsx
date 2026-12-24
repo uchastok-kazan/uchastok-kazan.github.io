@@ -28,6 +28,9 @@ import { initAnalytics, trackEvent, trackPageView } from './utils/analytics';
 import { ContactButtons } from './components/ContactButtons';
 import { DealInfoBlock } from './components/DealInfoBlock';
 import { PlotDetail } from './components/PlotDetail';
+import { PlotStoryPanel } from './components/PlotStoryPanel';
+import { STORY_TABS, type StoryTabId } from './data/insights';
+import { getPlotPrincipalAngle, type HousePreset } from './utils/plotGeometry';
 
 const AdminPanel = lazy(() =>
   import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel }))
@@ -80,25 +83,30 @@ function plotMatchesFeatures(plot: PlotItem, loc: LocationItem, tag: FeatureTag)
   return true;
 }
 
+const VALID_STORY_TABS = new Set<string>(STORY_TABS.map((t) => t.id));
+
 function parseHashState(
   locations: LocationItem[]
-): { isAdmin: boolean; locationId: string | null; plotId: string | null } {
+): { isAdmin: boolean; locationId: string | null; plotId: string | null; storyTab: StoryTabId | null } {
   const hash = window.location.hash.replace(/^#\/?/, '');
-  if (!hash) return { isAdmin: false, locationId: null, plotId: null };
+  if (!hash) return { isAdmin: false, locationId: null, plotId: null, storyTab: null };
   const parts = hash.split('/');
   if (!IS_REALTOR_EDITION && parts[0] === 'admin') {
-    return { isAdmin: true, locationId: null, plotId: null };
+    return { isAdmin: true, locationId: null, plotId: null, storyTab: null };
   }
   const allPlots = locations.flatMap((l) => l.plots);
   if (parts[0] === 'plot' && parts[1]) {
     const plot = allPlots.find((p) => p.id === parts[1]);
-    if (plot) return { isAdmin: false, locationId: plot.locationId, plotId: plot.id };
+    if (plot) {
+      const tab = parts[2] && VALID_STORY_TABS.has(parts[2]) ? (parts[2] as StoryTabId) : null;
+      return { isAdmin: false, locationId: plot.locationId, plotId: plot.id, storyTab: tab };
+    }
   }
   if (parts[0] === 'location' && parts[1]) {
     const loc = locations.find((l) => l.id === parts[1]);
-    if (loc) return { isAdmin: false, locationId: loc.id, plotId: null };
+    if (loc) return { isAdmin: false, locationId: loc.id, plotId: null, storyTab: null };
   }
-  return { isAdmin: false, locationId: null, plotId: null };
+  return { isAdmin: false, locationId: null, plotId: null, storyTab: null };
 }
 
 export function App() {
@@ -117,6 +125,11 @@ export function App() {
   const [isAdminRoute, setIsAdminRoute] = useState<boolean>(initial.isAdmin);
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(initial.locationId);
   const [selectedPlotId, setSelectedPlotId] = useState<string | null>(initial.plotId);
+  const [storyTab, setStoryTab] = useState<StoryTabId | null>(initial.storyTab);
+  const [focusedPoiId, setFocusedPoiId] = useState<string | null>(null);
+  const [storyHousePresetId, setStoryHousePresetId] = useState<HousePreset['id']>('10x12');
+  const [storyHouseAngle, setStoryHouseAngle] = useState<number>(0);
+  const [sunTrigger, setSunTrigger] = useState<number>(0);
   const [hoveredLocationId, setHoveredLocationId] = useState<string | null>(null);
   const [budgetFilter, setBudgetFilter] = useState<BudgetFilter>('all');
   const [areaFilter, setAreaFilter] = useState<AreaFilter>('all');
@@ -213,7 +226,9 @@ export function App() {
       return;
     }
     const targetHash = selectedPlotId
-      ? `#/plot/${selectedPlotId}`
+      ? storyTab
+        ? `#/plot/${selectedPlotId}/${storyTab}`
+        : `#/plot/${selectedPlotId}`
       : selectedLocationId
         ? `#/location/${selectedLocationId}`
         : '';
@@ -226,7 +241,7 @@ export function App() {
     } else if (selectedLocationId) {
       trackEvent('view_location', { location: selectedLocationId });
     }
-  }, [isAdminRoute, selectedLocationId, selectedPlotId]);
+  }, [isAdminRoute, selectedLocationId, selectedPlotId, storyTab]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -234,6 +249,8 @@ export function App() {
       setIsAdminRoute(parsed.isAdmin);
       setSelectedLocationId(parsed.locationId);
       setSelectedPlotId(parsed.plotId);
+      setStoryTab(parsed.storyTab);
+      setFocusedPoiId(null);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -262,6 +279,8 @@ export function App() {
 
   const handleSelectLocation = useCallback((loc: LocationItem) => {
     setSelectedLocationId(loc.id);
+    setStoryTab(null);
+    setFocusedPoiId(null);
     if (loc.plots.length === 1) {
       setSelectedPlotId(loc.plots[0].id);
     } else {
@@ -273,16 +292,36 @@ export function App() {
   const handleSelectPlot = useCallback((plot: PlotItem) => {
     setSelectedLocationId(plot.locationId);
     setSelectedPlotId(plot.id);
+    setStoryTab(null);
+    setFocusedPoiId(null);
     setMobileSheetExpanded(true);
   }, []);
+
+  const handleOpenStory = useCallback(
+    (tab: StoryTabId = 'overview') => {
+      if (selectedPlot) {
+        setStoryHouseAngle(getPlotPrincipalAngle(selectedPlot.polygon));
+      }
+      setFocusedPoiId(null);
+      setStoryTab(tab);
+      setMobileView('map');
+      setMobileSheetExpanded(false);
+      trackEvent('story_open', { plot: selectedPlot?.id ?? '', tab });
+    },
+    [selectedPlot]
+  );
 
   const handleResetOverview = useCallback(() => {
     setSelectedLocationId(null);
     setSelectedPlotId(null);
+    setStoryTab(null);
+    setFocusedPoiId(null);
     setMobileSheetExpanded(false);
   }, []);
 
   const handleBackFromPlot = useCallback(() => {
+    setStoryTab(null);
+    setFocusedPoiId(null);
     if (selectedLocation && selectedLocation.plots.length > 1) {
       setSelectedPlotId(null);
       setMobileSheetExpanded(false);
@@ -488,6 +527,11 @@ export function App() {
               setQuizOpen(true);
             }}
             onNotify={showToast}
+            storyTab={storyTab}
+            focusedPoiId={focusedPoiId}
+            storyHousePresetId={storyHousePresetId}
+            storyHouseAngle={storyHouseAngle}
+            sunTrigger={sunTrigger}
           />
         </Suspense>
 
@@ -539,8 +583,33 @@ export function App() {
           )}
 
           <div className="panel-scroll">
-            {/* VIEW 1: PLOT DETAIL */}
-            {selectedLocation && selectedPlot ? (
+            {/* VIEW 1: PLOT STORY OR PLOT DETAIL */}
+            {selectedLocation && selectedPlot && storyTab ? (
+              <PlotStoryPanel
+                location={selectedLocation}
+                plot={selectedPlot}
+                activeTab={storyTab}
+                focusedPoiId={focusedPoiId}
+                housePresetId={storyHousePresetId}
+                onChangeTab={(tab) => {
+                  if (tab === 'buildable') {
+                    setStoryHouseAngle(getPlotPrincipalAngle(selectedPlot.polygon));
+                  }
+                  setFocusedPoiId(null);
+                  setStoryTab(tab);
+                  setMobileSheetExpanded(false);
+                }}
+                onFocusPoi={(poiId) => setFocusedPoiId(poiId)}
+                onChangeHousePreset={(id) => setStoryHousePresetId(id)}
+                onRotateHouse={() => setStoryHouseAngle((a) => (a + 90) % 360)}
+                onToggleSun={() => setSunTrigger((n) => n + 1)}
+                onCloseStory={() => {
+                  setStoryTab(null);
+                  setFocusedPoiId(null);
+                }}
+                onCopyText={handleCopyText}
+              />
+            ) : selectedLocation && selectedPlot ? (
               <PlotDetail
                 location={selectedLocation}
                 plot={selectedPlot}
@@ -555,6 +624,7 @@ export function App() {
                 }}
                 onBack={handleBackFromPlot}
                 onCopyText={handleCopyText}
+                onOpenStory={handleOpenStory}
               />
             ) : selectedLocation ? (
               /* VIEW 2: LOCATION WITH MULTIPLE PLOTS */

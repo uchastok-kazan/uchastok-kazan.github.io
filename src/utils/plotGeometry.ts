@@ -225,3 +225,86 @@ export function buildHouseFootprintGeoJSON(
     ],
   };
 }
+
+/**
+ * Computes an inset polygon inside the plot boundary representing the allowed
+ * buildable zone (~3m setback from boundaries) for top-down GZU-style visualization.
+ */
+export function buildBuildableZoneGeoJSON(
+  polygon?: [number, number][],
+  setbackM = 3.0
+): {
+  type: 'FeatureCollection';
+  features: Array<{
+    type: 'Feature';
+    properties: Record<string, never>;
+    geometry: { type: 'Polygon'; coordinates: [number, number][][] };
+  }>;
+} {
+  if (!polygon || polygon.length < 4) {
+    return { type: 'FeatureCollection', features: [] };
+  }
+  const ring = polygon.slice(0, -1);
+  if (ring.length < 3) return { type: 'FeatureCollection', features: [] };
+
+  const origin: [number, number] = [
+    ring.reduce((s, p) => s + p[0], 0) / ring.length,
+    ring.reduce((s, p) => s + p[1], 0) / ring.length,
+  ];
+  const pts = ring.map((p) => toLocalMeters(p, origin));
+
+  // Scale each vertex inward toward centroid by distance corresponding to setbackM
+  const insetPts = pts.map(([x, y]) => {
+    const dist = Math.hypot(x, y);
+    if (dist <= setbackM + 1.5) return [x * 0.45, y * 0.45] as [number, number];
+    const scale = Math.max(0.45, (dist - setbackM) / dist);
+    return [x * scale, y * scale] as [number, number];
+  });
+
+  const geoRing = insetPts.map((xy) => fromLocalMeters(xy, origin));
+  geoRing.push(geoRing[0]);
+
+  return {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        properties: {},
+        geometry: { type: 'Polygon', coordinates: [geoRing] },
+      },
+    ],
+  };
+}
+
+/**
+ * Builds a clean geodesic circle polygon of given radius (in meters)
+ * to highlight the 300m neighborhood radius on the map.
+ */
+export function buildRadiusCircleGeoJSON(
+  center: [number, number],
+  radiusM: number,
+  steps = 64
+): {
+  type: 'FeatureCollection';
+  features: Array<{
+    type: 'Feature';
+    properties: { radiusM: number };
+    geometry: { type: 'Polygon'; coordinates: [number, number][][] };
+  }>;
+} {
+  const ring: [number, number][] = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    ring.push(fromLocalMeters([Math.cos(a) * radiusM, Math.sin(a) * radiusM], center));
+  }
+  return {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        properties: { radiusM },
+        geometry: { type: 'Polygon', coordinates: [ring] },
+      },
+    ],
+  };
+}

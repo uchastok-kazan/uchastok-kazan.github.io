@@ -30,6 +30,7 @@ import {
   type SiteConfig,
 } from '../data/catalog';
 import { INFRASTRUCTURE_POIS, type PoiKind } from '../data/pois';
+import { getPlotInsight, type StoryTabId } from '../data/insights';
 import { trackEvent } from '../utils/analytics';
 import {
   buildSunOverlayGeoJSON,
@@ -40,7 +41,9 @@ import {
 } from '../utils/sunPath';
 import {
   HOUSE_PRESETS,
+  buildBuildableZoneGeoJSON,
   buildHouseFootprintGeoJSON,
+  buildRadiusCircleGeoJSON,
   getPlotPrincipalAngle,
   getPolygonEdgeDimensions,
   type HousePreset,
@@ -65,6 +68,11 @@ interface KazanMapProps {
   onResetOverview: () => void;
   onOpenQuiz?: () => void;
   onNotify?: (message: string) => void;
+  storyTab?: StoryTabId | null;
+  focusedPoiId?: string | null;
+  storyHousePresetId?: HousePreset['id'];
+  storyHouseAngle?: number;
+  sunTrigger?: number;
 }
 
 function buildMapStyle(): maplibregl.StyleSpecification {
@@ -95,6 +103,13 @@ function buildMapStyle(): maplibregl.StyleSpecification {
         maxzoom: 19,
         attribution: '© Google',
       },
+      'aws-terrarium': {
+        type: 'raster-dem',
+        tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+        encoding: 'terrarium',
+        tileSize: 256,
+        maxzoom: 14,
+      },
     },
     layers: [
       {
@@ -108,6 +123,18 @@ function buildMapStyle(): maplibregl.StyleSpecification {
         type: 'raster',
         source: 'satellite',
         layout: { visibility: 'none' },
+      },
+      {
+        id: 'terrain-hillshade',
+        type: 'hillshade',
+        source: 'aws-terrarium',
+        layout: { visibility: 'none' },
+        paint: {
+          'hillshade-exaggeration': 0.55,
+          'hillshade-shadow-color': '#0F172A',
+          'hillshade-highlight-color': '#FFFBEB',
+          'hillshade-accent-color': '#1E293B',
+        },
       },
     ],
   };
@@ -130,6 +157,11 @@ export function KazanMap({
   onResetOverview,
   onOpenQuiz,
   onNotify,
+  storyTab = null,
+  focusedPoiId = null,
+  storyHousePresetId,
+  storyHouseAngle,
+  sunTrigger = 0,
 }: KazanMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -147,6 +179,8 @@ export function KazanMap({
   const routeAnimRafRef = useRef<number | null>(null);
   const sunMarkersRef = useRef<maplibregl.Marker[]>([]);
   const edgeMarkersRef = useRef<Array<{ marker: maplibregl.Marker; el: HTMLDivElement }>>([]);
+  const storyTabRef = useRef<StoryTabId | null>(storyTab);
+  storyTabRef.current = storyTab;
 
   const [layerMode, setLayerMode] = useState<'scheme' | 'satellite'>('scheme');
   const [showCadastre, setShowCadastre] = useState(true);
@@ -549,6 +583,75 @@ export function KazanMap({
         },
       });
 
+      // Allowed buildable zone (~3m setback inside plot polygon, GZU-style)
+      map.addSource('buildable-zone', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'buildable-zone-fill',
+        type: 'fill',
+        source: 'buildable-zone',
+        paint: {
+          'fill-color': '#10B981',
+          'fill-opacity': 0.24,
+        },
+      });
+      map.addLayer({
+        id: 'buildable-zone-line',
+        type: 'line',
+        source: 'buildable-zone',
+        paint: {
+          'line-color': '#059669',
+          'line-width': 2.2,
+          'line-dasharray': [3, 2],
+          'line-opacity': 0.95,
+        },
+      });
+
+      // 300m neighborhood radius ring for Story "Застройка"
+      map.addSource('story-radius', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'story-radius-fill',
+        type: 'fill',
+        source: 'story-radius',
+        paint: {
+          'fill-color': '#F59E0B',
+          'fill-opacity': 0.08,
+        },
+      });
+      map.addLayer({
+        id: 'story-radius-line',
+        type: 'line',
+        source: 'story-radius',
+        paint: {
+          'line-color': '#D97706',
+          'line-width': 2,
+          'line-dasharray': [4, 3],
+          'line-opacity': 0.85,
+        },
+      });
+
+      // Infrastructure rays from active plot to nearby schools/mosque/clinics/shops
+      map.addSource('story-rays', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'story-rays-line',
+        type: 'line',
+        source: 'story-rays',
+        paint: {
+          'line-color': ['case', ['==', ['get', 'focused'], true], '#EA580C', '#0284C7'],
+          'line-width': ['case', ['==', ['get', 'focused'], true], 3.8, 2.1],
+          'line-dasharray': [3, 2],
+          'line-opacity': ['case', ['==', ['get', 'focused'], true], 0.98, 0.72],
+        },
+      });
+
       // Flat top-down architectural house footprint preview ("Примерить дом на участке")
       map.addSource('house-preview', {
         type: 'geojson',
@@ -604,7 +707,7 @@ export function KazanMap({
       // and plot side-length labels (shown automatically at zoom >= 15.6)
       const syncZoomVisibility = () => {
         const z = map.getZoom();
-        const showPoi = z >= 11.8;
+        const showPoi = z >= 11.8 || storyTabRef.current === 'schools';
         poiMarkersRef.current.forEach(({ el }) => {
           el.style.display = showPoi ? 'inline-flex' : 'none';
         });
@@ -617,6 +720,7 @@ export function KazanMap({
       INFRASTRUCTURE_POIS.forEach((poi) => {
         const el = document.createElement('div');
         el.className = `vu-poi vu-poi--${poi.kind}`;
+        el.dataset.poiId = poi.id;
         el.style.display = 'none';
         el.innerHTML = `
           <span class="vu-poi-dot" aria-hidden="true">${POI_SVG[poi.kind]}</span>
@@ -669,13 +773,31 @@ export function KazanMap({
     map.setLayoutProperty('satellite-layer', 'visibility', isSat ? 'visible' : 'none');
 
     // Crisp slate lines & filled buildings on light scheme; bright white lines & subtle building outlines on satellite
+    // In Story "Застройка" mode, highlight NSPD houses brightly in warm amber!
+    const highlightHouses = storyTab === 'neighborhood';
     map.setPaintProperty('cadastre-neighbor-line', 'line-color', isSat ? '#FFFFFF' : '#16425B');
     map.setPaintProperty('cadastre-neighbor-fill', 'fill-color', isSat ? '#FFFFFF' : '#16425B');
-    map.setPaintProperty('buildings-fill', 'fill-color', isSat ? '#E6F1F8' : '#7A96AA');
-    map.setPaintProperty('buildings-fill', 'fill-opacity', isSat ? 0.16 : 0.68);
-    map.setPaintProperty('buildings-line', 'line-color', isSat ? '#E8F4FA' : '#16425B');
-    map.setPaintProperty('buildings-line', 'line-opacity', isSat ? 0.65 : 0.85);
-  }, [layerMode, mapReady]);
+    map.setPaintProperty(
+      'buildings-fill',
+      'fill-color',
+      highlightHouses ? '#F59E0B' : isSat ? '#E6F1F8' : '#7A96AA'
+    );
+    map.setPaintProperty(
+      'buildings-fill',
+      'fill-opacity',
+      highlightHouses ? 0.78 : isSat ? 0.16 : 0.68
+    );
+    map.setPaintProperty(
+      'buildings-line',
+      'line-color',
+      highlightHouses ? '#92400E' : isSat ? '#E8F4FA' : '#16425B'
+    );
+    map.setPaintProperty(
+      'buildings-line',
+      'line-opacity',
+      highlightHouses ? 0.96 : isSat ? 0.65 : 0.85
+    );
+  }, [layerMode, storyTab, mapReady]);
 
   // Sync cadastral neighbor grid + buildings visibility toggle
   useEffect(() => {
@@ -873,7 +995,7 @@ export function KazanMap({
   // Smooth authored camera flyTo when location / plot changes
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady) return;
+    if (!map || !mapReady || storyTabRef.current) return;
 
     const cameraAction = reducedMotion ? 'jumpTo' : 'flyTo';
     const isNarrow = window.innerWidth < 960;
@@ -1070,21 +1192,221 @@ export function KazanMap({
     }
   }, [selectedLocation?.id, selectedPlot?.id, mapReady]);
 
-  // Sync 3D House footprint layer
+  // Sync flat top-down House footprint + green buildable zone layer
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
     const hSrc = map.getSource('house-preview') as maplibregl.GeoJSONSource | undefined;
-    if (!hSrc) return;
-    if (!houseActive || !selectedLocation) {
+    const bSrc = map.getSource('buildable-zone') as maplibregl.GeoJSONSource | undefined;
+    if (!hSrc || !bSrc) return;
+    const showHouse = (houseActive || storyTab === 'buildable') && Boolean(selectedLocation);
+    if (!showHouse || !selectedLocation) {
       hSrc.setData({ type: 'FeatureCollection', features: [] });
+      bSrc.setData({ type: 'FeatureCollection', features: [] });
       return;
     }
     const targetPlot = selectedPlot ?? selectedLocation.plots[0];
     const center = targetPlot?.coords ?? selectedLocation.coords;
-    const preset = HOUSE_PRESETS.find((p) => p.id === housePresetId) ?? HOUSE_PRESETS[1];
-    hSrc.setData(buildHouseFootprintGeoJSON(center, preset.widthM, preset.lengthM, houseAngle));
-  }, [houseActive, housePresetId, houseAngle, selectedLocation, selectedPlot, mapReady]);
+    const activePresetId = storyTab === 'buildable' && storyHousePresetId ? storyHousePresetId : housePresetId;
+    const activeAngle =
+      storyTab === 'buildable' && typeof storyHouseAngle === 'number'
+        ? storyHouseAngle
+        : houseAngle;
+    const preset = HOUSE_PRESETS.find((p) => p.id === activePresetId) ?? HOUSE_PRESETS[1];
+    hSrc.setData(buildHouseFootprintGeoJSON(center, preset.widthM, preset.lengthM, activeAngle));
+    bSrc.setData(buildBuildableZoneGeoJSON(targetPlot?.polygon, 3.0));
+  }, [
+    houseActive,
+    housePresetId,
+    houseAngle,
+    storyTab,
+    storyHousePresetId,
+    storyHouseAngle,
+    selectedLocation,
+    selectedPlot,
+    mapReady,
+  ]);
+
+  // Sync Story Mode ("История участка") overlays, 3D terrain, rays and camera choreography
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+
+    const emptyFC = { type: 'FeatureCollection' as const, features: [] };
+    const radiusSrc = map.getSource('story-radius') as maplibregl.GeoJSONSource | undefined;
+    const raysSrc = map.getSource('story-rays') as maplibregl.GeoJSONSource | undefined;
+
+    if (!storyTab || !selectedPlot || !selectedLocation) {
+      map.setTerrain(null);
+      if (map.getLayer('terrain-hillshade')) {
+        map.setLayoutProperty('terrain-hillshade', 'visibility', 'none');
+      }
+      radiusSrc?.setData(emptyFC);
+      raysSrc?.setData(emptyFC);
+      return;
+    }
+
+    const insight = getPlotInsight(selectedPlot.id);
+    const isNarrow = window.innerWidth < 960;
+    const storyPad = isNarrow
+      ? { top: 68, bottom: Math.round(window.innerHeight * 0.48), left: 18, right: 18 }
+      : { top: 68, bottom: 72, left: 40, right: 40 };
+
+    // 1. Real 3D DEM terrain ONLY on "Рельеф 3D" tab
+    if (storyTab === 'terrain') {
+      map.setTerrain({ source: 'aws-terrarium', exaggeration: 2.3 });
+      if (map.getLayer('terrain-hillshade')) {
+        map.setLayoutProperty('terrain-hillshade', 'visibility', 'visible');
+      }
+    } else {
+      map.setTerrain(null);
+      if (map.getLayer('terrain-hillshade')) {
+        map.setLayoutProperty('terrain-hillshade', 'visibility', 'none');
+      }
+    }
+
+    // 2. 300m neighborhood radius ring ONLY on "Застройка" tab
+    if (storyTab === 'neighborhood') {
+      radiusSrc?.setData(buildRadiusCircleGeoJSON(selectedPlot.coords, 300));
+    } else {
+      radiusSrc?.setData(emptyFC);
+    }
+
+    // 3. Infrastructure rays ONLY on "Школы и рядом" tab
+    if (storyTab === 'schools' && insight) {
+      raysSrc?.setData({
+        type: 'FeatureCollection',
+        features: insight.infrastructure.items.map((item) => ({
+          type: 'Feature' as const,
+          properties: {
+            id: item.id,
+            focused: focusedPoiId === item.id,
+          },
+          geometry: {
+            type: 'LineString' as const,
+            coordinates: [selectedPlot.coords, item.coords],
+          },
+        })),
+      });
+    } else {
+      raysSrc?.setData(emptyFC);
+    }
+
+      // Show POIs immediately if entering schools story tab and highlight focused POI
+      poiMarkersRef.current.forEach(({ el }) => {
+        el.style.display = map.getZoom() >= 11.8 || storyTab === 'schools' ? 'inline-flex' : 'none';
+        el.classList.toggle('is-focused', storyTab === 'schools' && Boolean(focusedPoiId) && el.dataset.poiId === focusedPoiId);
+      });
+
+      const easeBoundsSafe = (
+        b: maplibregl.LngLatBounds,
+        maxZ: number,
+        minZ = 10.2,
+        dur = 800
+      ) => {
+        const sw = b.getSouthWest();
+        const ne = b.getNorthEast();
+        const container = map.getContainer();
+        const cw = container.clientWidth || window.innerWidth;
+        const ch = container.clientHeight || window.innerHeight;
+        const padTop = isNarrow ? 64 : 76;
+        const padBottom = isNarrow ? Math.round(ch * 0.5) : 96;
+        const padSide = isNarrow ? 34 : 76;
+        const availW = Math.max(120, cw - padSide * 2);
+        const availH = Math.max(120, ch - padTop - padBottom);
+        const lngFrac = Math.max(0.00025, (ne.lng - sw.lng) / 360);
+        const latRad = (lat: number) => {
+          const s = Math.sin((lat * Math.PI) / 180);
+          return Math.log((1 + s) / (1 - s)) / 2;
+        };
+        const latFrac = Math.max(0.00025, (latRad(ne.lat) - latRad(sw.lat)) / Math.PI);
+        const rawZ = Math.min(Math.log2(availW / 512 / lngFrac), Math.log2(availH / 512 / latFrac)) - 0.25;
+        const z = Math.max(minZ, Math.min(maxZ, rawZ));
+        map.easeTo({
+          center: [(sw.lng + ne.lng) / 2, (sw.lat + ne.lat) / 2],
+          zoom: z,
+          pitch: 0,
+          bearing: 0,
+          padding: { top: padTop, bottom: padBottom, left: padSide, right: padSide },
+          duration: reducedMotion ? 0 : dur,
+          essential: true,
+        });
+      };
+
+      // 4. Authored camera & basemap per story slide
+    setOrbiting(false);
+    if (storyTab !== 'nature') setSunActive(false);
+
+    if (storyTab === 'overview') {
+      setLayerMode('scheme');
+      map.easeTo({
+        center: selectedPlot.coords,
+        zoom: selectedPlot.polygon ? 16.9 : 16.0,
+        pitch: 28,
+        bearing: selectedLocation.bearing,
+        padding: storyPad,
+        duration: reducedMotion ? 0 : 700,
+      });
+    } else if (storyTab === 'buildable') {
+      setLayerMode('satellite');
+      map.easeTo({
+        center: selectedPlot.coords,
+        zoom: 17.8,
+        pitch: 0,
+        bearing: 0,
+        padding: storyPad,
+        duration: reducedMotion ? 0 : 700,
+      });
+    } else if (storyTab === 'neighborhood') {
+      setShowCadastre(true);
+      setLayerMode('scheme');
+      map.easeTo({
+        center: selectedPlot.coords,
+        zoom: isNarrow ? 15.1 : 15.6,
+        pitch: 38,
+        bearing: selectedLocation.bearing,
+        padding: storyPad,
+        duration: reducedMotion ? 0 : 800,
+      });
+    } else if (storyTab === 'schools' && insight) {
+      setLayerMode('scheme');
+      const targetPoi = focusedPoiId
+        ? insight.infrastructure.items.find((i) => i.id === focusedPoiId)
+        : null;
+      const b = new maplibregl.LngLatBounds();
+      b.extend(selectedPlot.coords);
+      if (targetPoi) {
+        b.extend(targetPoi.coords);
+      } else {
+        insight.infrastructure.items.slice(0, 6).forEach((i) => b.extend(i.coords));
+      }
+      easeBoundsSafe(b, targetPoi ? 14.6 : 13.8, 10.6, 800);
+    } else if (storyTab === 'terrain') {
+      setLayerMode('satellite');
+      map.easeTo({
+        center: selectedPlot.coords,
+        zoom: isNarrow ? 14.6 : 15.1,
+        pitch: 60,
+        bearing: (selectedLocation.bearing + 35) % 360,
+        padding: storyPad,
+        duration: reducedMotion ? 0 : 900,
+      });
+    } else if (storyTab === 'nature') {
+      setLayerMode('scheme');
+      const bounds = routeBoundsRef.current.get(selectedLocation.id);
+      if (bounds) {
+        easeBoundsSafe(bounds, 13.8, 9.4, 800);
+      }
+    }
+  }, [storyTab, focusedPoiId, selectedPlot, selectedLocation, mapReady, reducedMotion]);
+
+  // Allow Story "Природа и путь" button to toggle Sun compass directly
+  useEffect(() => {
+    if (sunTrigger > 0 && selectedLocation) {
+      handleToggleSun();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sunTrigger]);
 
   // 360° drone orbit animation
   useEffect(() => {
@@ -1415,7 +1737,7 @@ export function KazanMap({
 
   return (
     <div
-      className={`map-stage ${houseActive ? 'is-house-preview' : ''} ${sunActive ? 'is-sun-preview' : ''}`.trim()}
+      className={`map-stage ${houseActive || storyTab === 'buildable' ? 'is-house-preview' : ''} ${sunActive ? 'is-sun-preview' : ''} ${storyTab ? 'is-story-mode' : ''}`.trim()}
     >
       <div
         ref={containerRef}
@@ -1680,7 +2002,7 @@ export function KazanMap({
                 type="button"
                 className={`wow-pill ${houseActive ? 'active' : ''}`}
                 onClick={handleToggleHouse}
-                title="Примерить 3D-макет дома в масштабе на участке"
+                title="Примерить пятно дома в масштабе (вид сверху)"
               >
                 <Home size={14} strokeWidth={2.2} />
                 <span>Дом</span>

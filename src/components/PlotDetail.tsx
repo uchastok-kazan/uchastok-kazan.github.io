@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Calendar, Check, Copy, Download, Heart, Share2 } from 'lucide-react';
+import { ArrowLeft, Calendar, Check, Compass, Copy, Download, Heart, Share2, Sparkles } from 'lucide-react';
 import {
   SITE_CONFIG,
   buildTelegramUrlWithText,
@@ -9,6 +9,7 @@ import {
   type PlotItem,
   type SiteConfig,
 } from '../data/catalog';
+import { getPlotInsight, type StoryTabId } from '../data/insights';
 import { IS_REALTOR_EDITION } from '../edition';
 import { trackEvent } from '../utils/analytics';
 import { downloadPlotPresentationCard } from '../utils/plotCardGenerator';
@@ -25,6 +26,7 @@ interface PlotDetailProps {
   onToggleFavorite: (plotId: string) => void;
   onBack: () => void;
   onCopyText: (value: string, message: string) => void;
+  onOpenStory?: (tab?: StoryTabId) => void;
 }
 
 const VIEW_DAYS = ['Сегодня', 'Завтра', 'В выходные', 'На неделе'] as const;
@@ -40,7 +42,9 @@ export function PlotDetail({
   onToggleFavorite,
   onBack,
   onCopyText,
+  onOpenStory,
 }: PlotDetailProps) {
+  const insight = getPlotInsight(plot.id);
   const [schedulerOpen, setSchedulerOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<string>('Завтра');
   const [selectedTime, setSelectedTime] = useState<string>('День (12–17)');
@@ -138,6 +142,35 @@ export function PlotDetail({
           {formatPricePerSotka(plot.price, plot.areaSotok)}
         </span>
       </div>
+
+      {/* Interactive Land-id-style Story Launcher */}
+      {onOpenStory && insight && (
+        <div className="story-launch-box">
+          <button
+            type="button"
+            className="story-launch-main"
+            onClick={() => onOpenStory('overview')}
+          >
+            <span className="story-launch-icon" aria-hidden="true">
+              <Compass size={18} strokeWidth={2.1} />
+            </span>
+            <span className="story-launch-text">
+              <strong>
+                <Sparkles size={13} strokeWidth={2.3} /> Интерактивный разбор участка
+              </strong>
+              <span>6 экранов на карте: пятно дома, застройка, школы и 3D-рельеф</span>
+            </span>
+          </button>
+          <div className="story-launch-shortcuts">
+            <button type="button" onClick={() => onOpenStory('buildable')}>Пятно дома</button>
+            <button type="button" onClick={() => onOpenStory('neighborhood')}>
+              Застройка ({insight.neighborhood.houses300m})
+            </button>
+            <button type="button" onClick={() => onOpenStory('schools')}>Школы</button>
+            <button type="button" onClick={() => onOpenStory('terrain')}>Рельеф 3D</button>
+          </div>
+        </div>
+      )}
 
       {/* 2-click Viewing Scheduler (direct edition only) */}
       {!IS_REALTOR_EDITION && (
@@ -241,8 +274,10 @@ export function PlotDetail({
           </span>
         </div>
         <div className="spec-cell">
-          <span className="spec-label">Назначение</span>
-          <span className="spec-value">ИЖС / дом</span>
+          <span className="spec-label">Габариты</span>
+          <span className="spec-value tabular">
+            {insight ? insight.dimensions.label : 'ИЖС / дом'}
+          </span>
         </div>
         <div className="spec-cell">
           <span className="spec-label">До Казани</span>
