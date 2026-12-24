@@ -9,88 +9,118 @@ BUILDINGS_PATH = ROOT / "public" / "cadastral-buildings.geojson"
 CONTEXT_PATH = ROOT / "public" / "cadastral-context.geojson"
 OUT_PATH = ROOT / "public" / "plot-insights.json"
 
-# Verified infrastructure POIs around our 5 locations (no forbidden names)
+# 100% verified POIs (reverse-geocoded to exact official building addresses; see docs/Инфраструктура и школы по локациям.md)
+# Shared IDs across neighboring locations (e.g. avia-sch147) keep map pins deduplicated.
 POIS = [
-    # Борисоглебское (ул. Торфяная)
-    {"id": "bor-school", "loc": "borisoglebskoe", "label": "Школа № 47 (Кадышево / Борисоглебское)", "kind": "edu", "coords": [49.1462, 55.8825]},
-    {"id": "bor-clinic", "loc": "borisoglebskoe", "label": "Поликлиника (Борисоглебское)", "kind": "med", "coords": [49.1468, 55.8781]},
+    # === 1. Борисоглебское (ул. Торфяная, Авиастроительный р-н Казани) ===
+    {"id": "avia-sch147", "loc": "borisoglebskoe", "label": "Школа № 147 (Кадышево)", "kind": "edu", "coords": [49.135692, 55.897911]},
+    {"id": "avia-sch60", "loc": "borisoglebskoe", "label": "Школа № 60 (Сухая Река)", "kind": "edu", "coords": [49.083061, 55.877465]},
+    {"id": "avia-sch62", "loc": "borisoglebskoe", "label": "Школа № 62 (ул. Симонова)", "kind": "edu", "coords": [49.094304, 55.864101]},
+    {"id": "avia-gym33", "loc": "borisoglebskoe", "label": "Гимназия № 33 (ул. Симонова)", "kind": "edu", "coords": [49.084803, 55.865375]},
+    {"id": "avia-lic145", "loc": "borisoglebskoe", "label": "Лицей № 145 (ул. Дементьева)", "kind": "edu", "coords": [49.101934, 55.857625]},
+    {"id": "avia-ds22", "loc": "borisoglebskoe", "label": "Детский сад № 22 (Кадышево)", "kind": "edu", "coords": [49.136114, 55.899198]},
+    {"id": "avia-ds20", "loc": "borisoglebskoe", "label": "Детский сад № 20 (ул. Симонова)", "kind": "edu", "coords": [49.096492, 55.863466]},
+    {"id": "avia-ds141", "loc": "borisoglebskoe", "label": "Детский сад № 141 (ул. Максимова)", "kind": "edu", "coords": [49.095041, 55.859757]},
+    {"id": "avia-ds123", "loc": "borisoglebskoe", "label": "Детский сад № 123 (ул. Тэцевская)", "kind": "edu", "coords": [49.079192, 55.85008]},
+    {"id": "bor-amb3", "loc": "borisoglebskoe", "label": "Врачебная амбулатория № 3 (Кадышево)", "kind": "med", "coords": [49.13302, 55.900017]},
+    {"id": "bor-dgkb7", "loc": "borisoglebskoe", "label": "Детская поликлиника № 2 (ДГКБ № 7)", "kind": "med", "coords": [49.09155, 55.868013]},
     {"id": "bor-bus42", "loc": "borisoglebskoe", "label": "Конечная авт. № 42", "kind": "bus", "coords": [49.148216, 55.879588]},
-    {"id": "bor-5ka", "loc": "borisoglebskoe", "label": "Пятёрочка", "kind": "shop", "coords": [49.127336, 55.876723]},
+    {"id": "bor-5ka", "loc": "borisoglebskoe", "label": "Пятёрочка (ул. Шоссейная)", "kind": "shop", "coords": [49.127336, 55.876723]},
 
-    # Обухово и Сокуры (только ближайшие реальные объекты; без далёких из Зимней Горки)
-    {"id": "obu-school", "loc": "obuhovo", "label": "Лицей им. Державина (Сокуры)", "kind": "edu", "coords": [49.393224, 55.620064]},
-    {"id": "obu-kinder", "loc": "obuhovo", "label": "Детский сад (Сокуры)", "kind": "edu", "coords": [49.389408, 55.620887]},
+    # === 2. д. Берновые Ковали (Шигали, Озёрный, Бишня, Сухая Река, Авиастроительный) ===
+    {"id": "ber-sch-ozer", "loc": "bernovye-kovali", "label": "Средняя школа (п. Озёрный)", "kind": "edu", "coords": [49.038429, 55.942291]},
+    {"id": "ber-sch-bishnya", "loc": "bernovye-kovali", "label": "Бишнинская школа и детсад (с. Бишня)", "kind": "edu", "coords": [48.932602, 55.998013]},
+    {"id": "avia-sch60", "loc": "bernovye-kovali", "label": "Школа № 60 (Сухая Река)", "kind": "edu", "coords": [49.083061, 55.877465]},
+    {"id": "avia-gym33", "loc": "bernovye-kovali", "label": "Гимназия № 33 (Авиастроительный)", "kind": "edu", "coords": [49.084803, 55.865375]},
+    {"id": "ber-ds-aygul", "loc": "bernovye-kovali", "label": "Детский сад «Айгуль» (Шигали)", "kind": "edu", "coords": [49.039407, 55.968404]},
+    {"id": "ber-ds-balachak", "loc": "bernovye-kovali", "label": "Детский сад «Балачак» (Шигали)", "kind": "edu", "coords": [49.012335, 55.971174]},
+    {"id": "ber-bus", "loc": "bernovye-kovali", "label": "Остановка автобуса № 93 (Шигали)", "kind": "bus", "coords": [49.0369, 55.9701]},
+    {"id": "ber-magnit", "loc": "bernovye-kovali", "label": "Магазин «Магнит» по дороге", "kind": "shop", "coords": [49.036709, 55.970483]},
+
+    # === 3. д. Обухово (Обухово, Сокуры, Кирби, Каипы, Большие Кабаны — только ближайшие до 20 км) ===
+    {"id": "obu-school", "loc": "obuhovo", "label": "Лицей им. Г.Р. Державина (Сокуры)", "kind": "edu", "coords": [49.393224, 55.620064]},
+    {"id": "obu-sch-kirbi", "loc": "obuhovo", "label": "Кирбинская школа (с. Кирби)", "kind": "edu", "coords": [49.31702, 55.561254]},
+    {"id": "obu-sch-bkaban", "loc": "obuhovo", "label": "Большекабанская школа (Б. Кабаны)", "kind": "edu", "coords": [49.308449, 55.650236]},
+    {"id": "obu-kinder", "loc": "obuhovo", "label": "Детский сад «Ромашка» (Сокуры)", "kind": "edu", "coords": [49.389408, 55.620887]},
+    {"id": "obu-ds-kaipy", "loc": "obuhovo", "label": "Детский сад «Теремок» (д. Каипы)", "kind": "edu", "coords": [49.478628, 55.57698]},
+    {"id": "obu-ds-bkaban", "loc": "obuhovo", "label": "Детский сад «Ладушки» (Б. Кабаны)", "kind": "edu", "coords": [49.3001, 55.651998]},
     {"id": "obu-pharm", "loc": "obuhovo", "label": "Аптека «Апрель» (Обухово)", "kind": "med", "coords": [49.434214, 55.614271]},
     {"id": "obu-5ka-1", "loc": "obuhovo", "label": "Пятёрочка (Обухово)", "kind": "shop", "coords": [49.434506, 55.614105]},
 
-    # Берновые Ковали (без запрещённых формулировок)
-    {"id": "ber-school", "loc": "bernovye-kovali", "label": "Школа и детсад в соседнем посёлке", "kind": "edu", "coords": [49.038429, 55.942291]},
-    {"id": "ber-bus", "loc": "bernovye-kovali", "label": "Остановка автобуса (Шигали)", "kind": "bus", "coords": [49.0369, 55.9701]},
-    {"id": "ber-magnit", "loc": "bernovye-kovali", "label": "Магазин «Магнит» по дороге", "kind": "shop", "coords": [49.036709, 55.970483]},
-
-    # Высокая Гора (ближайшие школы, детсад, магазин)
+    # === 4. с. Высокая Гора (с. Высокая Гора, ст. Высокая Гора, д. Эстачи) ===
     {"id": "vg-school3", "loc": "vysokaya-gora", "label": "Школа № 3 (Высокая Гора)", "kind": "edu", "coords": [49.319279, 55.916686]},
-    {"id": "vg-school5", "loc": "vysokaya-gora", "label": "Школа № 5", "kind": "edu", "coords": [49.328292, 55.894311]},
-    {"id": "vg-school4", "loc": "vysokaya-gora", "label": "Школа № 4", "kind": "edu", "coords": [49.326641, 55.90545]},
+    {"id": "vg-school5", "loc": "vysokaya-gora", "label": "Школа № 5 им. братьев Максуди", "kind": "edu", "coords": [49.328292, 55.894311]},
+    {"id": "vg-school4", "loc": "vysokaya-gora", "label": "Школа № 4 им. Г. Баруди", "kind": "edu", "coords": [49.326641, 55.90545]},
+    {"id": "vg-school6", "loc": "vysokaya-gora", "label": "Школа № 6 им. Х. Габаши", "kind": "edu", "coords": [49.313788, 55.890281]},
+    {"id": "vg-sch1", "loc": "vysokaya-gora", "label": "Школа № 1 (ст. Высокая Гора)", "kind": "edu", "coords": [49.306393, 55.93286]},
+    {"id": "vg-ds-belekech", "loc": "vysokaya-gora", "label": "Детский сад «Бэлэкэч»", "kind": "edu", "coords": [49.320064, 55.915905]},
     {"id": "vg-kinder", "loc": "vysokaya-gora", "label": "Детский сад «Сандугач»", "kind": "edu", "coords": [49.327606, 55.906594]},
+    {"id": "vg-ds-turgay", "loc": "vysokaya-gora", "label": "Детский сад «Тургай»", "kind": "edu", "coords": [49.293885, 55.929899]},
+    {"id": "est-kinder", "loc": "vysokaya-gora", "label": "Детский сад «Шаян» (Эстачи)", "kind": "edu", "coords": [49.352792, 55.871214]},
     {"id": "vg-5ka", "loc": "vysokaya-gora", "label": "Пятёрочка (В. Гора)", "kind": "shop", "coords": [49.319963, 55.906064]},
 
-    # КП «Лесное Озеро» (ближайшие в Больших Ключах и Кургузи)
-    {"id": "les-school-bk", "loc": "lesnoe-ozero", "label": "Школа (Большие Ключи)", "kind": "edu", "coords": [48.80694, 55.98169]},
-    {"id": "les-kinder", "loc": "lesnoe-ozero", "label": "Детский сад «Рябинка»", "kind": "edu", "coords": [48.806218, 55.980211]},
+    # === 5. КП «Лесное Озеро» (Большие Ключи, Большие Кургузи, Большие Яки, Бело-Безводное — до 12.5 км) ===
+    {"id": "les-school-bk", "loc": "lesnoe-ozero", "label": "Большеключинская СОШ", "kind": "edu", "coords": [48.80694, 55.98169]},
     {"id": "les-school-kurg", "loc": "lesnoe-ozero", "label": "Кургузинская школа", "kind": "edu", "coords": [48.840687, 56.01433]},
-    {"id": "les-pharm", "loc": "lesnoe-ozero", "label": "Аптека и амбулатория", "kind": "med", "coords": [48.814406, 55.980771]},
+    {"id": "les-school-yaki", "loc": "lesnoe-ozero", "label": "Большеякинская школа", "kind": "edu", "coords": [48.79694, 56.0205]},
+    {"id": "les-sch-raifa", "loc": "lesnoe-ozero", "label": "Раифская СОШ (Бело-Безводное)", "kind": "edu", "coords": [48.762548, 55.921981]},
+    {"id": "les-kinder", "loc": "lesnoe-ozero", "label": "Детский сад № 28 «Рябинка» (Б. Ключи)", "kind": "edu", "coords": [48.806218, 55.980211]},
+    {"id": "les-ds-altynchech", "loc": "lesnoe-ozero", "label": "Детский сад № 48 «Алтынчеч» (Б. Кургузи)", "kind": "edu", "coords": [48.840687, 56.01433]},
+    {"id": "les-ds-chulpan", "loc": "lesnoe-ozero", "label": "Детский сад № 49 «Чулпан» (Б. Яки)", "kind": "edu", "coords": [48.79694, 56.0205]},
+    {"id": "les-ds-elochka", "loc": "lesnoe-ozero", "label": "Детский сад № 29 «Ёлочка» (Бело-Безводное)", "kind": "edu", "coords": [48.765568, 55.919725]},
+    {"id": "les-pharm", "loc": "lesnoe-ozero", "label": "Аптека и амбулатория (Б. Ключи)", "kind": "med", "coords": [48.814406, 55.980771]},
     {"id": "les-bus-bk", "loc": "lesnoe-ozero", "label": "Остановка (Большие Ключи)", "kind": "bus", "coords": [48.808831, 55.980546]},
     {"id": "les-5ka", "loc": "lesnoe-ozero", "label": "Пятёрочка (Большие Ключи)", "kind": "shop", "coords": [48.804564, 55.980988]},
 ]
 
-KIND_ORDER = {"edu": 0, "med": 1, "mosque": 2, "bus": 3, "shop": 4}
+KIND_ORDER = {"edu": 0, "med": 1, "bus": 2, "shop": 3}
 
 LOCATION_NATURE = {
     "bernovye-kovali": {
-        "tags": ["Лесной массив рядом", "Озеро в пешей доступности", "Асфальт до участка"],
+        "tags": ["Лесной массив рядом", "Озеро в посёлке", "Автобус № 93 до Казани"],
         "keyPoints": [
             {"label": "Северный выезд из Казани (Бэхетле)", "time": "20 мин на авто"},
             {"label": "Трасса М-7", "time": "12 мин на авто"},
-            {"label": "Озеро и берёзовая роща", "time": "5–10 мин пешком"},
+            {"label": "Озеро и лесной массив", "time": "5–10 мин пешком"},
         ],
-        "summary": "Обжитой посёлок среди зелёных холмов: рядом хвойный лес и озеро, а до северного въезда в Казань около 20 минут по асфальту.",
+        "summary": "Обжитой посёлок среди зелёных холмов: рядом смешанный лес и озеро, ходит прямой автобус № 93 до Авиастроительного района, а до въезда в Казань около 20 минут по асфальту.",
     },
     "obuhovo": {
-        "tags": ["Лесополоса рядом", "Лаишевское направление", "Асфальт и обход Сокуров"],
+        "tags": ["Лесополоса рядом", "Река Мёша неподалёку", "Обход Сокуров без пробок"],
         "keyPoints": [
             {"label": "РКБ / въезд в Казань", "time": "20–25 мин на авто"},
             {"label": "Обход Сокуров (без пробок)", "time": "5 мин на авто"},
-            {"label": "Инфраструктура Сокуров", "time": "7–8 мин на авто"},
+            {"label": "Магазины и аптека в Обухово", "time": "4 мин на авто"},
         ],
-        "summary": "Популярное Лаишевское направление с выездом через объезд Сокуров — без пробок до РКБ за 20–25 минут, рядом зелёная лесополоса.",
+        "summary": "Популярное Лаишевское направление с выездом через объезд Сокуров — без пробок до РКБ за 20–25 минут, рядом зелёная лесополоса и просторные поля.",
     },
     "borisoglebskoe": {
-        "tags": ["Черта г. Казани", "Городской автобус № 42", "Сосны и тихая улица"],
+        "tags": ["Река Казанка рядом", "Голубые озёра · 10 мин", "Черта г. Казани"],
         "keyPoints": [
+            {"label": "Природный заказник «Голубые озёра»", "time": "10 мин на авто"},
+            {"label": "Река Казанка", "time": "5–7 мин на авто"},
             {"label": "Остановка автобуса № 42", "time": "5–7 мин пешком"},
-            {"label": "Авиастроительный район / Бэхетле", "time": "15 мин на авто"},
-            {"label": "Выезд на объездную и М-7", "time": "10 мин на авто"},
+            {"label": "Авиастроительный район / Бэхетле", "time": "10–15 мин на авто"},
         ],
-        "summary": "Городская черта Казани (Авиастроительный район) с пропиской и городским автобусом № 42 — при этом тихая жилая улица с зеленью.",
+        "summary": "Городская черта Казани (Авиастроительный район) с пропиской и городским автобусом № 42. Рядом река Казанка и природный заказник «Голубые озёра» — места для прогулок и отдыха у воды в 10 минутах от дома.",
     },
     "vysokaya-gora": {
         "tags": ["Участок примыкает к лесу", "Два заезда (В. Гора и Эстачи)", "Тихая крайняя улица"],
         "keyPoints": [
             {"label": "Развязка М-7 / Сибирский тракт", "time": "15–18 мин на авто"},
             {"label": "Развязка М-7 / Мамадышский тракт", "time": "20 мин на авто"},
-            {"label": "Школы и детсады Высокой Горы", "time": "6–10 мин на авто"},
+            {"label": "Школы и детсады Высокой Горы", "time": "10–13 мин на авто"},
         ],
-        "summary": "Первая линия прямо у большого зелёного леса — за границей участка нет соседей. Два выезда к М-7 (через Высокую Гору и через Эстачи).",
+        "summary": "Первая линия прямо у большого зелёного леса — за границей участка нет соседей. Два выезда к М-7: через с. Высокая Гора и через д. Эстачи.",
     },
     "lesnoe-ozero": {
-        "tags": ["Хвойный лес и лесопосадки", "Лесное озеро рядом", "Тихий зелёный посёлок"],
+        "tags": ["Лес и лесопосадки вокруг", "Лесное озеро в посёлке", "Раифа · 15 мин на авто"],
         "keyPoints": [
-            {"label": "Съезд с трассы М-7", "time": "10–12 мин на авто"},
-            {"label": "Въезд в Казань (Московский р-н)", "time": "30–35 мин на авто"},
             {"label": "Лесное озеро", "time": "5–15 мин пешком"},
+            {"label": "Раифский заповедник", "time": "15 мин на авто"},
+            {"label": "Съезд с трассы М-7", "time": "10–12 мин на авто"},
         ],
-        "summary": "Экологичный коттеджный посёлок в Зеленодольском районе среди лесов и рядом с лесным озером — выезд по М-7 или через Раифу.",
+        "summary": "Тихий зелёный коттеджный посёлок в Зеленодольском районе среди смешанного леса и рядом с лесным озером; в 15 минутах — Раифский заповедник, удобный выезд по трассе М-7.",
     },
 }
 
@@ -118,7 +148,6 @@ def signed_area(pts):
 
 
 def inset_polygon_area_sqm(polygon, setback_m=3.0):
-    """Exact perpendicular edge-offset polygon area (matches buildBuildableZoneGeoJSON)."""
     if not polygon or len(polygon) < 4:
         return None
     raw_ring = polygon[:-1]
@@ -206,10 +235,6 @@ def polygon_dims(polygon, area_sqm):
 
 
 def fetch_osrm_road_matrix(plot_coords, poi_coords):
-    """
-    Query OSRM Table API for real road distances (meters) and driving durations (seconds)
-    from every plot in a location to every POI in that location.
-    """
     all_pts = list(plot_coords) + list(poi_coords)
     coord_str = ";".join(f"{c[0]:.6f},{c[1]:.6f}" for c in all_pts)
     src_idx = ";".join(str(i) for i in range(len(plot_coords)))
@@ -240,7 +265,6 @@ def main():
         loc_pois = [p for p in POIS if p["loc"] == loc_id]
         plots = loc["plots"]
 
-        # Fetch real OSRM driving road distances & durations for the entire location in one call
         road_dists, road_durs = fetch_osrm_road_matrix(
             [p["coords"] for p in plots],
             [poi["coords"] for poi in loc_pois],
@@ -270,14 +294,14 @@ def main():
             else:
                 nb_summary = f"Застраивающаяся жилая улица: в радиусе 300 м — {h300} построенных домов, в радиусе 800 м — {h800} домов. По соседству уже есть готовые коттеджи."
 
-            # 3. Clean buyer-friendly terrain description (NO sea-level elevation, NO scary drop numbers!)
+            # 3. Clean buyer-friendly terrain description (NO sea-level elevation, NO drop meters, NO "горизонтали"!)
             if pid in ("torfyanaya-373", "torfyanaya-374"):
                 slope_label = "Естественный уклон"
                 drainage_label = "Естественный сток"
                 foundation_label = "Терраса или цоколь"
                 terrain_summary = (
                     "Участок с естественным уклоном — удобно обыграть видовой террасой, цокольным этажом "
-                    "или разноуровневым двором. Линии горизонталей на 3D-карте наглядно показывают направление рельефа."
+                    "или разноуровневым двором."
                 )
             elif loc_id == "bernovye-kovali":
                 slope_label = "Возвышенное место"
@@ -285,7 +309,7 @@ def main():
                 foundation_label = "Плита или лента"
                 terrain_summary = (
                     "Участок расположен на возвышенности среди зелёных холмов — сухое место без застоя весенней воды "
-                    "и красивые виды на окрестности. На карте включён 3D-рельеф и редкие горизонтали."
+                    "и красивые виды на окрестности."
                 )
             else:
                 slope_label = "Спокойный рельеф"
@@ -293,11 +317,10 @@ def main():
                 foundation_label = "Плита или лента"
                 terrain_summary = (
                     "Удобный спокойный рельеф для строительства дома на плите или ленточном фундаменте "
-                    "без лишних земляных работ. На 3D-карте показаны редкие горизонтали местности."
+                    "без лишних земляных работ."
                 )
 
-            # 4. Infrastructure sorted by family priority: edu -> med -> mosque -> bus -> shop
-            # ALL distances strictly BY ROAD (OSRM driving route), never straight-line!
+            # 4. Infrastructure strictly BY ROAD (OSRM driving route), family-first order: edu -> med -> bus -> shop
             infra_items = []
             for j, poi in enumerate(loc_pois):
                 rm = road_dists[p_idx][j]
@@ -309,7 +332,6 @@ def main():
                 rm_int = round(rm)
                 rkm = round(rm / 1000.0, 1)
                 osrm_min = round(rd / 60.0)
-                # Cap artificial OSM highway=track slowdown so village road times stay realistic (~34 km/h floor)
                 realistic_cap = round((rm / 1000.0) / 34.0 * 60.0) + 1
                 drive_min = max(2, min(osrm_min, realistic_cap))
                 walk_min = max(2, round(rm / 75.0)) if rm <= 1400 else None
@@ -325,16 +347,18 @@ def main():
                 })
             infra_items.sort(key=lambda x: (KIND_ORDER.get(x["kind"], 9), x["distM"]))
 
+            edu_count = sum(1 for x in infra_items if x["kind"] == "edu")
             edu_nearest = next((x for x in infra_items if x["kind"] == "edu"), None)
             if edu_nearest:
                 infra_summary = (
-                    f"Ближайшая школа/детсад по дороге — {edu_nearest['label']} ({edu_nearest['distLabel']}, ~{edu_nearest['driveMin']} мин на авто). "
-                    "Нажмите на любой объект ниже, чтобы посмотреть его на карте."
+                    f"На выбор {edu_count} школ и детских садов по пути (ближайший — {edu_nearest['label']}, "
+                    f"{edu_nearest['distLabel']} по дороге, ~{edu_nearest['driveMin']} мин на авто). "
+                    "Нажмите на любой объект, чтобы увидеть его на карте."
                 )
             else:
-                infra_summary = "Вся базовая инфраструктура находится в ближайших населённых пунктах. Расстояния указаны по автодорогам."
+                infra_summary = "Расстояния указаны по автодорогам. Нажмите на объект, чтобы увидеть его на карте."
 
-            # 5. Buildable zone summary (consistent with true 3m perpendicular setback)
+            # 5. Buildable zone summary (true 3m perpendicular setback)
             build_summary = (
                 f"Ориентировочные габариты участка {dims_label}. Зелёный контур показывает точный отступ "
                 f"3 м от каждой границы — площадь зоны застройки около {buildable_sqm} м² "
@@ -385,10 +409,9 @@ def main():
     print(f"Generated {OUT_PATH} for {len(result['plots'])} plots")
     for sample_id in ["bernovye-1491", "obuhovo-4284", "torfyanaya-373", "vgora-683", "lesnoe-1291"]:
         s = result["plots"][sample_id]
-        edu0 = s["infrastructure"]["items"][0]
+        edus = [x for x in s["infrastructure"]["items"] if x["kind"] == "edu"]
         print(
-            f"  {sample_id:15} | dims={s['dimensions']['label']:10} | build3m={s['dimensions']['buildableAreaSqm']:3d}m2 "
-            f"| nearestEdu={edu0['label'][:24]} ({edu0['distLabel']} road, ~{edu0['driveMin']}m)"
+            f"  {sample_id:15} | edu={len(edus)} | nearest={edus[0]['label']} ({edus[0]['distLabel']}, {edus[0]['driveMin']}m)"
         )
 
 

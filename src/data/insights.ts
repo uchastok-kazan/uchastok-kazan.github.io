@@ -14,7 +14,7 @@ export const STORY_TABS: StoryTabMeta[] = [
   { id: 'buildable', shortLabel: 'Пятно дома', title: 'Где встанет дом (вид сверху)' },
   { id: 'neighborhood', shortLabel: 'Застройка', title: 'Соседи и построенные дома' },
   { id: 'schools', shortLabel: 'Инфраструктура', title: 'Ближайшая инфраструктура' },
-  { id: 'terrain', shortLabel: 'Рельеф 3D', title: 'Рельеф и горизонтали' },
+  { id: 'terrain', shortLabel: 'Рельеф 3D', title: 'Рельеф местности' },
   { id: 'nature', shortLabel: 'Природа', title: 'Окружение, дорога и солнце' },
 ];
 
