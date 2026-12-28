@@ -127,7 +127,7 @@ export function App() {
   const [selectedPlotId, setSelectedPlotId] = useState<string | null>(initial.plotId);
   const [storyTab, setStoryTab] = useState<StoryTabId | null>(initial.storyTab);
   const [focusedPoiId, setFocusedPoiId] = useState<string | null>(null);
-  const [storyHousePresetId, setStoryHousePresetId] = useState<HousePreset['id']>('10x12');
+  const [storyHousePresetId, setStoryHousePresetId] = useState<HousePreset['id']>('8x10');
   const [storyHouseAngle, setStoryHouseAngle] = useState<number>(0);
   const [sunTrigger, setSunTrigger] = useState<number>(0);
   const [hoveredLocationId, setHoveredLocationId] = useState<string | null>(null);
@@ -301,6 +301,13 @@ export function App() {
   useEffect(() => {
     panelScrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }, [selectedLocationId, selectedPlotId, storyTab]);
+
+  // Always align the house footprint strictly parallel to the selected plot's fence
+  useEffect(() => {
+    if (selectedPlot?.polygon) {
+      setStoryHouseAngle(getPlotPrincipalAngle(selectedPlot.polygon));
+    }
+  }, [selectedPlot?.id]);
 
   const handleOpenStory = useCallback(
     (tab: StoryTabId = 'overview') => {

@@ -80,7 +80,8 @@ export function getPolygonEdgeDimensions(polygon: [number, number][]): PolygonEd
 
 /**
  * Returns the orientation angle (in degrees) of the longest edge of the plot
- * so the 3D house footprint starts neatly aligned parallel to the boundary.
+ * so the house footprint (whose length runs along local Y) starts strictly
+ * parallel to the long boundary fence.
  */
 export function getPlotPrincipalAngle(polygon?: [number, number][]): number {
   if (!polygon || polygon.length < 4) return 0;
@@ -95,10 +96,14 @@ export function getPlotPrincipalAngle(polygon?: [number, number][]): number {
     const len = Math.hypot(dx, dy);
     if (len > bestLen) {
       bestLen = len;
-      bestAngle = Math.atan2(dy, dx) / DEG;
+      // Local house length lies along +Y (angle 90 deg from +X), so subtract 90 deg
+      bestAngle = Math.atan2(dy, dx) / DEG - 90;
     }
   }
-  return Math.round(bestAngle);
+  // Normalize into [-90, 90) so terrace/roof orientation stays consistent
+  let norm = ((bestAngle % 180) + 180) % 180;
+  if (norm >= 90) norm -= 180;
+  return Math.round(norm);
 }
 
 export interface HousePreset {
@@ -170,8 +175,9 @@ function makeRotatedRect(
 }
 
 /**
- * Builds a flat, real-scale top-down architectural house + terrace GeoJSON
- * centered on the plot (no 3D extrusion parallax).
+ * Builds a flat, real-scale top-down architectural house + front vestibule (тамбур)
+ * + full-width rear terrace GeoJSON centered on the plot.
+ * Front (+Y) faces the street; rear (-Y) faces the backyard.
  */
 export function buildHouseFootprintGeoJSON(
   center: [number, number],
@@ -180,9 +186,22 @@ export function buildHouseFootprintGeoJSON(
   angleDeg: number
 ): HouseFeatureCollection {
   const houseRing = makeRotatedRect(center, 0, 0, widthM, lengthM, angleDeg);
-  // Subtle wooden terrace (2.6m deep) attached along one side
-  const terraceDepth = 2.6;
-  const terraceWidth = Math.max(4, widthM * 0.72);
+
+  // Front entrance vestibule (тамбур) facing the street (+Y)
+  const tambourDepth = 1.6;
+  const tambourWidth = Math.max(2.6, Math.min(3.4, widthM * 0.38));
+  const tambourRing = makeRotatedRect(
+    center,
+    0,
+    lengthM / 2 + tambourDepth / 2,
+    tambourWidth,
+    tambourDepth,
+    angleDeg
+  );
+
+  // Full-width rear terrace (2.4m deep) along the backyard side (-Y)
+  const terraceDepth = 2.4;
+  const terraceWidth = widthM;
   const terraceRing = makeRotatedRect(
     center,
     0,
@@ -211,6 +230,11 @@ export function buildHouseFootprintGeoJSON(
         type: 'Feature',
         properties: { part: 'house' },
         geometry: { type: 'Polygon', coordinates: [houseRing] },
+      },
+      {
+        type: 'Feature',
+        properties: { part: 'terrace' },
+        geometry: { type: 'Polygon', coordinates: [tambourRing] },
       },
       {
         type: 'Feature',

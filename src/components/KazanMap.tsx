@@ -82,10 +82,10 @@ function buildMapStyle(): maplibregl.StyleSpecification {
       scheme: {
         type: 'raster',
         tiles: [
-          'https://mt0.google.com/vt/lyrs=m&hl=ru&x={x}&y={y}&z={z}',
-          'https://mt1.google.com/vt/lyrs=m&hl=ru&x={x}&y={y}&z={z}',
-          'https://mt2.google.com/vt/lyrs=m&hl=ru&x={x}&y={y}&z={z}',
-          'https://mt3.google.com/vt/lyrs=m&hl=ru&x={x}&y={y}&z={z}',
+          'https://mt0.google.com/vt/lyrs=m&hl=ru&apistyle=s.t%3A2%7Cs.e%3Al%7Cp.v%3Aoff&x={x}&y={y}&z={z}',
+          'https://mt1.google.com/vt/lyrs=m&hl=ru&apistyle=s.t%3A2%7Cs.e%3Al%7Cp.v%3Aoff&x={x}&y={y}&z={z}',
+          'https://mt2.google.com/vt/lyrs=m&hl=ru&apistyle=s.t%3A2%7Cs.e%3Al%7Cp.v%3Aoff&x={x}&y={y}&z={z}',
+          'https://mt3.google.com/vt/lyrs=m&hl=ru&apistyle=s.t%3A2%7Cs.e%3Al%7Cp.v%3Aoff&x={x}&y={y}&z={z}',
         ],
         tileSize: 256,
         maxzoom: 19,
@@ -94,10 +94,10 @@ function buildMapStyle(): maplibregl.StyleSpecification {
       satellite: {
         type: 'raster',
         tiles: [
-          'https://mt0.google.com/vt/lyrs=y&hl=ru&x={x}&y={y}&z={z}',
-          'https://mt1.google.com/vt/lyrs=y&hl=ru&x={x}&y={y}&z={z}',
-          'https://mt2.google.com/vt/lyrs=y&hl=ru&x={x}&y={y}&z={z}',
-          'https://mt3.google.com/vt/lyrs=y&hl=ru&x={x}&y={y}&z={z}',
+          'https://mt0.google.com/vt/lyrs=y&hl=ru&apistyle=s.t%3A2%7Cs.e%3Al%7Cp.v%3Aoff&x={x}&y={y}&z={z}',
+          'https://mt1.google.com/vt/lyrs=y&hl=ru&apistyle=s.t%3A2%7Cs.e%3Al%7Cp.v%3Aoff&x={x}&y={y}&z={z}',
+          'https://mt2.google.com/vt/lyrs=y&hl=ru&apistyle=s.t%3A2%7Cs.e%3Al%7Cp.v%3Aoff&x={x}&y={y}&z={z}',
+          'https://mt3.google.com/vt/lyrs=y&hl=ru&apistyle=s.t%3A2%7Cs.e%3Al%7Cp.v%3Aoff&x={x}&y={y}&z={z}',
         ],
         tileSize: 256,
         maxzoom: 19,
@@ -196,7 +196,7 @@ export function KazanMap({
   const [userRoute, setUserRoute] = useState<UserDriveRoute | null>(null);
   const [houseActive, setHouseActive] = useState(false);
   const [housePanelOpen, setHousePanelOpen] = useState(false);
-  const [housePresetId, setHousePresetId] = useState<HousePreset['id']>('10x12');
+  const [housePresetId, setHousePresetId] = useState<HousePreset['id']>('8x10');
   const [houseAngle, setHouseAngle] = useState(0);
 
   const reducedMotion =
@@ -352,7 +352,7 @@ export function KazanMap({
       const loadHeavyCadastre = () => {
         if (cadastreLoadedRef.current) return;
         cadastreLoadedRef.current = true;
-        fetch(`${import.meta.env.BASE_URL}cadastral-buildings.geojson?v=2`)
+        fetch(`${import.meta.env.BASE_URL}cadastral-buildings.geojson?v=3`)
           .then((r) => (r.ok ? r.json() : null))
           .then((fc) => {
             if (fc) {
@@ -988,7 +988,7 @@ export function KazanMap({
 
     if (selectedLocation && !cadastreLoadedRef.current) {
       cadastreLoadedRef.current = true;
-      fetch(`${import.meta.env.BASE_URL}cadastral-buildings.geojson?v=2`)
+      fetch(`${import.meta.env.BASE_URL}cadastral-buildings.geojson?v=3`)
         .then((r) => (r.ok ? r.json() : null))
         .then((fc) => {
           if (fc) {
