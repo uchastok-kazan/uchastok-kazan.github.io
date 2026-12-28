@@ -30,6 +30,7 @@ import {
   type SiteConfig,
 } from '../data/catalog';
 import { INFRASTRUCTURE_POIS, type PoiKind } from '../data/pois';
+import { type PortfolioLocation, type PortfolioStage } from '../data/portfolio';
 import { getPlotInsight, type StoryTabId } from '../data/insights';
 import { trackEvent } from '../utils/analytics';
 import {
@@ -73,6 +74,11 @@ interface KazanMapProps {
   storyHousePresetId?: HousePreset['id'];
   storyHouseAngle?: number;
   sunTrigger?: number;
+  portfolioMode?: 'active' | PortfolioStage;
+  onChangePortfolioMode?: (mode: 'active' | PortfolioStage) => void;
+  portfolioLocations?: PortfolioLocation[];
+  selectedPortfolio?: PortfolioLocation | null;
+  onSelectPortfolio?: (item: PortfolioLocation) => void;
 }
 
 function buildMapStyle(): maplibregl.StyleSpecification {
@@ -162,6 +168,11 @@ export function KazanMap({
   storyHousePresetId,
   storyHouseAngle,
   sunTrigger = 0,
+  portfolioMode = 'active',
+  onChangePortfolioMode,
+  portfolioLocations = [],
+  selectedPortfolio = null,
+  onSelectPortfolio,
 }: KazanMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -180,6 +191,7 @@ export function KazanMap({
   const sunMarkersRef = useRef<maplibregl.Marker[]>([]);
   const natureMarkersRef = useRef<Array<{ marker: maplibregl.Marker; el: HTMLDivElement }>>([]);
   const edgeMarkersRef = useRef<Array<{ marker: maplibregl.Marker; el: HTMLDivElement }>>([]);
+  const portfolioMarkersRef = useRef<Array<{ marker: maplibregl.Marker; el: HTMLButtonElement; id: string }>>([]);
   const storyTabRef = useRef<StoryTabId | null>(storyTab);
   storyTabRef.current = storyTab;
 
@@ -975,11 +987,80 @@ export function KazanMap({
       const isHovered = hoveredLocationId === id;
       el.classList.toggle('is-active', isSelected);
       el.classList.toggle('is-hovered', isHovered);
+      el.classList.toggle('is-dimmed', !selectedLocation && portfolioMode !== 'active');
       const hideForPlots =
         selectedLocation?.id === id && selectedLocation.plots.length > 1;
       el.style.display = hideForPlots ? 'none' : 'inline-flex';
     });
-  }, [selectedLocation, hoveredLocationId, mapReady]);
+  }, [selectedLocation, hoveredLocationId, portfolioMode, mapReady]);
+
+  // Render Upcoming / Completed Portfolio Location Markers on Map
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+
+    portfolioMarkersRef.current.forEach(({ marker }) => marker.remove());
+    portfolioMarkersRef.current = [];
+
+    if (selectedLocation || portfolioMode === 'active') return;
+
+    const items = portfolioLocations.filter((item) => item.stage === portfolioMode);
+    items.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isSel = selectedPortfolio?.id === item.id;
+      btn.className = `vu-marker vu-marker--portfolio is-${item.stage} ${isSel ? 'is-active' : ''}`.trim();
+      btn.setAttribute('aria-label', `${item.name} (${item.stage === 'upcoming' ? 'Скоро в продаже' : 'Реализовано'})`);
+      const badge = item.stage === 'upcoming' ? 'Скоро' : '✓';
+      btn.innerHTML = `
+        <span class="vu-marker-dot"></span>
+        <span class="vu-marker-label">
+          <span>${item.shortName}</span>
+          <span class="m-badge">${badge}</span>
+        </span>
+      `;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onSelectPortfolio?.(item);
+      });
+
+      const marker = new maplibregl.Marker({
+        element: btn,
+        anchor: 'center',
+        offset: [0, 0],
+      })
+        .setLngLat(item.coords)
+        .addTo(map);
+
+      portfolioMarkersRef.current.push({ marker, el: btn, id: item.id });
+    });
+
+    if (selectedPortfolio) {
+      const isNarrow = window.innerWidth < 960;
+      map.flyTo({
+        center: selectedPortfolio.coords,
+        zoom: 12.2,
+        pitch: 0,
+        bearing: 0,
+        padding: isNarrow
+          ? { top: 64, bottom: Math.round(window.innerHeight * 0.44), left: 20, right: 20 }
+          : { top: 60, bottom: 90, left: 40, right: 40 },
+        duration: reducedMotion ? 0 : 750,
+        essential: true,
+      });
+    } else if (items.length > 0) {
+      const bounds = new maplibregl.LngLatBounds();
+      items.forEach((it) => bounds.extend(it.coords));
+      const isNarrow = window.innerWidth < 960;
+      map.fitBounds(bounds, {
+        padding: isNarrow
+          ? { top: 68, bottom: 135, left: 32, right: 32 }
+          : { top: 80, bottom: 120, left: 70, right: 70 },
+        duration: reducedMotion ? 0 : 700,
+        maxZoom: isNarrow ? 9.1 : 9.8,
+      });
+    }
+  }, [mapReady, portfolioMode, portfolioLocations, selectedPortfolio, selectedLocation, onSelectPortfolio, reducedMotion]);
 
   // Render Plot-level markers & real GeoJSON polygons when inside a location
   useEffect(() => {
@@ -2182,27 +2263,79 @@ export function KazanMap({
         </div>
       )}
 
-      {/* Bottom Floating Location Switcher */}
-      <div className="map-bottom-bar" role="navigation" aria-label="Быстрый выбор локации">
-        {locations.map((loc) => {
-          const minPrice = Math.min(...loc.plots.map((p) => p.price));
-          const active = selectedLocation?.id === loc.id;
-          return (
+      {/* Bottom Floating Portfolio Switch + Location Switcher */}
+      <div className="map-bottom-dock">
+        {!selectedLocation && onChangePortfolioMode && portfolioLocations.length > 0 && (
+          <div className="map-portfolio-switch" role="tablist" aria-label="Статус локаций">
             <button
-              key={loc.id}
               type="button"
-              className={`loc-chip ${active ? 'active' : ''}`}
-              onClick={() => onSelectLocation(loc)}
+              role="tab"
+              aria-selected={portfolioMode === 'active'}
+              className={`map-port-btn ${portfolioMode === 'active' ? 'active' : ''}`}
+              onClick={() => onChangePortfolioMode('active')}
             >
-              <span>{loc.shortName}</span>
-              <span className="loc-chip-price tabular">
-                {loc.plots.length > 1
-                  ? `от ${formatShortPrice(minPrice)}`
-                  : formatShortPrice(minPrice)}
-              </span>
+              В продаже · {locations.length}
             </button>
-          );
-        })}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={portfolioMode === 'upcoming'}
+              className={`map-port-btn is-upcoming ${portfolioMode === 'upcoming' ? 'active' : ''}`}
+              onClick={() => onChangePortfolioMode('upcoming')}
+            >
+              Скоро · {portfolioLocations.filter((i) => i.stage === 'upcoming').length}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={portfolioMode === 'completed'}
+              className={`map-port-btn is-completed ${portfolioMode === 'completed' ? 'active' : ''}`}
+              onClick={() => onChangePortfolioMode('completed')}
+            >
+              Реализовано · {portfolioLocations.filter((i) => i.stage === 'completed').length}
+            </button>
+          </div>
+        )}
+
+        <div className="map-bottom-bar" role="navigation" aria-label="Быстрый выбор локации">
+          {portfolioMode === 'active' || selectedLocation ? (
+            locations.map((loc) => {
+              const minPrice = Math.min(...loc.plots.map((p) => p.price));
+              const active = selectedLocation?.id === loc.id;
+              return (
+                <button
+                  key={loc.id}
+                  type="button"
+                  className={`loc-chip ${active ? 'active' : ''}`}
+                  onClick={() => onSelectLocation(loc)}
+                >
+                  <span>{loc.shortName}</span>
+                  <span className="loc-chip-price tabular">
+                    {loc.plots.length > 1
+                      ? `от ${formatShortPrice(minPrice)}`
+                      : formatShortPrice(minPrice)}
+                  </span>
+                </button>
+              );
+            })
+          ) : (
+            portfolioLocations
+              .filter((item) => item.stage === portfolioMode)
+              .map((item) => {
+                const active = selectedPortfolio?.id === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`loc-chip loc-chip--${item.stage} ${active ? 'active' : ''}`}
+                    onClick={() => onSelectPortfolio?.(item)}
+                  >
+                    <span>{item.shortName}</span>
+                  </button>
+                );
+              })
+          )}
+        </div>
       </div>
     </div>
   );

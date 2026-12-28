@@ -30,6 +30,11 @@ import { DealInfoBlock } from './components/DealInfoBlock';
 import { PlotDetail } from './components/PlotDetail';
 import { PlotStoryPanel } from './components/PlotStoryPanel';
 import { STORY_TABS, type StoryTabId } from './data/insights';
+import {
+  PORTFOLIO_LOCATIONS,
+  type PortfolioLocation,
+  type PortfolioStage,
+} from './data/portfolio';
 import { getPlotPrincipalAngle, type HousePreset } from './utils/plotGeometry';
 
 const AdminPanel = lazy(() =>
@@ -125,6 +130,8 @@ export function App() {
   const [isAdminRoute, setIsAdminRoute] = useState<boolean>(initial.isAdmin);
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(initial.locationId);
   const [selectedPlotId, setSelectedPlotId] = useState<string | null>(initial.plotId);
+  const [portfolioMode, setPortfolioMode] = useState<'active' | PortfolioStage>('active');
+  const [selectedPortfolioId, setSelectedPortfolioId] = useState<string | null>(null);
   const [storyTab, setStoryTab] = useState<StoryTabId | null>(initial.storyTab);
   const [focusedPoiId, setFocusedPoiId] = useState<string | null>(null);
   const [storyHousePresetId, setStoryHousePresetId] = useState<HousePreset['id']>('8x10');
@@ -213,6 +220,20 @@ export function App() {
     [visiblePlots, selectedPlotId]
   );
 
+  const selectedPortfolio = useMemo(
+    () => PORTFOLIO_LOCATIONS.find((p) => p.id === selectedPortfolioId) ?? null,
+    [selectedPortfolioId]
+  );
+
+  const upcomingLocations = useMemo(
+    () => PORTFOLIO_LOCATIONS.filter((p) => p.stage === 'upcoming'),
+    []
+  );
+  const completedLocations = useMemo(
+    () => PORTFOLIO_LOCATIONS.filter((p) => p.stage === 'completed'),
+    []
+  );
+
   // Initialize Yandex Metrika if configured
   useEffect(() => {
     initAnalytics(siteConfig.ymCounterId);
@@ -279,6 +300,8 @@ export function App() {
   );
 
   const handleSelectLocation = useCallback((loc: LocationItem) => {
+    setPortfolioMode('active');
+    setSelectedPortfolioId(null);
     setSelectedLocationId(loc.id);
     setStoryTab(null);
     setFocusedPoiId(null);
@@ -291,11 +314,37 @@ export function App() {
   }, []);
 
   const handleSelectPlot = useCallback((plot: PlotItem) => {
+    setPortfolioMode('active');
+    setSelectedPortfolioId(null);
     setSelectedLocationId(plot.locationId);
     setSelectedPlotId(plot.id);
     setStoryTab(null);
     setFocusedPoiId(null);
     setMobileSheetExpanded(true);
+  }, []);
+
+  const handleSelectPortfolio = useCallback((item: PortfolioLocation) => {
+    setSelectedLocationId(null);
+    setSelectedPlotId(null);
+    setStoryTab(null);
+    setFocusedPoiId(null);
+    setPortfolioMode(item.stage);
+    setSelectedPortfolioId(item.id);
+    setMobileSheetExpanded(false);
+    trackEvent('view_portfolio_location', { id: item.id, stage: item.stage });
+  }, []);
+
+  const handleChangePortfolioMode = useCallback((mode: 'active' | PortfolioStage) => {
+    setPortfolioMode(mode);
+    setSelectedPortfolioId(null);
+    if (mode !== 'active') {
+      setSelectedLocationId(null);
+      setSelectedPlotId(null);
+      setStoryTab(null);
+      setFocusedPoiId(null);
+      setMobileSheetExpanded(false);
+    }
+    trackEvent('switch_portfolio_mode', { mode });
   }, []);
 
   useEffect(() => {
@@ -326,6 +375,7 @@ export function App() {
   const handleResetOverview = useCallback(() => {
     setSelectedLocationId(null);
     setSelectedPlotId(null);
+    setSelectedPortfolioId(null);
     setStoryTab(null);
     setFocusedPoiId(null);
     setMobileSheetExpanded(false);
@@ -429,7 +479,7 @@ export function App() {
     }
   };
 
-  const sheetOpen = Boolean(selectedLocation);
+  const sheetOpen = Boolean(selectedLocation || selectedPortfolio);
   const workspaceClasses = [
     'workspace',
     `mobile-view-${mobileView}`,
@@ -439,7 +489,11 @@ export function App() {
     .filter(Boolean)
     .join(' ');
 
-  const activeCoords = selectedPlot?.coords ?? selectedLocation?.coords ?? siteConfig.overviewCenter;
+  const activeCoords =
+    selectedPlot?.coords ??
+    selectedLocation?.coords ??
+    selectedPortfolio?.coords ??
+    siteConfig.overviewCenter;
 
   return (
     <div className="app-shell">
@@ -544,6 +598,11 @@ export function App() {
             storyHousePresetId={storyHousePresetId}
             storyHouseAngle={storyHouseAngle}
             sunTrigger={sunTrigger}
+            portfolioMode={portfolioMode}
+            onChangePortfolioMode={handleChangePortfolioMode}
+            portfolioLocations={PORTFOLIO_LOCATIONS}
+            selectedPortfolio={selectedPortfolio}
+            onSelectPortfolio={handleSelectPortfolio}
           />
         </Suspense>
 
@@ -755,6 +814,99 @@ export function App() {
                   })}
                 </div>
               </div>
+            ) : selectedPortfolio ? (
+              /* VIEW 2B: UPCOMING OR COMPLETED PORTFOLIO LOCATION */
+              <div className="portfolio-detail">
+                <div className="back-bar">
+                  <button
+                    type="button"
+                    className="back-btn"
+                    onClick={() => setSelectedPortfolioId(null)}
+                  >
+                    <ArrowLeft size={16} strokeWidth={2} />
+                    {selectedPortfolio.stage === 'upcoming'
+                      ? 'Все готовящиеся'
+                      : 'Все реализованные'}
+                  </button>
+
+                  <a
+                    href={getYandexMapsUrl(selectedPortfolio.coords)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="icon-action-btn"
+                  >
+                    <MapPin size={14} strokeWidth={2} />
+                    Яндекс Карты
+                  </a>
+                </div>
+
+                <span className={`portfolio-stage-pill is-${selectedPortfolio.stage}`}>
+                  {selectedPortfolio.stage === 'upcoming'
+                    ? 'Скоро в продаже'
+                    : 'Реализованная локация ✓'}
+                </span>
+
+                <h1 className="panel-heading" style={{ marginTop: 8 }}>
+                  {selectedPortfolio.name}
+                </h1>
+                <p className="panel-lead">
+                  {selectedPortfolio.district}. {selectedPortfolio.summary}
+                </p>
+
+                <div className="portfolio-info-box">
+                  <div className="portfolio-info-title">
+                    {selectedPortfolio.stage === 'upcoming'
+                      ? 'Цена и условия — по запросу'
+                      : 'Опыт работы по направлению'}
+                  </div>
+                  <p className="portfolio-info-text">
+                    {selectedPortfolio.stage === 'upcoming'
+                      ? IS_REALTOR_EDITION
+                        ? 'Локация готовится к выходу в продажу. Уточняйте условия и ориентировочные сроки по интересующему направлению.'
+                        : 'Локация готовится к выходу в продажу — цену и детали обсуждаем индивидуально. Напишите, если интересует именно этот посёлок.'
+                      : 'В этом направлении уже реализованы земельные участки. Основной актуальный выбор сейчас открыт в 5 текущих локациях вокруг Казани.'}
+                  </p>
+
+                  {selectedPortfolio.stage === 'upcoming' && !IS_REALTOR_EDITION && (
+                    <div className="portfolio-cta-row">
+                      <a
+                        href={`https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(
+                          `Здравствуйте! Интересует готовящаяся локация ${selectedPortfolio.name} (${selectedPortfolio.district}). Подскажите, какие планируются условия?`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="portfolio-wa-btn"
+                        onClick={() =>
+                          trackEvent('click_whatsapp_upcoming', { id: selectedPortfolio.id })
+                        }
+                      >
+                        Узнать условия в WhatsApp
+                      </a>
+                      {(siteConfig.maxProfileUrl || siteConfig.maxUrl) ? (
+                        <a
+                          href={siteConfig.maxProfileUrl || siteConfig.maxUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="portfolio-max-btn"
+                          onClick={() =>
+                            trackEvent('click_max_upcoming', { id: selectedPortfolio.id })
+                          }
+                        >
+                          Написать в MAX
+                        </a>
+                      ) : null}
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    className="portfolio-active-btn"
+                    onClick={() => handleChangePortfolioMode('active')}
+                  >
+                    Смотреть {visibleLocations.length} локаций в продаже сейчас →
+                  </button>
+                </div>
+              </div>
             ) : (
               /* VIEW 3: OVERVIEW OF ALL KAZAN LOCATIONS */
               <div>
@@ -763,6 +915,71 @@ export function App() {
                   Выберите посёлок на карте или в списке ниже - откроется спутниковый вид,
                   реальные границы, кадастровые номера, фото и документы.
                 </p>
+
+                <div className="panel-portfolio-tabs" role="tablist" aria-label="Статус локаций">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={portfolioMode === 'active'}
+                    className={`panel-port-tab ${portfolioMode === 'active' ? 'active' : ''}`}
+                    onClick={() => handleChangePortfolioMode('active')}
+                  >
+                    В продаже · {visibleLocations.length}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={portfolioMode === 'upcoming'}
+                    className={`panel-port-tab is-upcoming ${portfolioMode === 'upcoming' ? 'active' : ''}`}
+                    onClick={() => handleChangePortfolioMode('upcoming')}
+                  >
+                    Скоро · {upcomingLocations.length}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={portfolioMode === 'completed'}
+                    className={`panel-port-tab is-completed ${portfolioMode === 'completed' ? 'active' : ''}`}
+                    onClick={() => handleChangePortfolioMode('completed')}
+                  >
+                    Реализовано · {completedLocations.length}
+                  </button>
+                </div>
+
+                {portfolioMode !== 'active' ? (
+                  <div className="portfolio-list-wrap">
+                    <p className="portfolio-list-note">
+                      {portfolioMode === 'upcoming'
+                        ? 'Направления, которые готовятся к выходу в продажу. Цена и условия обсуждаются по запросу.'
+                        : 'Посёлки вокруг Казани, в которых уже реализованы земельные участки.'}
+                    </p>
+                    <div className="portfolio-list">
+                      {(portfolioMode === 'upcoming' ? upcomingLocations : completedLocations).map(
+                        (item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            className={`portfolio-row is-${item.stage}`}
+                            onClick={() => {
+                              handleSelectPortfolio(item);
+                              setMobileView('map');
+                            }}
+                          >
+                            <div className="portfolio-row-head">
+                              <span className="portfolio-row-title">{item.name}</span>
+                              <span className={`portfolio-row-badge is-${item.stage}`}>
+                                {item.stage === 'upcoming' ? 'Скоро' : 'Реализовано ✓'}
+                              </span>
+                            </div>
+                            <div className="portfolio-row-district">{item.district}</div>
+                            <div className="portfolio-row-sub">{item.note}</div>
+                          </button>
+                        )
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <>
 
                 <div className="quiz-cta-row">
                   <button
@@ -977,6 +1194,8 @@ export function App() {
                 )}
 
                 <DealInfoBlock />
+                  </>
+                )}
               </div>
             )}
 
