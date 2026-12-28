@@ -30,9 +30,12 @@ git config user.email "bot@zemlya-kazan.local"
 git add -A
 git commit -m "deploy: publish white-label realtor catalog"
 git remote add origin "https://github.com/$Repo.git"
+git config http.postBuffer 524288000
+git config http.version HTTP/1.1
 
 Write-Host "3. Pushing clean static build to $Repo ..."
 git push --force origin main
+if ($LASTEXITCODE -ne 0) { throw "Realtor push failed" }
 
 Set-Location $ProjectDir
 Remove-Item -Recurse -Force $StageDir
