@@ -225,7 +225,7 @@ export function PlotStoryPanel({
           <div className="story-legend">
             <span><i className="leg-dot is-zone" /> Зона застройки (отступ 3 м)</span>
             <span><i className="leg-dot is-house" /> Дом {selectedHouse.label}</span>
-            <span><i className="leg-dot is-terrace" /> Тамбур и терраса</span>
+            <span><i className="leg-dot is-terrace" /> Терраса</span>
           </div>
 
           <p className="story-summary">{insight.dimensions.summary}</p>
