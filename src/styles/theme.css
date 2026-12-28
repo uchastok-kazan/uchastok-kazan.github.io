@@ -611,19 +611,6 @@ a:focus-visible {
   pointer-events: none;
 }
 
-.loc-chip--upcoming {
-  background: rgba(29, 78, 216, 0.92);
-}
-.loc-chip--upcoming:hover {
-  background: #1E40AF;
-}
-.loc-chip--completed {
-  background: rgba(51, 65, 85, 0.92);
-}
-.loc-chip--completed:hover {
-  background: #1E293B;
-}
-
 .loc-chip {
   pointer-events: auto;
   border: 1px solid rgba(255, 255, 255, 0.28);
@@ -653,6 +640,22 @@ a:focus-visible {
   border-color: rgba(255, 255, 255, 0.72);
   color: #FFFFFF;
   box-shadow: 0 10px 26px rgba(180, 83, 9, 0.38);
+}
+.loc-chip.loc-chip--upcoming {
+  background: rgba(29, 78, 216, 0.92);
+}
+.loc-chip.loc-chip--upcoming:hover {
+  background: #1E40AF;
+}
+.loc-chip.loc-chip--completed {
+  background: rgba(51, 65, 85, 0.92);
+}
+.loc-chip.loc-chip--completed:hover {
+  background: #1E293B;
+}
+.loc-chip.loc-chip--upcoming.active,
+.loc-chip.loc-chip--completed.active {
+  background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
 }
 .loc-chip-price {
   font-size: 12px;

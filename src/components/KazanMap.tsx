@@ -989,7 +989,8 @@ export function KazanMap({
       el.classList.toggle('is-hovered', isHovered);
       el.classList.toggle('is-dimmed', !selectedLocation && portfolioMode !== 'active');
       const hideForPlots =
-        selectedLocation?.id === id && selectedLocation.plots.length > 1;
+        (selectedLocation?.id === id && selectedLocation.plots.length > 1) ||
+        (!selectedLocation && portfolioMode !== 'active');
       el.style.display = hideForPlots ? 'none' : 'inline-flex';
     });
   }, [selectedLocation, hoveredLocationId, portfolioMode, mapReady]);
@@ -1054,10 +1055,10 @@ export function KazanMap({
       const isNarrow = window.innerWidth < 960;
       map.fitBounds(bounds, {
         padding: isNarrow
-          ? { top: 68, bottom: 135, left: 32, right: 32 }
-          : { top: 80, bottom: 120, left: 70, right: 70 },
+          ? { top: 96, bottom: 175, left: 26, right: 92 }
+          : { top: 90, bottom: 135, left: 80, right: 130 },
         duration: reducedMotion ? 0 : 700,
-        maxZoom: isNarrow ? 9.1 : 9.8,
+        maxZoom: isNarrow ? 8.9 : 9.6,
       });
     }
   }, [mapReady, portfolioMode, portfolioLocations, selectedPortfolio, selectedLocation, onSelectPortfolio, reducedMotion]);
