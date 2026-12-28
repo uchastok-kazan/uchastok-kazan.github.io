@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { ArrowLeft, Calendar, Check, Compass, Copy, Download, Heart, Share2, Sparkles } from 'lucide-react';
+import { ArrowLeft, Calendar, Check, Compass, Copy, Download, FileText, Heart, MapPin, MessageCircle, Share2, Sparkles } from 'lucide-react';
 import {
   SITE_CONFIG,
   buildTelegramUrlWithText,
   formatPrice,
   formatPricePerSotka,
+  getYandexMapsUrl,
   type LocationItem,
   type PlotItem,
   type SiteConfig,
@@ -85,6 +86,35 @@ export function PlotDetail({
     trackEvent('click_schedule_viewing', { channel, plot: plot.id, day: selectedDay, time: selectedTime });
     onCopyText(viewingText, `Заявка на просмотр скопирована — вставьте в ${channel}`);
     window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  const docsInquiryText = `Здравствуйте! Пришлите, пожалуйста, документы (выписку ЕГРН / ГПЗУ) и геолокацию по участку: ${location.name}, ${plot.title} (${String(plot.areaSotok).replace('.', ',')} сот., ${formatPrice(plot.price)}, кадастр ${plot.cadastre}). ${plotShareUrl}`;
+  const docsWaUrl = IS_REALTOR_EDITION
+    ? ''
+    : `https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(docsInquiryText)}`;
+
+  const handleCopyClientPresentation = () => {
+    const comms = [
+      plot.communications.gas?.trim() ? `Газ: ${plot.communications.gas}` : '',
+      `Электричество: ${plot.communications.electricity}`,
+      `Дорога: ${plot.communications.road}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    const docsLine = plot.documents.filter((d) => !/комисси|посредник/i.test(d)).join('; ');
+    const text = [
+      `${location.name} - ${plot.title}`,
+      `Площадь: ${String(plot.areaSotok).replace('.', ',')} сот. (${plot.areaSqm} м²)`,
+      `Цена: ${formatPrice(plot.price)} (${formatPricePerSotka(plot.price, plot.areaSotok)})`,
+      `Кадастровый номер: ${plot.cadastre}`,
+      comms,
+      docsLine ? `Документы: ${docsLine}` : '',
+      `Карта, фото и разбор участка: ${plotShareUrl}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    trackEvent('copy_realtor_presentation', { plot: plot.id });
+    onCopyText(text, 'Презентация для клиента скопирована — можно переслать в мессенджер');
   };
 
   return (
@@ -292,17 +322,29 @@ export function PlotDetail({
           <span className="cadastre-label">Кадастровый номер: </span>
           <span className="cadastre-value tabular">{plot.cadastre}</span>
         </div>
-        <button
-          type="button"
-          className="copy-inline"
-          onClick={() => {
-            trackEvent('copy_cadastre', { plot: plot.id, cadastre: plot.cadastre });
-            onCopyText(plot.cadastre, 'Кадастровый номер скопирован');
-          }}
-        >
-          <Copy size={14} strokeWidth={2} />
-          Скопировать
-        </button>
+        <div className="cadastre-actions">
+          <a
+            href={getYandexMapsUrl(plot.coords)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="copy-inline"
+            onClick={() => trackEvent('click_yandex_maps', { source: 'plot_card', plot: plot.id })}
+          >
+            <MapPin size={14} strokeWidth={2} />
+            Навигатор
+          </a>
+          <button
+            type="button"
+            className="copy-inline"
+            onClick={() => {
+              trackEvent('copy_cadastre', { plot: plot.id, cadastre: plot.cadastre });
+              onCopyText(plot.cadastre, 'Кадастровый номер скопирован');
+            }}
+          >
+            <Copy size={14} strokeWidth={2} />
+            Скопировать
+          </button>
+        </div>
       </div>
 
       {plot.adjacentNote && (
@@ -398,6 +440,49 @@ export function PlotDetail({
             </li>
           ))}
         </ul>
+
+        {!IS_REALTOR_EDITION ? (
+          <div className="docs-cta-box">
+            <div className="docs-cta-head">
+              <FileText size={16} strokeWidth={2} />
+              <span>Пришлём ЕГРН, ГПЗУ и точку навигатора в мессенджер</span>
+            </div>
+            <div className="docs-cta-actions">
+              <a
+                href={docsWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="qc-btn qc-wa docs-cta-wa"
+                onClick={() => trackEvent('click_request_docs', { channel: 'whatsapp', plot: plot.id })}
+              >
+                <MessageCircle size={15} strokeWidth={2.2} />
+                <span>Получить в WhatsApp</span>
+              </a>
+              <button
+                type="button"
+                className="qc-btn qc-max docs-cta-max"
+                onClick={() => {
+                  trackEvent('click_request_docs', { channel: 'max', plot: plot.id });
+                  onCopyText(docsInquiryText, 'Запрос документов скопирован — вставьте в MAX');
+                  window.open(siteConfig.maxProfileUrl || siteConfig.maxUrl, '_blank', 'noopener,noreferrer');
+                }}
+              >
+                MAX
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="docs-cta-box docs-cta-realtor">
+            <button
+              type="button"
+              className="btn-secondary docs-realtor-copy"
+              onClick={handleCopyClientPresentation}
+            >
+              <Copy size={15} strokeWidth={2} />
+              <span>Скопировать текст для клиента</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

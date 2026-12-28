@@ -636,6 +636,79 @@ export function KazanMap({
         },
       });
 
+      // Real OSM forest & water polygons shown ONLY on "Природа" story tab (placed under plot polygons)
+      map.addSource('nature-areas', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      fetch(`${import.meta.env.BASE_URL}nature-areas.geojson?v=1`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((fc) => {
+          if (fc) {
+            (map.getSource('nature-areas') as maplibregl.GeoJSONSource | undefined)?.setData(fc);
+          }
+        })
+        .catch(() => {});
+
+      map.addLayer(
+        {
+          id: 'nature-forest-fill',
+          type: 'fill',
+          source: 'nature-areas',
+          layout: { visibility: 'none' },
+          filter: ['all', ['==', ['get', 'kind'], 'forest'], ['==', ['get', 'locationId'], '__none__']],
+          paint: {
+            'fill-color': '#16A34A',
+            'fill-opacity': 0.22,
+          },
+        },
+        'plot-unselected-fill'
+      );
+      map.addLayer(
+        {
+          id: 'nature-forest-line',
+          type: 'line',
+          source: 'nature-areas',
+          layout: { visibility: 'none' },
+          filter: ['all', ['==', ['get', 'kind'], 'forest'], ['==', ['get', 'locationId'], '__none__']],
+          paint: {
+            'line-color': '#15803D',
+            'line-width': 1.5,
+            'line-opacity': 0.72,
+          },
+        },
+        'plot-unselected-fill'
+      );
+      map.addLayer(
+        {
+          id: 'nature-water-fill',
+          type: 'fill',
+          source: 'nature-areas',
+          layout: { visibility: 'none' },
+          filter: ['all', ['==', ['get', 'kind'], 'water'], ['==', ['get', 'locationId'], '__none__']],
+          paint: {
+            'fill-color': '#0EA5E9',
+            'fill-opacity': 0.34,
+          },
+        },
+        'plot-unselected-fill'
+      );
+      map.addLayer(
+        {
+          id: 'nature-water-line',
+          type: 'line',
+          source: 'nature-areas',
+          layout: { visibility: 'none' },
+          filter: ['all', ['==', ['get', 'kind'], 'water'], ['==', ['get', 'locationId'], '__none__']],
+          paint: {
+            'line-color': '#0284C7',
+            'line-width': 1.8,
+            'line-opacity': 0.85,
+          },
+        },
+        'plot-unselected-fill'
+      );
+
       // Rare topographic contour lines (step 5m, index 10m) shown ONLY on "Рельеф 3D" tab
       map.addSource('terrain-contours', {
         type: 'geojson',
@@ -1285,6 +1358,28 @@ export function KazanMap({
       }
     };
 
+    const setNatureAreasVisible = (visible: boolean, locId = '__none__') => {
+      const vis = visible ? 'visible' : 'none';
+      const forestFilter = ['all', ['==', ['get', 'kind'], 'forest'], ['==', ['get', 'locationId'], locId]] as maplibregl.FilterSpecification;
+      const waterFilter = ['all', ['==', ['get', 'kind'], 'water'], ['==', ['get', 'locationId'], locId]] as maplibregl.FilterSpecification;
+      if (map.getLayer('nature-forest-fill')) {
+        map.setLayoutProperty('nature-forest-fill', 'visibility', vis);
+        map.setFilter('nature-forest-fill', forestFilter);
+      }
+      if (map.getLayer('nature-forest-line')) {
+        map.setLayoutProperty('nature-forest-line', 'visibility', vis);
+        map.setFilter('nature-forest-line', forestFilter);
+      }
+      if (map.getLayer('nature-water-fill')) {
+        map.setLayoutProperty('nature-water-fill', 'visibility', vis);
+        map.setFilter('nature-water-fill', waterFilter);
+      }
+      if (map.getLayer('nature-water-line')) {
+        map.setLayoutProperty('nature-water-line', 'visibility', vis);
+        map.setFilter('nature-water-line', waterFilter);
+      }
+    };
+
     const clearNatureMarkers = () => {
       natureMarkersRef.current.forEach(({ marker }) => marker.remove());
       natureMarkersRef.current = [];
@@ -1304,6 +1399,7 @@ export function KazanMap({
         map.setLayoutProperty('terrain-hillshade', 'visibility', 'none');
       }
       setContoursVisible(false);
+      setNatureAreasVisible(false);
       clearNatureMarkers();
       setRoutesOpacity(true);
       radiusSrc?.setData(emptyFC);
@@ -1316,9 +1412,9 @@ export function KazanMap({
       ? { top: 68, bottom: Math.round(window.innerHeight * 0.48), left: 18, right: 18 }
       : { top: 68, bottom: 72, left: 40, right: 40 };
 
-    // 1. Real 3D DEM terrain + rare 5m contours ONLY on "Рельеф 3D" tab
+    // 1. Real 3D DEM terrain + rare 5m contours ONLY on "Рельеф 3D" tab (natural exaggeration 1.2 so flat borders stay clean)
     if (storyTab === 'terrain') {
-      map.setTerrain({ source: 'aws-terrarium', exaggeration: 2.3 });
+      map.setTerrain({ source: 'aws-terrarium', exaggeration: 1.2 });
       if (map.getLayer('terrain-hillshade')) {
         map.setLayoutProperty('terrain-hillshade', 'visibility', 'visible');
       }
@@ -1345,8 +1441,9 @@ export function KazanMap({
       el.classList.toggle('is-focused', storyTab === 'schools' && Boolean(focusedPoiId) && el.dataset.poiId === focusedPoiId);
     });
 
-    // 3b. Nature markers (lakes, rivers, forests) ONLY on "Природа" tab + hide driving routes there!
+    // 3b. Nature markers + real forest/water polygons ONLY on "Природа" tab + hide driving routes there!
     clearNatureMarkers();
+    setNatureAreasVisible(storyTab === 'nature', selectedLocation.id);
     setRoutesOpacity(storyTab !== 'nature');
     if (storyTab === 'nature' && insight?.nature?.spots?.length) {
       const WATER_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>';
@@ -1453,7 +1550,7 @@ export function KazanMap({
       map.easeTo({
         center: selectedPlot.coords,
         zoom: isNarrow ? 14.6 : 15.1,
-        pitch: 60,
+        pitch: 48,
         bearing: (selectedLocation.bearing + 35) % 360,
         padding: storyPad,
         duration: reducedMotion ? 0 : 900,

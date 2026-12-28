@@ -36,19 +36,29 @@ export function QuizModal({ locations, siteConfig, onClose, onSelectPlot, onCopy
 
   const matches = useMemo(() => {
     const all = locations.flatMap((loc) => loc.plots.map((plot) => ({ loc, plot })));
-    const scored = all.map(({ loc, plot }) => {
+
+    // Strictly respect selected area range so e.g. "9–10+ соток" never leaks 6-sotka plots
+    const areaFiltered =
+      area === '4-6'
+        ? all.filter(({ plot }) => plot.areaSotok <= 6.5)
+        : area === '7-8'
+          ? all.filter(({ plot }) => plot.areaSotok >= 6.6 && plot.areaSotok <= 8.8)
+          : area === '9plus'
+            ? all.filter(({ plot }) => plot.areaSotok >= 8.9)
+            : all;
+    const pool = areaFiltered.length > 0 ? areaFiltered : all;
+
+    const scored = pool.map(({ loc, plot }) => {
       let score = 0;
 
       // Budget fit
-      if (budget === 'under-1m') score += plot.price <= 1_050_000 ? 40 : plot.price <= 1_300_000 ? 12 : -20;
+      if (budget === 'under-1m') score += plot.price <= 1_050_000 ? 40 : plot.price <= 1_300_000 ? 18 : -15;
       else if (budget === '1m-2m') score += plot.price >= 950_000 && plot.price <= 2_100_000 ? 40 : 5;
       else if (budget === '2m-3m') score += plot.price >= 1_900_000 ? 40 : 10;
       else score += 15;
 
-      // Area fit
-      if (area === '4-6') score += plot.areaSotok <= 6.5 ? 30 : 5;
-      else if (area === '7-8') score += plot.areaSotok >= 6.6 && plot.areaSotok <= 8.8 ? 30 : 8;
-      else if (area === '9plus') score += plot.areaSotok >= 8.9 ? 30 : 5;
+      // Area fit (guaranteed within pool when specific range picked)
+      if (area !== 'any') score += 30;
       else score += 10;
 
       // Priority / vibe fit

@@ -155,6 +155,7 @@ export function App() {
   const [mobileSheetExpanded, setMobileSheetExpanded] = useState(false);
   const [sheetDragY, setSheetDragY] = useState(0);
   const sheetTouchStartY = useRef<number | null>(null);
+  const panelScrollRef = useRef<HTMLDivElement | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   // Favorites, Comparison, 15-sec Quiz & Legal modal
@@ -296,6 +297,10 @@ export function App() {
     setFocusedPoiId(null);
     setMobileSheetExpanded(true);
   }, []);
+
+  useEffect(() => {
+    panelScrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+  }, [selectedLocationId, selectedPlotId, storyTab]);
 
   const handleOpenStory = useCallback(
     (tab: StoryTabId = 'overview') => {
@@ -582,7 +587,7 @@ export function App() {
             </div>
           )}
 
-          <div className="panel-scroll">
+          <div className="panel-scroll" ref={panelScrollRef}>
             {/* VIEW 1: PLOT STORY OR PLOT DETAIL */}
             {selectedLocation && selectedPlot && storyTab ? (
               <PlotStoryPanel
@@ -606,6 +611,10 @@ export function App() {
                 onCloseStory={() => {
                   setStoryTab(null);
                   setFocusedPoiId(null);
+                  setMobileSheetExpanded(true);
+                  requestAnimationFrame(() => {
+                    panelScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                  });
                 }}
                 onCopyText={handleCopyText}
               />
@@ -977,7 +986,7 @@ export function App() {
             </footer>
           </div>
 
-          {/* Sticky Contact / Action Footer */}
+          {/* Sticky Contact / Action Footer (desktop only; hidden on mobile so reading area gets full screen) */}
           {!IS_REALTOR_EDITION ? (
             <div className="panel-footer">
               <ContactButtons
