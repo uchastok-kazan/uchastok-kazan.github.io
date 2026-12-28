@@ -1011,8 +1011,8 @@ export function KazanMap({
       btn.type = 'button';
       const isSel = selectedPortfolio?.id === item.id;
       btn.className = `vu-marker vu-marker--portfolio is-${item.stage} ${isSel ? 'is-active' : ''}`.trim();
-      btn.setAttribute('aria-label', `${item.name} (${item.stage === 'upcoming' ? 'Скоро в продаже' : 'Реализовано'})`);
-      const badge = item.stage === 'upcoming' ? 'Скоро' : '✓';
+      btn.setAttribute('aria-label', `${item.name} (${item.stage === 'upcoming' ? 'В резерве · по запросу' : 'Реализовано'})`);
+      const badge = item.stage === 'upcoming' ? 'По запросу' : '✓';
       btn.innerHTML = `
         <span class="vu-marker-dot"></span>
         <span class="vu-marker-label">
@@ -2284,7 +2284,7 @@ export function KazanMap({
               className={`map-port-btn is-upcoming ${portfolioMode === 'upcoming' ? 'active' : ''}`}
               onClick={() => onChangePortfolioMode('upcoming')}
             >
-              Скоро · {portfolioLocations.filter((i) => i.stage === 'upcoming').length}
+              Резерв · {portfolioLocations.filter((i) => i.stage === 'upcoming').length}
             </button>
             <button
               type="button"

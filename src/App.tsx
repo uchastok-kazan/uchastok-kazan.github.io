@@ -825,7 +825,7 @@ export function App() {
                   >
                     <ArrowLeft size={16} strokeWidth={2} />
                     {selectedPortfolio.stage === 'upcoming'
-                      ? 'Все готовящиеся'
+                      ? 'Все в резерве'
                       : 'Все реализованные'}
                   </button>
 
@@ -842,7 +842,7 @@ export function App() {
 
                 <span className={`portfolio-stage-pill is-${selectedPortfolio.stage}`}>
                   {selectedPortfolio.stage === 'upcoming'
-                    ? 'Скоро в продаже'
+                    ? 'В резерве · по запросу'
                     : 'Реализованная локация ✓'}
                 </span>
 
@@ -856,14 +856,14 @@ export function App() {
                 <div className="portfolio-info-box">
                   <div className="portfolio-info-title">
                     {selectedPortfolio.stage === 'upcoming'
-                      ? 'Цена и условия — по запросу'
+                      ? 'Участки в резерве — продажа по запросу'
                       : 'Опыт работы по направлению'}
                   </div>
                   <p className="portfolio-info-text">
                     {selectedPortfolio.stage === 'upcoming'
                       ? IS_REALTOR_EDITION
-                        ? 'Локация готовится к выходу в продажу. Уточняйте условия и ориентировочные сроки по интересующему направлению.'
-                        : 'Локация готовится к выходу в продажу — цену и детали обсуждаем индивидуально. Напишите, если интересует именно этот посёлок.'
+                        ? 'Участки находятся в резерве и пока не выставлены в открытую продажу. Если интересует именно это направление — уточняйте наличие и условия по запросу.'
+                        : 'Участки находятся в нашем резерве и пока не выставлены в открытую продажу. Если вам интересно именно это направление — напишите, обсудим варианты и цену индивидуально.'
                       : 'В этом направлении уже реализованы земельные участки. Основной актуальный выбор сейчас открыт в 5 текущих локациях вокруг Казани.'}
                   </p>
 
@@ -871,7 +871,7 @@ export function App() {
                     <div className="portfolio-cta-row">
                       <a
                         href={`https://wa.me/${siteConfig.whatsappPhone}?text=${encodeURIComponent(
-                          `Здравствуйте! Интересует готовящаяся локация ${selectedPortfolio.name} (${selectedPortfolio.district}). Подскажите, какие планируются условия?`
+                          `Здравствуйте! Интересует локация из резерва ${selectedPortfolio.name} (${selectedPortfolio.district}). Можно обсудить варианты и цену?`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -933,7 +933,7 @@ export function App() {
                     className={`panel-port-tab is-upcoming ${portfolioMode === 'upcoming' ? 'active' : ''}`}
                     onClick={() => handleChangePortfolioMode('upcoming')}
                   >
-                    Скоро · {upcomingLocations.length}
+                    Резерв · {upcomingLocations.length}
                   </button>
                   <button
                     type="button"
@@ -950,7 +950,7 @@ export function App() {
                   <div className="portfolio-list-wrap">
                     <p className="portfolio-list-note">
                       {portfolioMode === 'upcoming'
-                        ? 'Направления, которые готовятся к выходу в продажу. Цена и условия обсуждаются по запросу.'
+                        ? 'Участки в резерве — пока не выставлены в открытую продажу, но доступны к обсуждению по запросу.'
                         : 'Посёлки вокруг Казани, в которых уже реализованы земельные участки.'}
                     </p>
                     <div className="portfolio-list">
@@ -968,7 +968,7 @@ export function App() {
                             <div className="portfolio-row-head">
                               <span className="portfolio-row-title">{item.name}</span>
                               <span className={`portfolio-row-badge is-${item.stage}`}>
-                                {item.stage === 'upcoming' ? 'Скоро' : 'Реализовано ✓'}
+                                {item.stage === 'upcoming' ? 'По запросу' : 'Реализовано ✓'}
                               </span>
                             </div>
                             <div className="portfolio-row-district">{item.district}</div>
