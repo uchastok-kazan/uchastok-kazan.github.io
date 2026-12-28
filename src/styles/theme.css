@@ -4264,6 +4264,36 @@ a:focus-visible {
   .panel-scroll {
     padding-bottom: calc(20px + env(safe-area-inset-bottom));
   }
+
+  /* Keep Interactive Story Launcher visible above the fold on mobile plot cards */
+  .gallery-stage {
+    height: 196px;
+  }
+
+  .gallery-thumbs {
+    margin-top: 6px;
+    gap: 6px;
+  }
+
+  .gallery-thumb {
+    width: 54px;
+    height: 38px;
+  }
+
+  .detail-title {
+    margin-top: 10px;
+    margin-bottom: 6px;
+    font-size: 20px;
+    line-height: 1.18;
+  }
+
+  .detail-price-block {
+    margin-bottom: 10px;
+  }
+
+  .story-launch-box {
+    margin-bottom: 12px;
+  }
 }
 
 /* Landscape smartphone optimization (e.g., 844x390) */
