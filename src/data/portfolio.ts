@@ -94,8 +94,8 @@ export const PORTFOLIO_LOCATIONS: PortfolioLocation[] = [
     note: 'В резерве · продажа и цена по запросу',
   },
 
-  // === РЕАЛИЗОВАННЫЕ ЛОКАЦИИ (20 посёлков — география подтверждённых сделок) ===
-  // 11 главных кнопок в нижней панели (строго до 3 рядов на мобилке), остальные 9 — прямо на карте и в списке
+  // === РЕАЛИЗОВАННЫЕ ЛОКАЦИИ (17 посёлков — география подтверждённых сделок) ===
+  // 11 главных кнопок в нижней панели (строго до 3 рядов на мобилке), остальные 6 — прямо на карте и в списке
   {
     id: 'done-borisoglebskoe',
     stage: 'completed',
@@ -228,7 +228,7 @@ export const PORTFOLIO_LOCATIONS: PortfolioLocation[] = [
     showInBar: true,
     labelPos: 'right',
   },
-  // Остальные 9 локаций отображаются на карте и в разделе «Список», без перегрузки нижней панели кнопок
+  // Остальные 6 локаций отображаются на карте и в разделе «Список», без перегрузки нижней панели кнопок
   {
     id: 'done-lesnye-morkvashi',
     stage: 'completed',
@@ -266,18 +266,6 @@ export const PORTFOLIO_LOCATIONS: PortfolioLocation[] = [
     labelPos: 'right',
   },
   {
-    id: 'done-tarlashi',
-    stage: 'completed',
-    name: 'с. Тарлаши',
-    shortName: 'Тарлаши',
-    district: 'Лаишевский район',
-    coords: [49.13279, 55.56112],
-    summary: 'Реализованные проекты по земельным участкам в Лаишевском направлении.',
-    note: 'Локация из портфеля реализованных проектов',
-    showInBar: false,
-    labelPos: 'left',
-  },
-  {
     id: 'done-inesh',
     stage: 'completed',
     name: 'пос. Инеш',
@@ -312,29 +300,5 @@ export const PORTFOLIO_LOCATIONS: PortfolioLocation[] = [
     note: 'Локация из портфеля реализованных проектов',
     showInBar: false,
     labelPos: 'right',
-  },
-  {
-    id: 'done-tsaritsyno',
-    stage: 'completed',
-    name: 'г. Казань, ж/м Царицыно',
-    shortName: 'Царицыно',
-    district: 'Советский район Казани',
-    coords: [49.2041, 55.81338],
-    summary: 'Реализованные проекты по земельным участкам в черте Казани.',
-    note: 'Локация из портфеля реализованных проектов',
-    showInBar: false,
-    labelPos: 'left',
-  },
-  {
-    id: 'done-sukhaya-reka',
-    stage: 'completed',
-    name: 'г. Казань, пос. Сухая Река',
-    shortName: 'Сухая Река',
-    district: 'Авиастроительный район Казани',
-    coords: [49.0722, 55.86669],
-    summary: 'Реализованные проекты по земельным участкам в черте Казани.',
-    note: 'Локация из портфеля реализованных проектов',
-    showInBar: false,
-    labelPos: 'left',
   },
 ];
