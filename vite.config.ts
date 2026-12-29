@@ -137,15 +137,28 @@ function createRealtorPlugins(outDir: string, publicUrl: string): Plugin[] {
   ];
 }
 
+function createDirectPublicUrlPlugin(publicUrl: string): Plugin {
+  const baseUrl = publicUrl.endsWith('/') ? publicUrl : `${publicUrl}/`;
+  return {
+    name: 'direct-public-url',
+    enforce: 'pre',
+    transformIndexHtml(html) {
+      return html.replaceAll('https://uchastok-kazan.github.io/', baseUrl);
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const isRealtor = mode === 'realtor';
   const outDir = isRealtor ? 'dist-realtor' : 'dist';
-  const publicUrl = process.env.VITE_PUBLIC_URL || 'https://zemlya-kazan.github.io/';
+  const publicUrl =
+    process.env.VITE_PUBLIC_URL ||
+    (isRealtor ? 'https://zemlya-kazan.github.io/' : 'https://uchastok-kazan.github.io/');
 
   return {
     base: './',
     plugins: [
-      ...(isRealtor ? createRealtorPlugins(outDir, publicUrl) : []),
+      ...(isRealtor ? createRealtorPlugins(outDir, publicUrl) : [createDirectPublicUrlPlugin(publicUrl)]),
       react(),
     ],
     resolve: isRealtor
