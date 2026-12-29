@@ -712,19 +712,29 @@ a:focus-visible {
   font-weight: 700;
 }
 .vu-marker--portfolio.is-completed .vu-marker-dot {
+  width: 14px;
+  height: 14px;
   background: #475569;
   border-color: #FFFFFF;
-  box-shadow: 0 0 0 3px rgba(71, 85, 105, 0.22), 0 4px 10px rgba(15, 23, 42, 0.22);
+  box-shadow: 0 0 0 2.5px rgba(71, 85, 105, 0.22), 0 3px 8px rgba(15, 23, 42, 0.22);
 }
 .vu-marker--portfolio.is-completed .vu-marker-label {
-  background: #334155;
+  background: rgba(51, 65, 85, 0.94);
   color: #F8FAFC;
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.35);
+  padding: 3px 7px;
+  font-size: 10.5px;
+  gap: 4px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.26);
 }
 .vu-marker--portfolio.is-completed .m-badge {
   color: #86EFAC;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
+}
+.vu-marker--portfolio.is-completed:hover,
+.vu-marker--portfolio.is-completed.is-active {
+  z-index: 30;
 }
 .vu-marker--portfolio.is-active .vu-marker-label {
   background: #D97706;
@@ -970,8 +980,20 @@ a:focus-visible {
 }
 .vu-marker--below .vu-marker-label {
   left: 50%;
-  top: calc(100% + 6px);
+  top: calc(100% + 5px);
   transform: translateX(-50%);
+}
+.vu-marker--top .vu-marker-label {
+  left: 50%;
+  top: auto;
+  bottom: calc(100% + 5px);
+  transform: translateX(-50%);
+}
+.vu-marker--left .vu-marker-label {
+  left: auto;
+  right: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
 }
 .vu-marker-label .m-price {
   font-size: 12px;
@@ -2121,6 +2143,12 @@ a:focus-visible {
     min-height: 34px;
   }
 
+  .loc-chip.loc-chip--completed {
+    padding: 5px 9px;
+    font-size: 11px;
+    min-height: 29px;
+  }
+
   .loc-chip-price {
     display: none;
   }
@@ -2236,6 +2264,18 @@ a:focus-visible {
   .vu-marker-dot {
     width: 20px;
     height: 20px;
+  }
+  .vu-marker--portfolio.is-completed .vu-marker-dot {
+    width: 11px;
+    height: 11px;
+  }
+  .vu-marker--portfolio.is-completed .vu-marker-label {
+    padding: 2px 6px;
+    font-size: 9.5px;
+    gap: 3px;
+  }
+  .vu-marker--portfolio.is-completed .m-badge {
+    font-size: 9px;
   }
   .vu-marker--east .vu-marker-label {
     left: auto;

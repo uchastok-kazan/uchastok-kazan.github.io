@@ -115,6 +115,13 @@ for (const loc of catalog.locations) {
       }
     }
 
+    // Check rounded site prices rule (29.12.2026): never end with 90 000 ₽ (round up +10 000 ₽)
+    if (plot.price % 100_000 === 90_000) {
+      fail(
+        `[ОКРУГЛЕНИЕ ЦЕНЫ] У ${plot.id} цена ${plot.price} ₽ оканчивается на 90 000 ₽ — округлить вверх на 10 000 ₽`
+      );
+    }
+
     // Vysokaya Gora strict checks
     if (loc.id === 'vysokaya-gora') {
       const noRoadBlob = `${plot.title} ${plot.description} ${(plot.highlights ?? []).join(' ')} ${plot.communications?.gas ?? ''} ${plot.communications?.electricity ?? ''} ${plot.communications?.water ?? ''}`.toLowerCase();

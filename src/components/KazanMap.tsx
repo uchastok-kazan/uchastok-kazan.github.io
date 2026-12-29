@@ -1010,7 +1010,15 @@ export function KazanMap({
       const btn = document.createElement('button');
       btn.type = 'button';
       const isSel = selectedPortfolio?.id === item.id;
-      btn.className = `vu-marker vu-marker--portfolio is-${item.stage} ${isSel ? 'is-active' : ''}`.trim();
+      const posClass =
+        item.labelPos === 'left'
+          ? 'vu-marker--left'
+          : item.labelPos === 'top'
+            ? 'vu-marker--top'
+            : item.labelPos === 'bottom'
+              ? 'vu-marker--below'
+              : '';
+      btn.className = `vu-marker vu-marker--portfolio is-${item.stage} ${posClass} ${isSel ? 'is-active' : ''}`.trim();
       btn.setAttribute('aria-label', `${item.name} (${item.stage === 'upcoming' ? 'В резерве · по запросу' : 'Реализовано'})`);
       const badge = item.stage === 'upcoming' ? 'По запросу' : '✓';
       btn.innerHTML = `
@@ -1055,7 +1063,7 @@ export function KazanMap({
       const isNarrow = window.innerWidth < 960;
       map.fitBounds(bounds, {
         padding: isNarrow
-          ? { top: 96, bottom: 175, left: 26, right: 92 }
+          ? { top: 108, bottom: 200, left: 26, right: 64 }
           : { top: 90, bottom: 135, left: 80, right: 130 },
         duration: reducedMotion ? 0 : 700,
         maxZoom: isNarrow ? 8.9 : 9.6,
@@ -2321,7 +2329,7 @@ export function KazanMap({
             })
           ) : (
             portfolioLocations
-              .filter((item) => item.stage === portfolioMode)
+              .filter((item) => item.stage === portfolioMode && item.showInBar !== false)
               .map((item) => {
                 const active = selectedPortfolio?.id === item.id;
                 return (
